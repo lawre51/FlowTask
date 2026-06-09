@@ -1,0 +1,73 @@
+<!--
+[cdkDropListConnectedTo] : Autorise le transfert entre deux listes
+[cdkDropListData] - Lie un tableau à la drop list afin que event.container.data puisse accéder au tableau
+(cdkDropListDropped) - Écoute l'événement de dépôt
+-->
+
+<div class="container-main" cdkDropListGroup >
+  <div>
+      <h1>Gestion de tâche</h1>
+  </div>
+  <div class="container-bis">
+      <div
+    cdkDropList
+    id="list-one"
+    [cdkDropListData]="listOne"
+    (cdkDropListDropped)="drop($event)"
+    class="drop-list">
+
+    <h3>A faire</h3>
+    @for (item of listOne; track item) {
+      <div cdkDrag class="drag-item border-yellow">
+        {{ item }}
+      </div>
+    }
+  </div>
+
+  <div
+    cdkDropList
+    id="list-two"
+    [cdkDropListData]="listTwo"
+    (cdkDropListDropped)="drop($event)"
+    class="drop-list">
+
+    <h3>En cours</h3>
+    @for (item of listTwo; track item) {
+      <div cdkDrag class="drag-item border-orange">
+        {{ item }}
+      </div>
+    }
+  </div>
+
+  <div
+    cdkDropList
+    id="list-three"
+    [cdkDropListData]="listThree"
+    (cdkDropListDropped)="drop($event)"
+    class="drop-list">
+
+    <h3>Terminé</h3>
+    @for (item of listThree; track item) {
+      <div cdkDrag class="drag-item border-green">
+        {{ item }}
+      </div>
+    }
+  </div>
+
+  <div
+    cdkDropList
+    id="list-Four"
+    [cdkDropListData]="listFour"
+    (cdkDropListDropped)="drop($event)"
+    class="drop-list">
+
+    <h3>En attente</h3>
+    @for (item of listFour; track item) {
+      <div cdkDrag class="drag-item border-blueViolet">
+        {{ item }}
+      </div>
+    }
+  </div>
+  </div>
+
+</div>

@@ -1,0 +1,32 @@
+
+<div class="container">
+      <h2>Liste des utilisateurs</h2>
+      <a routerLink="/users/new" class="btn btn-primary">Nouvel utilisateur</a>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Prénom</th>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.firstname }}</td>
+            <td>{{ user.lastname }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+            <td>
+              <div class="btn-group">
+                <a [routerLink]="['/users', user._id]" class="btn btn-sm btn-info">Voir</a>
+                <a [routerLink]="['/users', user._id, 'edit']" class="btn btn-sm btn-warning">Modifier</a>
+                <button (click)="deleteUser(user._id!)" class="btn btn-sm btn-danger">Supprimer</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>

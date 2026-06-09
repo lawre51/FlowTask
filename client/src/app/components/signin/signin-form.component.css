@@ -1,0 +1,121 @@
+.container-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.row1,.rowend {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
+.rowend{
+  margin-top: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+label{
+  margin-top: 5px;
+  font: 12px Arial, sans-serif;
+  color: #666;
+}
+
+input{
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  height: 7px;
+  width: 250px;
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+select {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  height: 28px;
+  background-color: white;
+}
+
+
+small{
+  color: red;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.end{
+  font-size: 14px;
+  color: rgb(69, 69, 167);
+  margin-top: 20px;
+  padding-left: 120px;
+  text-align: right;
+  line-height: 0.6;
+}
+
+.end a{
+  cursor: pointer;
+  text-decoration: none;
+  color: rgb(69, 69, 167);
+}
+
+.end a:hover{
+  display: inline-block;
+  transform: scale(1.05);
+}
+
+
+/* Dans user-form.component.css */
+input.ng-invalid.ng-touched {
+  border: 1px solid #ff4444;
+  animation: pulse 1s infinite ease-in-out;
+}
+
+input.ng-valid.ng-touched {
+  border: 1px solid green;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(255, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+  }
+}
+
+
+

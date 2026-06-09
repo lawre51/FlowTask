@@ -1,0 +1,15 @@
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 10px;
+}
+
+button{
+  padding: 10px 20px;
+  background-color:red;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}

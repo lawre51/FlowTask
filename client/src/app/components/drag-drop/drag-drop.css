@@ -1,0 +1,73 @@
+.container-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 100px;
+
+}
+
+.container-bis {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  width: 90%;
+}
+
+.drop-list {
+  width: 25%;
+  min-height: 600px;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  background: #f5f5f5;
+  overflow: auto;
+}
+
+.drag-item {
+  padding: 10px;
+  margin-bottom: 8px;
+  background: rgb(255, 255, 255);
+  border: 2px solid;
+  border-radius: 4px;
+  cursor: move;
+  user-select: none;
+}
+
+.border-yellow {
+  border-color: #ffc107;
+}
+
+.border-orange {
+  border-color: #f28100;
+}
+
+.border-green {
+  border-color: #28a745;
+}
+
+.border-blueViolet {
+  border-color:blueviolet;
+}
+
+/* Style pendant le drag */
+.cdk-drag-preview {
+  background: #2196f3;
+  color: white;
+  border-radius: 4px;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+}
+
+/* Style de la place vide pendant le drag */
+.cdk-drag-placeholder {
+  opacity: 0.3;
+  background: #ccc;
+}
+
+/* Animation */
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
