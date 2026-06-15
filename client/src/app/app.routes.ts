@@ -5,6 +5,7 @@ import { SignupFormComponent } from './components/signup/signup-form.component';
 import { DragDropComponent } from './components/drag-drop/drag-drop';
 import { HomeComponent } from './components/home/home.component';
 import { SigninFormComponent } from './components/signin/signin-form.component';
+import { ProjectFormComponent } from './components/project/project-form.component/project-form.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -16,4 +17,5 @@ export const routes: Routes = [
   { path: '', redirectTo: '/', pathMatch: 'full' },
 
   { path: 'kaban', component: DragDropComponent },
+  { path: 'project', component: ProjectFormComponent }
 ];

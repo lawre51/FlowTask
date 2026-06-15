@@ -33,36 +33,7 @@ const loginUser = async (req, res,next) => {
 };
 
 
- /*const loginUser = async (req, res, next) => {
-        try {
-            const user = await new Promise((resolve, reject) => {
-                const authMiddleware = passport.authenticate('local', (err, user, info) => {
-                    if (err) {
-                        console.error('Erreur d\'authentification:', err);
-                        return reject(new Error('Une erreur technique est survenue. Veuillez réessayer.'));
-                    }
-                    if (!user) {
-                        return reject(new Error('Échec de l\'authentification. Vérifiez vos informations.'));
-                    }
-                    resolve(user);
-                });
-                authMiddleware(req, res, next);
-            });
-
-            const csrfSecret = req.session.csrfSecret;
-
-            const loginAsync = util.promisify(req.login).bind(req);
-            await loginAsync(user);
-
-            req.session.csrfSecret = csrfSecret; 
-
-            res.status(200).json(userWithoutPassword);
-
-        } catch (err) {
-           res.status(401).json({ message: error.message });
-        }
-    }*/
-
+ 
 // CREATE avec transaction
  const createUser = async (req, res) => {
   const session = await mongoose.startSession();
@@ -105,6 +76,16 @@ const getUserById = async (req, res) => {
     const user = await User.findById(req.params.id).select('-password').lean();
     if (!user) return res.status(404).json({ message: 'Utilisateur non trouvé' });
     res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+
+const getUsersBySociety = async (req, res) => {
+  try {
+    const users = await User.find({ society: req.params.society }).select('-hash -salt').lean();
+    res.status(200).json(users);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -160,4 +141,4 @@ const deleteUser = async (req, res) => {
   }
 };
 
-  module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, deleteUser }
+ module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, deleteUser, getUsersBySociety }

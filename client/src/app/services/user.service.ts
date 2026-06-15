@@ -24,6 +24,10 @@ export class UserService {
     return this.http.get<User>(`${this.apiUrl}/${id}`);
   }
 
+  getUsersBySociety(society: string): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/by-society/${society}`);
+  }
+
   createUser(user: User): Observable<User> {
     return this.http.post<User>(this.apiUrl, user);
   }

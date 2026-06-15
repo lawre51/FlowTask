@@ -70,10 +70,11 @@ passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
 
-// Vos routes utilisateur
 const userRoutes = require('./routes/user.routes');
 app.use('/api/users', userRoutes);
 
+const projectRoutes = require('./routes/project.route');
+app.use('/api/projects', projectRoutes);
 
 
 app.listen(3000, () => console.log('Serveur démarré sur port 3000'));

@@ -1,0 +1,64 @@
+<div class="container">
+  <h2>Créer un projet</h2>
+
+  <div class="error">
+    @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+
+    @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
+    @if (projectForm.get('name')?.errors?.['required']) {
+    <small class="error"> Le nom est requis</small>
+    }
+    @if (projectForm.get('name')?.errors?.['minlength']) {
+    <small class="error">Le nom doît comporter plus de 2 caractères</small>
+    }
+
+    @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+
+    }
+  </div>
+
+
+  <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
+
+    <div class="form-group">
+      <label>Nom du projet</label>
+      <input type="text" formControlName="name" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label>Société</label>
+      <input type="text" formControlName="society" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea formControlName="notes" class="form-control"></textarea>
+    </div>
+
+    @if (users().length > 0) {
+    <div class="form-group members">
+      <label>Membres</label>
+      @for (user of users(); track user._id) {
+      <div class="user-row">
+        <input type="checkbox" [checked]="isAssigned(user._id)" (change)="toggleUser(user)">
+        <span>{{ user.firstname }} {{ user.lastname }}</span>
+
+        @if (isAssigned(user._id)) {
+        <select [value]="getRole(user._id)" (change)="setRole(user._id, $any($event.target).value)">
+          <option value="contributor">Contributeur</option>
+          <option value="manager">Manager</option>
+        </select>
+        }
+      </div>
+      }
+    </div>
+    }
+
+    <button type="submit" [disabled]="projectForm.invalid">Créer le projet</button>
+
+  </form>
+</div>

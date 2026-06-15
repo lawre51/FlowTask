@@ -3,14 +3,15 @@
   flex-direction: column;
   gap: 40px;
   align-items: center;
-  justify-content: center;
+  justify-content: top;
   height: 80vh;
+  background-color: var(--paper);
 }
 
 
 button{
   padding: 10px 20px;
-  background-color: rgba(41, 53, 135, 1);
+  background-color: var(--coal);
   color: white;
   border: none;
   border-radius: 8px;
@@ -18,10 +19,60 @@ button{
 }
 
 h3{
-  color: red;
+  margin:0px;
+  padding: 0px;
+  color: var(--orange-red);
 }
 
 i{
   margin-right: 4px;
   color: rgb(255, 255, 255);
+}
+
+table {
+  width:80%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow-y: auto;
+  max-height: 600px;
+  display: block; /*Permet de rendre scrollable*/
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+thead {
+  background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+}
+
+thead th {
+  padding: 14px 18px;
+  text-align: left;
+  color: #000000;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+tbody tr:last-child {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background-color: #f7f9fc;
+}
+
+tbody td {
+  padding: 12px 18px;
+  font-size: 0.88rem;
+  color: #333;
+}
+
+h2{
+  margin: 0px;
+  padding: 0px;
 }

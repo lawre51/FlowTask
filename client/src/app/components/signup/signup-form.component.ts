@@ -30,7 +30,7 @@ export class SignupFormComponent implements OnInit {
       password: ['', [Validators.minLength(6)]],
       confirmPassword: [''],
       function: ['', Validators.required],
-      service: ['', Validators.required],
+      society: ['', Validators.required],
       role: ['user', Validators.required]
     }, { validators: this.passwordMatch });
   }

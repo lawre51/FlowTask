@@ -1,6 +1,6 @@
 // src/app/models/user.model.ts
 export interface User {
-  _id?: string;
+  _id: string;
   firstname: string;
   lastname: string;
   function: string;

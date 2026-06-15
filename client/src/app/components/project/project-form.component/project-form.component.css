@@ -1,0 +1,77 @@
+.container{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  height: 80vh;
+
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-control{
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 300px;
+}
+
+button{
+  padding: 10px 20px;
+  background-color: var(--coal);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.members{
+  margin-top: 20px;
+}
+
+.user-row{
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+}
+
+textarea{
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 300px;
+  height: 100px;
+}
+
+.error{
+  color: red;
+}
+
+/* Dans user-form.component.css */
+input.ng-invalid.ng-touched {
+  border: 1px solid #ff4444;
+  animation: pulse 1s infinite ease-in-out;
+}
+
+input.ng-valid.ng-touched {
+  border: 1px solid green;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(255, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+  }
+}

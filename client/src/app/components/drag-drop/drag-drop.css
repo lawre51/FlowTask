@@ -23,7 +23,7 @@
   border: 2px solid #ccc;
   border-radius: 8px;
   padding: 10px;
-  background: linear-gradient(to top, #ffffff,  rgb(154, 154, 154));
+  background: linear-gradient(to top, #ffffff, var(--paper));
   box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.2);
   overflow: auto;
 
@@ -32,7 +32,7 @@
 .list-header {
   margin-top: -30px;
   padding: 10px;
-  background: linear-gradient(to right, rgb(98, 98, 98),  rgb(255, 255, 255));
+  background: linear-gradient(to right,var(--coal),  rgb(255, 255, 255));
   border-radius: 0px 0px 8px 8px;
   text-align: left;
   color: white;

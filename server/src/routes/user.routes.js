@@ -11,4 +11,7 @@ router.delete('/:id', userController.deleteUser);
 
 router.post('/signin', userController.loginUser);
 
+router.get('/by-society/:society', userController.getUsersBySociety);
+
+
 module.exports = router;

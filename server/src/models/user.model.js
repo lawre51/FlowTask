@@ -17,9 +17,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  service: {
+  society: {
     type: String,
-    required: true
+    required: true,
+    trim: true
   },
   role: {
     type: String,

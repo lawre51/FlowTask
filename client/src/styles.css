@@ -5,3 +5,29 @@ body{
   width: 100%;
   margin: auto;
 }
+
+:root{
+  --sunshine: #F9BA32;/**/
+  --steal-blue: #426E86;/**/
+  --bone:#F8F1E5;
+  --coal: #2F3131;/**/
+
+  --honey-suckle: #FCC875;
+  --warm-gray: #BAA896;
+  --putty: #E6CCB5;
+  --faded-rose: #E38B75;
+
+  --black-steel: #080706;
+  --paper: #EFEFEF;/**/
+  --gold-leaf: #D1B280;
+  --silver: #594D46;
+
+  --wood-veneer: #756867;
+  --sand-dollar: #D5D6D2;
+  --charcoal: #353C3F;
+  --orange: #FF8D3F;
+
+  --orange-red: #E7472E;
+
+  --gray: #9e9d9d;
+}

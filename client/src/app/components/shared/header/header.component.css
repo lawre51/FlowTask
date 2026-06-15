@@ -2,7 +2,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to right, rgba(149, 192, 65, 1), rgb(67, 128, 6));
+  /*background: linear-gradient(to right, rgba(149, 192, 65, 1), rgb(67, 128, 6));*/
+  background : linear-gradient(to right, var(--gray), #ffffff);
   height: 120px;
 }
 
@@ -25,7 +26,8 @@
 
 button {
   padding: 10px 20px;
-  background-color: rgba(41, 53, 135, 1);
+  /*background-color: rgba(41, 53, 135, 1);*/
+  background-color: var(--coal);
   color: white;
   border: none;
   border-radius: 8px;
@@ -35,10 +37,10 @@ button {
 
 .menu h1{
   font-size: 34px;
-  font-weight: bold;
-  color: rgb(255, 255, 255);
+  color: var(--sunshine);
   font-family: Arial, sans-serif;
-  /*-webkit-text-stroke: 1px  rgba(41, 53, 135, 1);*/
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+  -webkit-text-stroke: 0.2px  var(--coal);
 }
 
 .menu img {

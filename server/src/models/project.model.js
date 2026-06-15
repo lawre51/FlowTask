@@ -16,10 +16,21 @@ const projectSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
-  assigned: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
-  }]
+  assigned: [
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+    role: {
+      type: String,
+      enum: ['manager', 'contributor'],
+      default: 'contributor',
+      required: true
+    }
+  }
+]
 }, {
   timestamps: true // crée automatiquement createdAt et updatedAt
 });
