@@ -1,6 +1,7 @@
-import { Component, ElementRef, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { HeaderComponent } from "../shared/header/header.component";
 import { User } from '../../models/user.model';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -10,10 +11,12 @@ import { User } from '../../models/user.model';
 })
 export class HomeComponent {
 
-  user: User | null = null;
+  private authService = inject(AuthService);
+  user= this.authService.currentUser;
   message = viewChild<ElementRef>('message');
+
   CreateProject() {
-    if (!this.user ) {
+    if (!this.user() ) {
       this.message()!.nativeElement.textContent = "Veuillez vous connecter pour créer un projet.";
     }
   }

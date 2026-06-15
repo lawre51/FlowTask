@@ -4,21 +4,25 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserService } from '../../services/user.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-signup-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule,RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './signin-form.component.html',
   styleUrl: './signin-form.component.css'
 })
 export class SigninFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
+  private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   userForm: FormGroup;
+  errorMessage: string = '';
+  successMessage: string = '';
 
   constructor() {
     this.userForm = this.fb.group({
@@ -28,13 +32,25 @@ export class SigninFormComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-
-  }
-
-
+  ngOnInit(): void { }
 
   onSubmit(): void {
-
+    if (this.userForm.invalid) return;
+    const { email, password } = this.userForm.value;
+    this.userService.signin({ email, password }).subscribe({
+      next: (response) => {
+        this.successMessage = 'Utilisateur connecté';
+        console.log('Utilisateur connecté:', response);
+        this.authService.setUser(response);
+        this.router.navigate(['/']);
+      },
+      error: (err) => {
+        if (err.error.message == "Password or username is incorrect") {
+          this.errorMessage = 'Email ou mot de passe incorrect';
+        }
+      }
+    });
   }
+
+
 }

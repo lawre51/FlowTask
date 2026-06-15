@@ -1,13 +1,47 @@
+require('dotenv').config();
+
 const express = require('express');
 const session = require('express-session');
 const cors = require('cors');
-require('dotenv').config();
+const passport = require('passport');
 const mongoose = require('mongoose');
+const LocalStrategy = require('passport-local').Strategy;
+const favicon = require('serve-favicon');
+const cookieParser = require('cookie-parser');
+const User = require('./models/user.model');
+const path = require('path');
+
+
+
 
 const app = express();
 
+//cookieParser: permets de lire les cookies envoyé par le client via req.cookie
+app.use(cookieParser());
+
+/* 
+Gestion et init des sessions - 
+Le serveur stocke les infos dans la session du client côté serveur, comme les messages d'erreur ou de succès qu'il va lire et exploiter.
+Le navigateur ne reçoit qu'un cookie (connect.sid) contenant un ID qui permet au serveur de retrouver la bonne session.
+Installer le package express-session
+*/
+const sessionMiddleware = session({
+  secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité
+  resave: false, // ne sauvegarde pas les données de la session
+  saveUninitialized: false,//sauvegarde des infos du client non initialisées pas le serveur
+  cookie: {
+    httpOnly: true, // Protège contre les attaques XSS (vole de connect.sid)
+    secure: process.env.NODE_ENV === 'production', // true en prod si HTTPS
+    sameSite: 'Lax' // Évite les problèmes de CSRF sans empêcher les navigations normales 
+  }
+});
+app.use(sessionMiddleware);//Sert les requêtes HTTP. 
+
+
 // Connexion DB
-mongoose.connect(process.env.MONGODB_URI);
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log("Connexion à MongoDB réussie"))
+  .catch((err) => console.log("Echec de connexion à MongoDB", err));
 
 // Middlewares
 app.use(cors({
@@ -17,24 +51,29 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(session({
-  secret: process.env.SESSION_SECRET ,
-  resave: false,
-  saveUninitialized: false,
-  cookie: { httpOnly: true, secure: false }
-}));
+
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
+//app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Routes - PAS besoin de router séparé
-app.get('/', (req, res) => {
-  res.send('API fonctionne');
-});
+app.use(passport.initialize());
+app.use(passport.session()); 
+
+/*Init passport-local-mongoose*/
+/*Va reconnaître le schema user afin de permettre à passport d'enregistrer en bdd ou de se connecter via fbx, .... 
+Les méthodes createStrategy, serializeUser, et deserializeUser fournies par passport-local-mongoose.*/
+//passport.use(User.createStrategy());
+passport.use(new LocalStrategy({ usernameField: 'email' }, User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
 
 // Vos routes utilisateur
 const userRoutes = require('./routes/user.routes');
 app.use('/api/users', userRoutes);
+
+
 
 app.listen(3000, () => console.log('Serveur démarré sur port 3000'));

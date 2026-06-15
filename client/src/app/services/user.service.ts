@@ -12,6 +12,10 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
+  signin(credentials: { email: string; password: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/signin`, credentials);
+  }
+
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.apiUrl);
   }

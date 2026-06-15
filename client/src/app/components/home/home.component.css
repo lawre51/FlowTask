@@ -1,6 +1,7 @@
 .container-main {
   display: flex;
   flex-direction: column;
+  gap: 40px;
   align-items: center;
   justify-content: center;
   height: 80vh;
@@ -9,7 +10,7 @@
 
 button{
   padding: 10px 20px;
-  background-color: #007bff;
+  background-color: rgba(41, 53, 135, 1);
   color: white;
   border: none;
   border-radius: 8px;
@@ -18,4 +19,9 @@ button{
 
 h3{
   color: red;
+}
+
+i{
+  margin-right: 4px;
+  color: rgb(255, 255, 255);
 }

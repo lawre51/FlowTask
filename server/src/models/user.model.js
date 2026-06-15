@@ -1,5 +1,6 @@
 // models/User.js
 const mongoose = require('mongoose');
+const passportLocalMongoose = require('passport-local-mongoose');
 
 const userSchema = new mongoose.Schema({
   firstname: {
@@ -35,10 +36,13 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true
   }
 }, {
   timestamps: true // ajoute createdAt et updatedAt automatiquement
 });
+
+
+//Le schema que l'on veut  faire reconnaître à passport afin qu'il sache jouer le rôle de l'enregistrement et connecter l'utilisateur
+userSchema.plugin(passportLocalMongoose, { usernameField: 'email' });
 
 module.exports = mongoose.model('User', userSchema);

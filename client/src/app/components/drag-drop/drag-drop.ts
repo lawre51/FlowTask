@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { CdkDrag, CdkDropList, CdkDragDrop, CdkDropListGroup, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { HeaderComponent } from "../shared/header/header.component";
 
 @Component({
   selector: 'app-drag-drop',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, HeaderComponent],
   templateUrl: './drag-drop.html',
   styleUrl: './drag-drop.css',
 })

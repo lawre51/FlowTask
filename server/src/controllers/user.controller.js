@@ -1,24 +1,89 @@
 // controllers/user.controller.js
+
+const passport = require('passport');
 const mongoose = require('mongoose');
 const User = require('../models/user.model');
 const bcrypt = require('bcrypt');
 
+const loginUser = async (req, res,next) => {
+  try {
+    
+    const user = await new Promise((resolve, reject) => {
+      passport.authenticate('local', (err, user, info) => {
+        if (err) reject(err);
+        if (!user) reject(new Error(info?.message ));
+        resolve(user);
+      })(req, res, next);
+    });
+
+    await new Promise((resolve, reject) => {
+      req.logIn(user, (err) => {
+        if (err) reject(err);
+        resolve();
+      });
+    });
+
+    const { hash, salt, ...userWithoutPassword } = user.toObject();
+    console.log('Utilisateur connecté:', userWithoutPassword);
+    res.status(200).json(userWithoutPassword);
+
+  } catch (error) {
+    res.status(401).json({ message: error.message });
+  }
+};
+
+
+ /*const loginUser = async (req, res, next) => {
+        try {
+            const user = await new Promise((resolve, reject) => {
+                const authMiddleware = passport.authenticate('local', (err, user, info) => {
+                    if (err) {
+                        console.error('Erreur d\'authentification:', err);
+                        return reject(new Error('Une erreur technique est survenue. Veuillez réessayer.'));
+                    }
+                    if (!user) {
+                        return reject(new Error('Échec de l\'authentification. Vérifiez vos informations.'));
+                    }
+                    resolve(user);
+                });
+                authMiddleware(req, res, next);
+            });
+
+            const csrfSecret = req.session.csrfSecret;
+
+            const loginAsync = util.promisify(req.login).bind(req);
+            await loginAsync(user);
+
+            req.session.csrfSecret = csrfSecret; 
+
+            res.status(200).json(userWithoutPassword);
+
+        } catch (err) {
+           res.status(401).json({ message: error.message });
+        }
+    }*/
+
 // CREATE avec transaction
-exports.createUser = async (req, res) => {
-  console.log('Données reçues pour création:', req.body);
+ const createUser = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   
   try {
-    const user = new User(req.body);
-    await user.save({ session });
+    const { password, ...userData } = req.body;
+    const user = new User(userData);
+    
+    const registeredUser = await User.register(user, password);
+    
+    // Connexion automatique après inscription
+    await new Promise((resolve, reject) => {
+      req.login(registeredUser, (err) => {
+        if (err) reject(err);
+        resolve();
+      });
+    });
+    
     await session.commitTransaction();
-    
-    //Transforme le document mongoose en objet simple et enlève le pwd hashé
-    const userWithoutPassword = user.toObject();
-    delete userWithoutPassword.password;
-    
-    res.status(201).json({ message: 'Utilisateur créé', user: userWithoutPassword });
+    res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser });
   } catch (error) {
     await session.abortTransaction();
     res.status(400).json({ error: error.message });
@@ -26,8 +91,7 @@ exports.createUser = async (req, res) => {
     session.endSession();
   }
 };
-
-exports.getUsers = async (req, res) => {
+const getUsers = async (req, res) => {
   try {
     const users = await User.find().select('-password').lean();
     res.status(200).json(users);
@@ -36,7 +100,7 @@ exports.getUsers = async (req, res) => {
   }
 };
 
-exports.getUserById = async (req, res) => {
+const getUserById = async (req, res) => {
   try {
     const user = await User.findById(req.params.id).select('-password').lean();
     if (!user) return res.status(404).json({ message: 'Utilisateur non trouvé' });
@@ -47,7 +111,7 @@ exports.getUserById = async (req, res) => {
 };
 
 // UPDATE avec transaction
-exports.updateUser = async (req, res) => {
+const updateUser = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   
@@ -74,7 +138,7 @@ exports.updateUser = async (req, res) => {
 };
 
 // DELETE avec transaction
-exports.deleteUser = async (req, res) => {
+const deleteUser = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   
@@ -95,3 +159,5 @@ exports.deleteUser = async (req, res) => {
     session.endSession();
   }
 };
+
+  module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, deleteUser }
