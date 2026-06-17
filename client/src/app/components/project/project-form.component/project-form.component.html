@@ -1,9 +1,13 @@
 <div class="container">
-  <h2>Créer un projet</h2>
+  <h2>{{ projectId() ? 'Modifier le projet' : 'Créer un projet' }}</h2>
 
   <div class="error">
     @if (errorMessage()) {
     <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+
+    @if (submitted() && assigned.errors?.['noManager']) {
+    <small class="error">Au moins un manager est requis</small>
     }
 
     @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
@@ -58,7 +62,7 @@
     </div>
     }
 
-    <button type="submit" [disabled]="projectForm.invalid">Créer le projet</button>
+    <button type="submit" >Créer le projet</button>
 
   </form>
 </div>

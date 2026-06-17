@@ -1,13 +1,47 @@
 .container-main {
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: 10px;
   align-items: center;
   justify-content: top;
   height: 80vh;
   background-color: var(--paper);
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
 }
 
+/*.table-container{
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: top;
+  overflow-y: auto
+}*/
+.table-container {
+  width: 100%;
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 8px;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  border-radius: 8px;
+  /*overflow-y: auto;*/
+  /*max-height: 400px;
+  /*display: block; /*Permet de rendre scrollable*/
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+/*******Sidebar*******/
+.layout {
+  height: calc(100vh - 120px);
+}
 
 button{
   padding: 10px 20px;
@@ -27,17 +61,6 @@ h3{
 i{
   margin-right: 4px;
   color: rgb(255, 255, 255);
-}
-
-table {
-  width:80%;
-  border-collapse: collapse;
-  background-color: #ffffff;
-  border-radius: 8px;
-  overflow-y: auto;
-  max-height: 600px;
-  display: block; /*Permet de rendre scrollable*/
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 thead {
@@ -72,7 +95,62 @@ tbody td {
   color: #333;
 }
 
+.btn-danger{
+  background-color: red;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 4px 4px;
+  width: 60px;
+  margin-bottom: 2px;
+}
+
+.btn-edit{
+  background-color: green;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 4px 4px;
+  width: 60px;
+}
+
 h2{
+  color: #333;
   margin: 0px;
   padding: 0px;
+
+}
+
+
+
+/****************************************************************************/
+@media (max-width: 768px) {
+  tbody td, thead th, span {
+    padding: 6px 8px;
+    font-size: 0.65rem;
+  }
+
+  .col-notes, .col-create, .col-update {
+    display: none;
+  }
+
+  h1{
+    font-size: 1.2rem ;
+  }
+
+  h2{
+    font-size: 0.9rem ;
+  }
+
+  h3{
+    font-size: 0.6rem;
+  }
+
+  .btn-danger, .btn-edit{
+    font-size: 0.6rem;
+    width: 40px;
+  }
+
 }

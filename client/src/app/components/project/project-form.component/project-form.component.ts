@@ -1,10 +1,11 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../services/user.service';
 import { ProjectService } from '../../../services/project.service';
 import { User } from '../../../models/user.model';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-project-form',
@@ -18,18 +19,58 @@ export class ProjectFormComponent implements OnInit {
   private userService = inject(UserService);
   private projectService = inject(ProjectService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   users = signal<User[]>([]);
   errorMessage = signal<string>('');
+  submitted = signal(false);
+  projectId = signal<string | null>(null); //pour l'édition d'un projet
+
+  atLeastOneManager = (control: AbstractControl) => {
+    const array = control as FormArray;
+    const hasManager = array.controls.some(c => c.get('role')?.value === 'manager');
+    return hasManager ? null : { noManager: true };
+  }
+
 
   projectForm: FormGroup = this.fb.group({
-    name: ['', [Validators.required,Validators.minLength(3)]],
-    society: ['', [Validators.required,Validators.minLength(3)]],
+    name: ['', [Validators.required, Validators.minLength(3)]],
+    society: ['', [Validators.required, Validators.minLength(3)]],
     notes: [''],
-    assigned: this.fb.array([])
+    assigned: this.fb.array([], this.atLeastOneManager)
   });
+  authService: any;
 
   ngOnInit(): void {
+    // Mode édition
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.projectId.set(id);
+      this.projectService.getProjectById(id).subscribe({
+        next: (project) => {
+          this.projectForm.patchValue({
+            name: project.name,
+            society: project.society,
+            notes: project.notes
+          });
+          this.userService.getUsersBySociety(project.society).subscribe({
+            next: (users) => {
+              this.users.set(users);
+              this.assigned.clear();
+              project.assigned.forEach(member => {
+                this.assigned.push(this.fb.group({
+                  user: [member.user._id, Validators.required],
+                  role: [member.role, Validators.required]
+                }));
+              });
+            }
+          });
+        },
+        error: () => this.errorMessage.set('Projet introuvable')
+      });
+    }
+
+    // Rechargement des users si society change
     this.projectForm.get('society')?.valueChanges.subscribe(society => {
       if (society && society.length > 2) {
         this.loadUsers(society);
@@ -81,10 +122,23 @@ export class ProjectFormComponent implements OnInit {
   }
 
   onSubmit(): void {
+    this.submitted.set(true);
     if (this.projectForm.invalid) return;
-    this.projectService.createProject(this.projectForm.value).subscribe({
-      next: () => this.router.navigate(['/']),
-      error: (err) => this.errorMessage.set(err.error.message)
-    });
+
+    const id = this.projectId();
+
+    if (id ) {
+      this.projectService.updateProject(id, this.projectForm.value).subscribe({
+        next: () => this.router.navigate(['/'], { state: { refresh: true } }),
+        error: (err) => this.errorMessage.set(err.error.message)
+      });
+    } else {
+      this.projectService.createProject(this.projectForm.value).subscribe({
+        next: () => this.router.navigate(['/'], { state: { refresh: true } }),
+        error: (err) => this.errorMessage.set(err.error.message)
+      });
+    }
   }
+
+
 }

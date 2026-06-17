@@ -1,16 +1,17 @@
-import { Component, ElementRef, inject, signal, viewChild, OnInit, effect } from '@angular/core';
+import { User } from './../../models/user.model';
+import { Component, ElementRef, inject, signal, viewChild, OnInit, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from "../shared/header/header.component";
 import { Router } from '@angular/router';
-import { User } from '../../models/user.model';
 import { Project } from '../../models/project.model';
 import { AuthService } from '../../services/auth.service';
 import { ProjectService } from '../../services/project.service';
+import { SidebarComponent } from '../shared/sidebar/sidebar.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, HeaderComponent],
+  imports: [CommonModule, HeaderComponent, SidebarComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
@@ -22,19 +23,45 @@ export class HomeComponent implements OnInit {
   user = this.authService.currentUser;
   projects = signal<Project[]>([]);
   message = viewChild<ElementRef>('message');
+  refresh = signal(0);
+
+  /****On filtre les projets dont le user connecté est manager dans le projet */
+  managerProjectIds = computed(() => {
+    const currentUser = this.user();
+    if (!currentUser) return [];
+    return this.projects()
+      .filter(project => {
+        const member = project.assigned.find(m => m.user._id === currentUser._id);
+        return member?.role === 'manager';
+      })
+      .map(p => p._id);
+  });
+
 
   constructor() {
     effect(() => {
+      //2 conditions de déclenchement: un user se connecte ou un projet est crée
+      this.refresh();
       const currentUser = this.user();
       if (currentUser) {
         this.projectService.getProjectsByUser(currentUser._id).subscribe({
-          next: (projects) => this.projects.set(projects),
+          next: (projects) => {
+            this.projects.set(projects);
+          },
           error: () => this.projects.set([])
         });
+      } else {
+        this.projects.set([]);
       }
-    });
+    })
+  };
+
+  ngOnInit(): void {
+    /***On rafraîchie la liste des projets après la création d'un new project */
+    if (history.state?.refresh) {
+      this.refresh.set(this.refresh() + 1);
+    }
   }
-  ngOnInit(): void {}
 
   createProject() {
     if (!this.user()) {
@@ -43,6 +70,18 @@ export class HomeComponent implements OnInit {
     }
     this.router.navigate(['/project']);
   }
+
+  deleteProject(id: string): void {
+    this.projectService.deleteProject(id).subscribe({
+      next: () => this.projects.set(this.projects().filter(p => p._id !== id)),
+      error: (err) => console.error(err)
+    });
+  }
+
+  editProject(id: string): void {
+    this.router.navigate(['/project', id, 'edit']);
+  }
+
 }
 
 

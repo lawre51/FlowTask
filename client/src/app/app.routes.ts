@@ -17,5 +17,6 @@ export const routes: Routes = [
   { path: '', redirectTo: '/', pathMatch: 'full' },
 
   { path: 'kaban', component: DragDropComponent },
-  { path: 'project', component: ProjectFormComponent }
+  { path: 'project', component: ProjectFormComponent },
+  { path: 'project/:id/edit', component: ProjectFormComponent }
 ];

@@ -1,0 +1,48 @@
+.sidebar {
+  position: absolute;
+  top: 120px;
+  left: 0;
+  height: calc(100vh - 120px);
+  width: 300px;
+  z-index: 100;
+  background-color: rgba(247, 249, 252, 0.5);
+  backdrop-filter: blur(4px);
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
+  transition: width 0.3s ease;
+  overflow: hidden;
+}
+
+.sidebar.closed {
+  width: 40px;
+}
+
+
+.toggle-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #333;
+  text-align: right;
+}
+
+.sidebar-content {
+  padding: 16px;
+  white-space: nowrap;
+}
+
+.sidebar.closed .sidebar-content {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar.closed {
+  width: 15px;
+  }
+
+
+
+}
