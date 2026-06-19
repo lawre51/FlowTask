@@ -1,56 +1,71 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
 .container-main {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  width: 50%;
+  height: 45vh;
+  margin: 20% auto;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 0px;
+  gap: 10px;
   align-items: center;
   justify-content: center;
   border: 1px solid #ccc;
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: rgba(255, 255, 255, 0.8);
 }
 
-.form-group {
+form{
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
 }
 
-.row1,.rowend {
-  display: flex;
-  flex-direction: row;
-  gap: 20px;
-}
-
-.rowend{
-  margin-top: 20px;
-  justify-content: center;
-  align-items: center;
-}
-
-label{
-  margin-top: 5px;
-  font: 12px Arial, sans-serif;
-  color: #666;
-}
-
-input{
+.form-group input, .input-wrapper input{
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 8px;
-  height: 7px;
+  height: 8px;
   width: 250px;
 }
 
-button {
+.input-wrapper {
+  position: relative;
+  width: 250px;
+}
+
+.input-wrapper i {
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #888;
+}
+
+.row-end {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.row-end button {
   padding: 10px 20px;
   background-color: var(--coal);
   color: white;
@@ -59,11 +74,10 @@ button {
   cursor: pointer;
 }
 
-select {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  height: 28px;
-  background-color: white;
+.row-end a{
+  cursor: pointer;
+  text-decoration: none;
+  color: rgb(69, 69, 167);
 }
 
 
@@ -83,16 +97,7 @@ small{
   line-height: 0.6;
 }
 
-.end a{
-  cursor: pointer;
-  text-decoration: none;
-  color: rgb(69, 69, 167);
-}
 
-.end a:hover{
-  display: inline-block;
-  transform: scale(1.05);
-}
 
 
 /* Dans user-form.component.css */

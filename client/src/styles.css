@@ -1,9 +1,21 @@
 /* You can add global styles to this file, and also import other style files */
 body{
+  position: relative;
   margin: 0;
   padding: 0;
   width: 100%;
-  margin: auto;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('/Fond/body.jpg');
+  background-size: cover;
+  background-position: center;
+  /*background-attachment: fixed;*/
+  opacity: 0.3;
+  z-index: 0;
 }
 
 :root{

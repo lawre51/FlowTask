@@ -6,11 +6,12 @@ import { UserService } from '../../../services/user.service';
 import { ProjectService } from '../../../services/project.service';
 import { User } from '../../../models/user.model';
 import { AuthService } from '../../../services/auth.service';
+import { HeaderComponent } from '../../shared/header/header.component';
 
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule,HeaderComponent],
   templateUrl: './project-form.component.html',
   styleUrl: './project-form.component.css'
 })

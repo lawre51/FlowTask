@@ -18,12 +18,12 @@ export class SigninFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private authService = inject(AuthService);
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   userForm: FormGroup;
   errorMessage: string = '';
   successMessage: string = '';
+  showPassword =false;
 
   constructor() {
     this.userForm = this.fb.group({
@@ -53,5 +53,8 @@ export class SigninFormComponent implements OnInit {
     });
   }
 
+  toggle(){
+    this.showPassword = ! this.showPassword;
+  }
 
 }
