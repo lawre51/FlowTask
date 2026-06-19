@@ -3,41 +3,41 @@
 <div class="layout">
   <app-sidebar>
     @if (user()){
-      <div class="sidebar">
-        <p>MES PROJETS</p>
-        <ul>
-          <br><br>
-          <li><img src="/icones/projet.png"><a routerLink = ''>Projets</a></li>
-          <li><img src="/icones/new-projet.png"><a routerLink = ''>Créer un projet</a></li>
-          <li><img src="/icones/task.png"><a routerLink = ''>Tâches</a></li>
-          <li><img src="/icones/new-task.png"><a routerLink = ''>Créer une tâche</a></li>
-          <hr>
-          <li><img src="/icones/alerte.png"><a routerLink = ''>Créer une alerte</a></li>
-          <li><img src="/icones/email.png"><a routerLink = ''>Envoyer un email</a></li>
-          <hr>
-          <li><img src="/icones/kanban.png"><a routerLink = ''>Vue Kanban</a></li>
-          <li><img src="/icones/planning.png"><a routerLink = ''>Vue Planning</a></li>
-          <li><img src="/icones/liste.png"><a routerLink = ''>Vue Tableau</a></li>
-          <hr>
-          <li><img src="/icones/signout.png"><a routerLink = ''>Se déconnecter</a></li>
-        </ul>
-      </div>
+    <div class="sidebar">
+      <p>MES PROJETS</p>
+      <ul>
+        <br><br>
+        <li><img src="/icones/projet.png"><a routerLink=''>Projets</a></li>
+        <li><img src="/icones/new-projet.png"><a routerLink=''>Créer un projet</a></li>
+        <li><img src="/icones/task.png"><a routerLink=''>Tâches</a></li>
+        <li><img src="/icones/new-task.png"><a routerLink=''>Créer une tâche</a></li>
+        <hr>
+        <li><img src="/icones/alerte.png"><a routerLink=''>Créer une alerte</a></li>
+        <li><img src="/icones/email.png"><a routerLink=''>Envoyer un email</a></li>
+        <hr>
+        <li><img src="/icones/kanban.png"><a routerLink=''>Vue Kanban</a></li>
+        <li><img src="/icones/planning.png"><a routerLink=''>Vue Planning</a></li>
+        <li><img src="/icones/liste.png"><a routerLink=''>Vue Tableau</a></li>
+        <hr>
+        <li><img src="/icones/signout.png"><a routerLink=''>Se déconnecter</a></li>
+      </ul>
+    </div>
     }
     @else {
-      <p>Pas d'utilisateur connecté</p>
+    <p>Pas d'utilisateur connecté</p>
     }
 
   </app-sidebar>
 
   <div class="container-main">
     @if (user()) {
-      <div>
-        <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
-      </div>
+    <div>
+      <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
+    </div>
     } @else {
-      <div>
-        <h1>Bienvenue sur votre application</h1>
-      </div>
+    <div>
+      <h1>Bienvenue sur votre application</h1>
+    </div>
     }
     <div class="button">
       <button class="btn" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
@@ -50,14 +50,13 @@
 
 
     @if (projects().length > 0) {
-      <h2>Mes projets</h2>
-      <div class="table-container">
+    <h2>Mes projets</h2>
+    <div class="table-container">
       <table class="table">
         <thead>
           <tr>
             <th>Nom</th>
             <th>Société</th>
-            <th class="col-notes">Notes</th>
             <th>Membres</th>
             <th class="col-create">Créé le</th>
             <th class="col-update">Modifié le</th>
@@ -74,17 +73,18 @@
             <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
             <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
             <td>
-            @if (managerProjectIds().includes(project._id)) {
+              <!--@if (managerProjectIds().includes(project._id)) {
               <button (click)="deleteProject(project._id)" class="btn btn-danger">Delete</button>
               <button (click)="editProject(project._id)" class="btn btn-edit">Edit</button>
-            }
+            }-->
+              <button (click)="viewProject(project._id)" class="btn btn-view">Voir</button>
 
             </td>
           </tr>
           }
         </tbody>
       </table>
-      </div>
+    </div>
     }
     @else if (user()) {
     <div>
@@ -93,4 +93,42 @@
     }
 
   </div>
+
+  <app-footer></app-footer>
+
+  <!--La modale: détail d'un projet-->
+  @if (selectedProject()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">✕</button>
+      <div class="content-modal">
+        <h2>{{ selectedProject()!.name }}</h2>
+        <p><strong>Société :</strong> {{ selectedProject()!.society }}</p>
+        <p><strong>Notes :</strong> {{ selectedProject()!.notes }}</p>
+        <p><strong>Créé le :</strong> {{ selectedProject()!.createdAt | date:'dd/MM/yyyy' }}</p>
+        <p><strong>Modifié le :</strong> {{ selectedProject()!.updatedAt | date:'dd/MM/yyyy' }}</p>
+        <div class="members">
+          <strong>Membres :</strong>
+          @for (member of selectedProject()!.assigned; track member.user._id) {
+          <p>{{ member.user.firstname }} {{ member.user.lastname }} — {{ member.role }}</p>
+          }
+        </div>
+        @if (managerProjectIds().includes(selectedProject()!._id)) {
+        <div class="modal-actions">
+          <button (click)="deleteProject(selectedProject()!._id); closeModal()"
+            class="btn btn-danger">Supprimer</button>
+          <button (click)="editProject(selectedProject()!._id)" class="btn btn-edit">Modifier</button>
+        </div>
+        }
+        <div class="modal-nav">
+          <button (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ Précédent</button>
+          <button (click)="nextProject()" [disabled]="selectedIndex() === projects().length - 1">Suivant ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+
+
 </div>

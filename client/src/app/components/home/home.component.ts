@@ -7,11 +7,12 @@ import { Project } from '../../models/project.model';
 import { AuthService } from '../../services/auth.service';
 import { ProjectService } from '../../services/project.service';
 import { SidebarComponent } from '../shared/sidebar/sidebar.component';
+import { FooterComponent } from '../shared/footer/footer.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, SidebarComponent],
+  imports: [CommonModule, HeaderComponent, SidebarComponent, FooterComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
@@ -24,6 +25,8 @@ export class HomeComponent implements OnInit {
   projects = signal<Project[]>([]);
   message = viewChild<ElementRef>('message');
   refresh = signal(0);
+  selectedProject = signal<Project | null>(null);
+  selectedIndex = signal<number>(0);
 
   /****On filtre les projets dont le user connecté est manager dans le projet */
   managerProjectIds = computed(() => {
@@ -81,6 +84,32 @@ export class HomeComponent implements OnInit {
   editProject(id: string): void {
     this.router.navigate(['/project', id, 'edit']);
   }
+
+  viewProject(id: string): void {
+    const index = this.projects().findIndex(p => p._id === id);
+    this.selectedIndex.set(index);
+    this.selectedProject.set(this.projects()[index]);
+  }
+
+  closeModal(): void {
+    this.selectedProject.set(null);
+  }
+
+  nextProject(): void {
+  const next = this.selectedIndex() + 1;
+  if (next < this.projects().length) {
+    this.selectedIndex.set(next);
+    this.selectedProject.set(this.projects()[next]);
+  }
+}
+
+prevProject(): void {
+  const prev = this.selectedIndex() - 1;
+  if (prev >= 0) {
+    this.selectedIndex.set(prev);
+    this.selectedProject.set(this.projects()[prev]);
+  }
+}
 
 }
 
