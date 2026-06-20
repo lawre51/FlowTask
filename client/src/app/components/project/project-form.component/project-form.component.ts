@@ -5,13 +5,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../services/user.service';
 import { ProjectService } from '../../../services/project.service';
 import { User } from '../../../models/user.model';
-import { AuthService } from '../../../services/auth.service';
 import { HeaderComponent } from '../../shared/header/header.component';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule,HeaderComponent],
+  imports: [CommonModule, ReactiveFormsModule, HeaderComponent],
   templateUrl: './project-form.component.html',
   styleUrl: './project-form.component.css'
 })
@@ -21,6 +21,8 @@ export class ProjectFormComponent implements OnInit {
   private projectService = inject(ProjectService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private location = inject(Location);
+
 
   users = signal<User[]>([]);
   errorMessage = signal<string>('');
@@ -128,7 +130,7 @@ export class ProjectFormComponent implements OnInit {
 
     const id = this.projectId();
 
-    if (id ) {
+    if (id) {
       this.projectService.updateProject(id, this.projectForm.value).subscribe({
         next: () => this.router.navigate(['/'], { state: { refresh: true } }),
         error: (err) => this.errorMessage.set(err.error.message)
@@ -139,6 +141,10 @@ export class ProjectFormComponent implements OnInit {
         error: (err) => this.errorMessage.set(err.error.message)
       });
     }
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 
 

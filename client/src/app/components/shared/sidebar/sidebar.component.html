@@ -3,6 +3,31 @@
     {{ isOpen() ? '<<' : '>>' }}
   </button>
   <div class="sidebar-content">
-    <ng-content></ng-content>
+    @if (user()){
+    <!--<div class="sidebar">-->
+      <p>MES PROJETS</p>
+      <ul>
+        <br><br>
+        <li><img src="/icones/user.png"><a [routerLink]="['/users', user()._id, 'edit']">Mon profil</a></li>
+        <hr>
+        <li><img src="/icones/projet.png"><a routerLink="['project', project()._id, 'edit']">Projets</a></li>
+        <li><img src="/icones/new-projet.png"><a routerLink=''>Créer un projet</a></li>
+        <li><img src="/icones/task.png"><a routerLink=''>Tâches</a></li>
+        <li><img src="/icones/new-task.png"><a routerLink=''>Créer une tâche</a></li>
+        <hr>
+        <li><img src="/icones/alerte.png"><a routerLink=''>Créer une alerte</a></li>
+        <li><img src="/icones/email.png"><a routerLink=''>Envoyer un email</a></li>
+        <hr>
+        <li><img src="/icones/kanban.png"><a routerLink=''>Vue Kanban</a></li>
+        <li><img src="/icones/planning.png"><a routerLink=''>Vue Planning</a></li>
+        <li><img src="/icones/liste.png"><a routerLink=''>Vue Tableau</a></li>
+        <hr>
+        <li><img src="/icones/signout.png"><a routerLink=''>Se déconnecter</a></li>
+      </ul>
+    <!--</div>-->
+    }
+    @else {
+    <p>Pas d'utilisateur connecté</p>
+    }
   </div>
 </div>

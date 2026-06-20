@@ -1,18 +1,15 @@
 import { User } from './../../models/user.model';
 import { Component, ElementRef, inject, signal, viewChild, OnInit, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HeaderComponent } from "../shared/header/header.component";
 import { Router } from '@angular/router';
 import { Project } from '../../models/project.model';
 import { AuthService } from '../../services/auth.service';
 import { ProjectService } from '../../services/project.service';
-import { SidebarComponent } from '../shared/sidebar/sidebar.component';
-import { FooterComponent } from '../shared/footer/footer.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, SidebarComponent, FooterComponent],
+  imports: [CommonModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })

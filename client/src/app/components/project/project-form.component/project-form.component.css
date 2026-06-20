@@ -68,6 +68,12 @@ textarea{
   color: red;
 }
 
+.btn-group{
+  display:flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
 /* Dans user-form.component.css */
 input.ng-invalid.ng-touched {
   border: 1px solid #ff4444;
