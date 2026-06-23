@@ -36,3 +36,30 @@
   width: 40px;
   height: 40px;
 }
+
+@media  screen and (max-width: 768px){
+.container-main{
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 1px;
+}
+
+  .row1, .row2 {
+    font-size: 0.7rem;
+  }
+
+  .row2{
+    margin-left:20px ;
+  }
+
+  .logos{
+    margin-left: 100px;
+  }
+
+  .logos img{
+    height: 30px;
+    width: 30px;
+  }
+}
+
+

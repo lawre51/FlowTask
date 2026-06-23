@@ -3,95 +3,66 @@
   position: relative;
   z-index: 1;
   background: transparent;
+  width: 100%;
 }
 
-.container{
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items:center;
-  justify-content: top;
+.container-main {
   height: 72vh;
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 8px;
-  width: 60%;
-  margin: 2% auto;
+  max-width: 600px;
+  overflow-y: auto;
+  margin: 8% auto;
 }
 
-form{
-    padding: 30px;
+
+.form-control {
+  width: 100%;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.form-control{
-  margin-bottom: 10px;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  width: 300px;
-}
-
-button{
-  padding: 10px 20px;
-  background-color: var(--coal);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+.members {
   margin-top: 20px;
 }
 
-.members{
-  margin-top: 20px;
-}
-
-.user-row{
+.user-row {
   display: flex;
   flex-direction: row;
   gap: 5px;
+  margin-left: 20px;
 }
 
-textarea{
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+textarea {
   width: 300px;
   height: 100px;
 }
 
-.error{
-  color: red;
+h2 {
+  margin-bottom: 0;
 }
 
-.btn-group{
-  display:flex;
-  flex-direction: row;
-  gap: 20px;
-}
+/************************************************************/
+@media screen and (max-width: 480px) {
 
-/* Dans user-form.component.css */
-input.ng-invalid.ng-touched {
-  border: 1px solid #ff4444;
-  animation: pulse 1s infinite ease-in-out;
-}
-
-input.ng-valid.ng-touched {
-  border: 1px solid green;
-}
-
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+  h2 {
+    font-size: 1rem;
   }
-  70% {
-    box-shadow: 0 0 0 8px rgba(255, 68, 68, 0);
+
+  label {
+    font-size: 0.8rem;
   }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+
+  .members .user-row span {
+    font-size: 0.8rem;
   }
+
+  select {
+    width: 80px;
+    font-size: 0.6rem;
+  }
+
 }
+
+@media screen and (max-width: 600px) {}
+
+
+@media screen and (max-width: 768px) {}
+
+@media screen and (max-width: 992px) {}

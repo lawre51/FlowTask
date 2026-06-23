@@ -6,121 +6,63 @@
 }
 
 .container-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 50%;
-  height: 45vh;
+  min-width: 300px;
+  max-width: 300px;
+  min-height: 45vh;
   margin: 120px auto;
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ccc;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  background-color: rgba(255, 255, 255, 0.8);
-}
-
-form{
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.form-group input, .input-wrapper input{
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  height: 8px;
-  width: 250px;
-}
-
-.input-wrapper {
+.form-group {
   position: relative;
-  width: 250px;
 }
 
-.input-wrapper i {
+.form-group i{
   position: absolute;
-  right: -15px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
+  top:62%;
+  left:90%;
   color: #888;
 }
 
-.row-end {
+.btn-group{
   display: flex;
-  flex-direction: row;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 10px;
+  flex-direction: column;
+  width: 100%;
 }
 
-.row-end button {
-  padding: 10px 20px;
-  background-color: var(--coal);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+.btn-group button{
+  width: 100%;
 }
 
-.row-end a{
-  cursor: pointer;
-  text-decoration: none;
-  color: rgb(69, 69, 167);
-}
-
-
-small{
-  color: red;
-  font-size: 12px;
-  display: block;
-  margin-bottom: 5px;
-}
-
-.end{
+.after-form{
   font-size: 14px;
   color: rgb(69, 69, 167);
-  margin-top: 20px;
-  padding-left: 120px;
+  margin-bottom: 10px;
   text-align: right;
   line-height: 0.6;
 }
 
-
-
-
-/* Dans user-form.component.css */
-input.ng-invalid.ng-touched {
-  border: 1px solid #ff4444;
-  animation: pulse 1s infinite ease-in-out;
+.after-form a{
+  text-decoration: none;
+  color: rgb(69, 69, 167);
+  font-weight: 300;
+  font-style: italic;
 }
 
-input.ng-valid.ng-touched {
-  border: 1px solid green;
+@media screen and (max-width:768px) {
+  h2{
+    font-size: 1.2rem;
+  }
+
+  button{
+    font-size: 0.6rem;
+  }
 }
 
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(255, 68, 68, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
-  }
-}
+
+
+
+
+
 
 
 

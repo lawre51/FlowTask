@@ -1,5 +1,5 @@
 
-  <div class="container-main">
+  <div class="container-home">
     @if (user()) {
     <div>
       <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
@@ -10,8 +10,11 @@
     </div>
     }
     <div class="button">
-      <button class="btn" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
-        <i class="fas fa-plus"></i> Créer un projet
+      <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+        <div class="inner">
+          <div class="top-white"></div>
+          <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
+        </div>
       </button>
     </div>
     <div>
@@ -91,8 +94,8 @@
         </div>
         }
         <div class="modal-nav">
-          <button (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ Précédent</button>
-          <button (click)="nextProject()" [disabled]="selectedIndex() === projects().length - 1">Suivant ▶</button>
+          <button class="btn btn-nav" (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ Précédent</button>
+          <button class="btn btn-nav" (click)="nextProject()" [disabled]="selectedIndex() === projects().length - 1">Suivant ▶</button>
         </div>
       </div>
     </div>

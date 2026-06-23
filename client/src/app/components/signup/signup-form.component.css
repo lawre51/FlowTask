@@ -5,104 +5,71 @@
   background: transparent;
 }
 
+
 .container-main {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 70vh;
-  width: 60%;
+  min-width: 300px;
+  max-width: 600px;
   margin: 2% auto;
-  }
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ccc;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  background-color: rgba(255, 255, 255, 0.8);
+  padding: 10px 0 20px 0;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+h2 {
+  margin: 0;
 }
 
-.row1,.rowend {
+.form-group label {
+  margin-left: 0px;
+}
+
+.row1,
+.btn-group {
   display: flex;
   flex-direction: row;
-  gap: 20px;
+  gap: 8px;
+  width: 100%;
 }
 
-.rowend{
+.btn-group {
   margin-top: 20px;
   justify-content: center;
   align-items: center;
 }
 
-label{
-  margin-top: 5px;
-  font: 12px Arial, sans-serif;
-  color: #666;
-}
-
-input{
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  height: 7px;
-}
-
-button {
-  padding: 10px 20px;
-  background-color: var(--coal);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+/* Gestion propre des largeurs : 100% partout grâce au box-sizing */
+input,
+input[type='email'],
+input[type='password'],
+input[type='confirmPassword'],
+select {
+  width: 100% !important;
+  box-sizing: border-box;
 }
 
 select {
   border: 1px solid #ccc;
   border-radius: 8px;
-  height: 28px;
+  height: 38px;
   background-color: white;
 }
 
 
-small{
-  color: red;
-  font-size: 12px;
-  display: block;
-  margin-bottom: 5px;
-}
-
-/* Dans user-form.component.css */
-input.ng-invalid.ng-touched {
-  border: 1px solid #ff4444;
-  animation: pulse 1s infinite ease-in-out;
-}
-
-input.ng-valid.ng-touched {
-  border: 1px solid green;
-}
-
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
+@media screen and (max-width:768px) {
+  h2 {
+    font-size: 1.2rem;
   }
-  70% {
-    box-shadow: 0 0 0 8px rgba(255, 68, 68, 0);
+
+  .form-group label {
+    font-size: 0.8rem;
+    margin-left: 0;
   }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
+
+  .row1, .btn-group {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  button {
+    font-size: 0.8rem;
+    width: 100%;
   }
 }
-
-
-
