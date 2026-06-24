@@ -1,106 +1,101 @@
-
-  <div class="container-home">
-    @if (user()) {
-    <div>
-      <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
-    </div>
-    } @else {
-    <div>
-      <h1>Bienvenue sur votre application</h1>
-    </div>
-    }
-    <div class="button">
-      <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
-        <div class="inner">
-          <div class="top-white"></div>
-          <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
-        </div>
-      </button>
-    </div>
-    <div>
-      <h3 #message></h3>
-    </div>
-
-
-    @if (projects().length > 0) {
-    <h2>Mes projets</h2>
-    <div class="table-container">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Nom</th>
-            <th>Société</th>
-            <th>Membres</th>
-            <th class="col-create">Créé le</th>
-            <th class="col-update">Modifié le</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (project of projects(); track project._id) {
-          <tr>
-            <td>{{ project.name }}</td>
-            <td>{{ project.society }}</td>
-            @for (member of project.assigned; track member.user._id) {
-            <span>{{ member.user.firstname }} {{ member.user.lastname }} ({{ member.role }})</span><br>
-            }
-            <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
-            <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
-            <td>
-              <!--@if (managerProjectIds().includes(project._id)) {
-              <button (click)="deleteProject(project._id)" class="btn btn-danger">Delete</button>
-              <button (click)="editProject(project._id)" class="btn btn-edit">Edit</button>
-            }-->
-              <button (click)="viewProject(project._id)" class="btn btn-view">Voir</button>
-
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    }
-    @else if (user()) {
-    <div>
-      <p>Aucun projet trouvé.</p>
-    </div>
-    }
-
+<div class="container-header">
+  @if (user()) {
+  <div>
+    <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
+  </div>
+  } @else {
+  <div>
+    <h1>Bienvenue sur votre application</h1>
+  </div>
+  }
+  <div class="button">
+    <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+      <div class="inner">
+        <div class="top-white"></div>
+        <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
+      </div>
+    </button>
+  </div>
+  <div>
+    <h3 #message></h3>
   </div>
 
+  @if (stateMessage()) {
+  <div class="alert alert-success">{{ stateMessage() }}</div>
+  }
 
-
-  <!--La modale: détail d'un projet-->
-  @if (selectedProject()) {
-  <div class="modal-overlay" (click)="closeModal()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <button class="modal-close" (click)="closeModal()">✕</button>
-      <div class="content-modal">
-        <h2>{{ selectedProject()!.name }}</h2>
-        <p><strong>Société :</strong> {{ selectedProject()!.society }}</p>
-        <p><strong>Notes :</strong> {{ selectedProject()!.notes }}</p>
-        <p><strong>Créé le :</strong> {{ selectedProject()!.createdAt | date:'dd/MM/yyyy' }}</p>
-        <p><strong>Modifié le :</strong> {{ selectedProject()!.updatedAt | date:'dd/MM/yyyy' }}</p>
-        <div class="members">
-          <strong>Membres :</strong>
-          @for (member of selectedProject()!.assigned; track member.user._id) {
-          <p>{{ member.user.firstname }} {{ member.user.lastname }} — {{ member.role }}</p>
+  @if (projects().length > 0) {
+  <h2>Mes projets</h2>
+  <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Société</th>
+          <th>Membres</th>
+          <th class="col-create">Créé le</th>
+          <th class="col-update">Modifié le</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (project of projects(); track project._id) {
+        <tr>
+          <td>{{ project.name }}</td>
+          <td>{{ project.society }}</td>
+          @for (member of project.assigned; track member.user._id) {
+          <span>{{ member.user.firstname }} {{ member.user.lastname }} ({{ member.role }})</span><br>
           }
-        </div>
-        @if (managerProjectIds().includes(selectedProject()!._id)) {
-        <div class="modal-actions">
-          <button (click)="deleteProject(selectedProject()!._id); closeModal()"
-            class="btn btn-danger">Supprimer</button>
-          <button (click)="editProject(selectedProject()!._id)" class="btn btn-edit">Modifier</button>
-        </div>
+          <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <button (click)="viewProject(project._id)" class="btn btn-view">Voir</button>
+          </td>
+        </tr>
         }
-        <div class="modal-nav">
-          <button class="btn btn-nav" (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ Précédent</button>
-          <button class="btn btn-nav" (click)="nextProject()" [disabled]="selectedIndex() === projects().length - 1">Suivant ▶</button>
-        </div>
-      </div>
-    </div>
+      </tbody>
+    </table>
+  </div>
+  }
+  @else if (user()) {
+  <div>
+    <p>Aucun projet trouvé.</p>
   </div>
   }
 
+</div>
 
 
+
+<!--La modale: détail d'un projet-->
+@if (selectedProject()) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModal()">✕</button>
+    <div class="content-modal">
+      <h2>{{ selectedProject()!.name }}</h2>
+      <p><strong>Société :</strong> {{ selectedProject()!.society }}</p>
+      <p><strong>Notes :</strong> {{ selectedProject()!.notes }}</p>
+      <p><strong>Créé le :</strong> {{ selectedProject()!.createdAt | date:'dd/MM/yyyy' }}</p>
+      <p><strong>Modifié le :</strong> {{ selectedProject()!.updatedAt | date:'dd/MM/yyyy' }}</p>
+      <div class="members">
+        <strong>Membres :</strong>
+        @for (member of selectedProject()!.assigned; track member.user._id) {
+        <p>{{ member.user.firstname }} {{ member.user.lastname }} — {{ member.role }}</p>
+        }
+      </div>
+      @if (managerProjectIds().includes(selectedProject()!._id)) {
+      <div class="modal-actions">
+        <button (click)="deleteProject(selectedProject()!._id); closeModal()" class="btn btn-danger">Supprimer</button>
+        <button (click)="editProject(selectedProject()!._id)" class="btn btn-edit">Modifier</button>
+      </div>
+      }
+      <div class="modal-nav">
+        <button class="btn btn-nav" (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ Précédent</button>
+        <button class="btn btn-nav" (click)="nextProject()"
+          [disabled]="selectedIndex() === projects().length - 1">Suivant ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+}

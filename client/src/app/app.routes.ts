@@ -10,13 +10,16 @@ import { App } from './app';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'signin', component: SigninFormComponent },
-  { path: 'users', component: UserListComponent },
+
+  { path: 'users/signin', component: SigninFormComponent },
+  { path: 'users/list', component: UserListComponent },
   { path: 'users/new', component: SignupFormComponent },
   { path: 'users/:id/edit', component: SignupFormComponent },
+
   { path: 'project', component: ProjectFormComponent },
   { path: 'project/:id/edit', component: ProjectFormComponent },
-  { path: 'kaban', component: DragDropComponent }
+
+  { path: 'kanban', component: DragDropComponent }
 ];
 
 

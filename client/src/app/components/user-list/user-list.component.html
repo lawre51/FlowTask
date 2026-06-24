@@ -1,32 +1,40 @@
-<app-header></app-header>
-<div class="container">
-      <h2>Liste des utilisateurs</h2>
-      <a routerLink="/users/new" class="btn btn-primary">Nouvel utilisateur</a>
+<div class="container-header">
+  <h2>Liste des utilisateurs</h2>
+  @if(isAuthorized()){
+    <button routerLink="/users/new" class="btn btn-primary">Nouvel utilisateur</button>
+  }
+</div>
 
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Prénom</th>
-            <th>Nom</th>
-            <th>Email</th>
-            <th>Rôle</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let user of users">
-            <td>{{ user.firstname }}</td>
-            <td>{{ user.lastname }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.role }}</td>
-            <td>
-              <div class="btn-group">
-                <a [routerLink]="['/users', user._id]" class="btn btn-sm btn-info">Voir</a>
-                <a [routerLink]="['/users', user._id, 'edit']" class="btn btn-sm btn-warning">Modifier</a>
-                <button (click)="deleteUser(user._id!)" class="btn btn-sm btn-danger">Supprimer</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+@if(isAuthorized()){
+<div class="container-main">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Prénom</th>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Rôle</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of users">
+        <td>{{ user.firstname }}</td>
+        <td>{{ user.lastname }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role }}</td>
+        <td>
+          <div class="btn-group">
+            <button [routerLink]="['/users', user._id]" class="btn btn-view">Voir</button>
+            <!--<button [routerLink]="['/users', user._id, 'edit']" class="btn btn-edit">Modifier</button>-->
+            <button (click)="deleteUser(user._id!)" class="btn btn-danger">Sup</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+}
+@else {
+  <h4>Vous n'êtes pas autorisé à accéder à cette ressource</h4>
+}

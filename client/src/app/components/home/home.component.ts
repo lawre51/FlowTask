@@ -24,8 +24,9 @@ export class HomeComponent implements OnInit {
   refresh = signal(0);
   selectedProject = signal<Project | null>(null);
   selectedIndex = signal<number>(0);
+  stateMessage = signal<string>(history.state?.message ?? '');
 
-  /****On filtre les projets dont le user connecté est manager dans le projet */
+  /****On filtre les projets dont le user connecté est manager dans le projet afin d'afficher les actions edit et delete */
   managerProjectIds = computed(() => {
     const currentUser = this.user();
     if (!currentUser) return [];
@@ -44,7 +45,7 @@ export class HomeComponent implements OnInit {
       this.refresh();
       const currentUser = this.user();
       if (currentUser) {
-        this.projectService.getProjectsByUser(currentUser._id).subscribe({
+        this.projectService.getProjectsByUser(currentUser._id, currentUser.society).subscribe({
           next: (projects) => {
             this.projects.set(projects);
           },

@@ -6,7 +6,7 @@
   background: transparent;
 }
 
-.container-home {
+.container-header {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -35,11 +35,10 @@ table {
   width:100%;
   border-collapse: collapse;
   background-color: #ffffff;
-
 }
 
 thead {
-  background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+  background: linear-gradient(to top, white, var(--sunshine));
 }
 
 thead th {
@@ -64,8 +63,8 @@ tbody tr:hover {
   background-color: #f7f9fc;
 }
 
-tbody td {
-  padding: 12px 18px;
+tbody td, tbody th {
+  padding: 16px 24px;
   font-size: 0.88rem;
   color: #333;
 }
@@ -134,10 +133,10 @@ h2{
   top: 16px;
   right: 16px;
   border: none;
-  font-size: 1.2rem;
+  font-size: 0.8rem;
   cursor: pointer;
-  background-color: #333;
-  color: #fff;
+  background-color: aliceblue;
+  color: #000000;
   padding: 5px;
   border-radius: 50%;
 }
@@ -215,7 +214,7 @@ h2{
     font-size: 0.6rem;
   }
 
-  .btn-danger, .btn-edit, .btn-nav, .modal-close{
+  .btn-danger, .btn-edit, .btn-nav, .modal-close, .btn-view {
     font-size: 0.6rem;
   }
 

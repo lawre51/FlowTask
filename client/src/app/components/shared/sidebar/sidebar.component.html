@@ -8,6 +8,12 @@
       <p>MES PROJETS</p>
       <ul>
         <br><br>
+        @if(user().role === 'admin'){
+          <p>DASHBOARD ADMIN</p>
+          <ul>
+            <li><a routerLink="/users/list">Liste des utilisateurs</a></li>
+          </ul>
+        }
         <li><img src="/icones/user.png"><a [routerLink]="['/users', user()._id, 'edit']">Mon profil</a></li>
         <hr>
         <li><img src="/icones/projet.png"><a routerLink="['project', project()._id, 'edit']">Projets</a></li>
@@ -18,7 +24,7 @@
         <li><img src="/icones/alerte.png"><a routerLink=''>Créer une alerte</a></li>
         <li><img src="/icones/email.png"><a routerLink=''>Envoyer un email</a></li>
         <hr>
-        <li><img src="/icones/kanban.png"><a routerLink=''>Vue Kanban</a></li>
+        <li><img src="/icones/kanban.png"><a routerLink="/kanban">Vue Kanban</a></li>
         <li><img src="/icones/planning.png"><a routerLink=''>Vue Planning</a></li>
         <li><img src="/icones/liste.png"><a routerLink=''>Vue Tableau</a></li>
         <hr>

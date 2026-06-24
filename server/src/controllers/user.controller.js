@@ -1,9 +1,9 @@
 // controllers/user.controller.js
-
 const passport = require('passport');
 const mongoose = require('mongoose');
 const User = require('../models/user.model');
 const bcrypt = require('bcrypt');
+const Project = require('../models/project.model');
 
 const loginUser = async (req, res,next) => {
   try {
@@ -97,17 +97,30 @@ const updateUser = async (req, res) => {
   session.startTransaction();
   
   try {
+    //Recherche de l'user en bdd
+    const oldUser = await User.findById(req.params.id).session(session);
     const user = await User.findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true, runValidators: true, session }
-    ).select('-password');
+    ).select('-hash -salt');
     
     if (!user) {
       await session.abortTransaction();
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
     
+    /* Mise à jour de la société dans les projets de cet user si society est dans le body 
+    et differente de celle de l'user d'origine et si le nom de la société change */
+    if (req.body.society && req.body.society !== oldUser.society && req.body.updateProjects) {
+      await Project.updateMany(
+        { 'assigned.user': req.params.id },
+        { society: req.body.society },
+        { session }
+      );
+    }
+
+
     await session.commitTransaction();
     res.status(200).json({ message: 'Utilisateur mis à jour', user });
   } catch (error) {

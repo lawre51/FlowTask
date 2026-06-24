@@ -8,6 +8,6 @@ router.get('/:id', projectController.getProjectById);
 router.put('/:id', projectController.updateProject);
 router.delete('/:id', projectController.deleteProject);
 
-router.get('/user/:userId', projectController.getProjectsByUser);
+router.get('/user/:userId/:society', projectController.getProjectsByUser);
 
 module.exports = router;

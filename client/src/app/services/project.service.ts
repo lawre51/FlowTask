@@ -28,7 +28,7 @@ export class ProjectService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  getProjectsByUser(userId: string): Observable<Project[]> {
-    return this.http.get<Project[]>(`${this.apiUrl}/user/${userId}`);
+  getProjectsByUser(userId: string, society: string): Observable<Project[]> {
+    return this.http.get<Project[]>(`${this.apiUrl}/user/${userId}/${society}`);
   }
 }

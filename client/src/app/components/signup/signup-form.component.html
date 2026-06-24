@@ -3,6 +3,7 @@
 
   <h2>{{ isEditMode ? 'Modifier' : 'Créer' }} mon compte</h2>
 
+
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
     <div class="row1">
       <div class="form-group">
@@ -91,6 +92,9 @@
       <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">Enregistrer</button>
       <button routerLink="/" class="btn btn-secondary">Annuler</button>
     </div>
+    @if (isEditMode) {
+    <a href="javascript:void(0)" (click)="delete()" class="delete-link">Supprimer mon compte</a>
+    }
   </form>
 
 </div>

@@ -85,7 +85,7 @@ const deleteProject = async (req, res) => {
 
 const getProjectsByUser = async (req, res) => {
   try {
-    const projects = await Project.find({ 'assigned.user': req.params.userId })
+    const projects = await Project.find({ 'assigned.user': req.params.userId,'society': req.params.society })
       .populate('assigned.user', '-hash -salt')
       .lean();
     res.status(200).json(projects);

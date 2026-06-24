@@ -1,5 +1,6 @@
+import { AuthService } from './../../services/auth.service';
 // src/app/components/user-list/user-list.component.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { UserService } from '../../services/user.service';
@@ -16,10 +17,18 @@ import { HeaderComponent } from "../shared/header/header.component";
 export class UserListComponent implements OnInit {
   users: User[] = [];
 
-  constructor(private userService: UserService) {}
+  private userService = inject(UserService);
+  private AuthService = inject(AuthService)
+  user = this.AuthService.currentUser;
+
+  isAuthorized = signal<boolean>(false)
 
   ngOnInit(): void {
-    this.loadUsers();
+    if (this.user() ){
+      this.isAuthorized.set(true);
+      this.loadUsers();
+    }
+
   }
 
   loadUsers(): void {

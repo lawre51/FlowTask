@@ -1,7 +1,17 @@
-.container {
-  margin-top: 120px;
-  margin-left: 420px;
-  height: 80vh;
+.container-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h4{
+  padding: 10px;
+  color: brown;
+}
+
+.container-main {
+  margin: 4% auto;
+  height: auto;
 }
 
 .btn-group {
@@ -11,11 +21,97 @@
   margin-left: 10px;
 }
 
-button{
-  padding: 10px 20px;
-  background-color:red;
-  color: white;
-  border: none;
+.btn-danger {
+  background-color: brown;
+  padding: 4px;
+}
+
+.btn-edit {
+  background-color: darkgreen;
+  padding: 4px;
+}
+
+.btn-view {
+  padding: 4px;
+}
+
+/*Tableau des projets*/
+.table-container {
+  width: 100%;
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
   border-radius: 8px;
-  cursor: pointer;
+  border-color: #333;
+  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  overflow-x: hidden;
+}
+
+thead {
+  background: linear-gradient(to top, white, var(--sunshine));
+}
+
+thead th {
+  padding: 14px 18px;
+  text-align: left;
+  color: #000000;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+tbody tr {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+tbody tr:last-child {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background-color: #f7f9fc;
+}
+
+tbody td,
+tbody th {
+  padding: 16px 24px;
+  font-size: 0.88rem;
+  color: #333;
+}
+
+i {
+  margin-right: 4px;
+  color: rgb(255, 255, 255);
+}
+
+@media screen and (max-width:768px) {
+  thead th {
+    font-size: 0.6rem;
+    padding: 7px 5px;
+  }
+
+  tbody td,
+  tbody th {
+    padding: 8px 5px;
+    font-size: 0.6rem;
+  }
+
+  .btn-group {
+    gap: 4px;
+    margin-left: 2px;
+  }
+
+  button{
+    font-size: 0.8rem;
+    padding: 6px;
+  }
+
+
 }

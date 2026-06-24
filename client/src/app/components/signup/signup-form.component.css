@@ -1,7 +1,7 @@
 :host {
   display: block;
-  position: relative;
-  z-index: 1;
+  /*position: relative;
+  z-index: 1;*/
   background: transparent;
 }
 
@@ -52,6 +52,13 @@ select {
   background-color: white;
 }
 
+.delete-link {
+  color: rgb(255, 125, 125);
+  font-size: 0.85rem;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 12px;
+}
 
 @media screen and (max-width:768px) {
   h2 {

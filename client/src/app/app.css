@@ -1,3 +1,10 @@
+/* app.component.css */
+.container {
+  max-width: 1600px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
 .layout {
   position: relative;
   min-height: calc(100vh - 120px);
