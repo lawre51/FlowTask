@@ -6,10 +6,10 @@
   <div class="btn-group">
     @if(!user()){
     <button routerLink="users/signin" class="btn btn-primary">Signin</button>
+    <button routerLink="/users/new" class="btn btn-secondary">Signup</button>
     }
     @else{
-    <button  class="btn btn-primary" (click) = "signout()">Signout</button>
+    <button class="btn btn-primary" (click)="signout()">Signout</button>
     }
-    <button routerLink="/users/new" class="btn btn-secondary">Signup</button>
   </div>
 </div>

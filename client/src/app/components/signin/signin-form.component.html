@@ -3,14 +3,14 @@
 
   <h2> Signin</h2>
 
-  <!--<div class=" error">
+  <div class=" error">
     @if (errorMessage) {
     <div class="alert alert-danger">{{ errorMessage }}</div>
     }
     @if (successMessage) {
     <div class="alert alert-success">{{ successMessage }}</div>
   }
-  </div>-->
+  </div>
 
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
     <div class="form-group">
@@ -45,7 +45,7 @@
   </form>
   <div class="after-form">
     <p>Pas de compte ? <a routerLink="/users/new">Inscrivez-vous</a></p>
-    <a routerLink="/users/new">Mot de passe oublié</a>
+    <a routerLink="/auth/forgot-password">Mot de passe oublié</a>
   </div>
 
 </div>

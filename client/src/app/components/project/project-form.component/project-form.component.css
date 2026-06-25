@@ -7,10 +7,11 @@
 }
 
 .container-main {
-  height: 72vh;
+  height: auto;
   max-width: 600px;
   overflow-y: auto;
-  margin: 2% auto;
+  margin: 10% auto;
+  padding: 20px;
 }
 
 

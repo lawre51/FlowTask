@@ -6,7 +6,7 @@ import { DragDropComponent } from './components/drag-drop/drag-drop';
 import { HomeComponent } from './components/home/home.component';
 import { SigninFormComponent } from './components/signin/signin-form.component';
 import { ProjectFormComponent } from './components/project/project-form.component/project-form.component';
-import { App } from './app';
+
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -19,7 +19,12 @@ export const routes: Routes = [
   { path: 'project', component: ProjectFormComponent },
   { path: 'project/:id/edit', component: ProjectFormComponent },
 
-  { path: 'kanban', component: DragDropComponent }
+  { path: 'kanban', component: DragDropComponent },
+
+  {
+    path: 'auth/forgot-password',
+    loadComponent: () => import('./components/forgot-password/forgot-password').then(m => m.ForgotPasswordComponent)
+  }
 ];
 
 

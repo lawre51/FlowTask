@@ -4,6 +4,9 @@ const mongoose = require('mongoose');
 const User = require('../models/user.model');
 const bcrypt = require('bcrypt');
 const Project = require('../models/project.model');
+const crypto = require('crypto'); //génère le token
+const nodemailer = require('nodemailer');
+
 
 const loginUser = async (req, res,next) => {
   try {
@@ -154,4 +157,70 @@ const deleteUser = async (req, res) => {
   }
 };
 
- module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, deleteUser, getUsersBySociety }
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    // 1. Chercher si l'utilisateur existe
+    const user = await User.findOne({ email });
+    
+    // Logique de sécurité : Si l'utilisateur n'existe pas, on s'arrête ici
+    // mais on renvoie TOUJOURS un statut 200 avec le même message pour éviter l'énumération d'emails.
+    if (!user) {
+      return res.status(200).json({ message: "Un email de réinitialisation vous a été envoyé." });
+    }
+
+    // 2. L'utilisateur existe : on génère un token aléatoire de 20 octets (converti en hexadécimal)
+    const token = crypto.randomBytes(20).toString('hex');
+
+    // 3. On enregistre le token et sa date d'expiration (Heure actuelle + 1 heure)
+    user.resetPasswordToken = token;
+    user.resetPasswordExpires = Date.now() + 3600000; // 3 600 000 millisecondes = 1 heure
+
+    // 4. Sauvegarde en base de données via Mongoose
+    await user.save();
+
+    // 5. Configuration du transporteur Nodemailer (utilise tes variables d'environnement .env)
+    const transporter = nodemailer.createTransport({
+      host: "smtp-relay.brevo.com",
+      port: 587,
+      secure: false,// Doit rester false pour le port 587...
+      tls: {
+        rejectUnauthorized: false // ...mais ceci FORCE la mise à niveau TLS (STARTTLS)
+      },
+      auth: {
+        user: process.env.BREVO_USER,
+        pass: process.env.BREVO_PASS
+      }
+    });
+
+    // L'URL de ton application Angular (qui contiendra le token dans la route)
+    const resetUrl = `http://localhost:4200/auth/reset-password/${token}`;
+
+    // 6. Préparation du contenu de l'email en HTML
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: user.email,
+      subject: 'Réinitialisation de votre mot de passe',
+      html: `
+        <h3>Demande de réinitialisation de mot de passe</h3>
+        <p>Vous recevez cet email car vous (ou quelqu'un d'autre) avez demandé la réinitialisation du mot de passe de votre compte.</p>
+        <p>Veuillez cliquer sur le lien ci-dessous pour finaliser le processus. Ce lien est valide pendant 1 heure :</p>
+        <p><a href="${resetUrl}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
+        <p>Si vous n'avez pas demandé cela, veuillez ignorer cet email et votre mot de passe restera inchangé.</p>
+      `
+    };
+
+    // 7. Envoi réel de l'email
+    await transporter.sendMail(mailOptions);
+
+    // 8. Réponse positive retournée au composant Angular
+    return res.status(200).json({ message: "Un email de réinitialisation vous a été envoyé." });
+
+  } catch (error) {
+    console.error("Erreur dans forgotPassword:", error);
+    return res.status(500).json({ message: "Une erreur interne est survenue lors de la demande." });
+  }
+};
+
+ module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, deleteUser, getUsersBySociety,forgotPassword }

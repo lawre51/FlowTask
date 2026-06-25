@@ -37,6 +37,15 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
+  },
+
+  resetPasswordToken: {
+    type: String,
+    default: null
+  },
+  resetPasswordExpires: {
+    type: Date,
+    default: null
   }
 }, {
   timestamps: true // ajoute createdAt et updatedAt automatiquement

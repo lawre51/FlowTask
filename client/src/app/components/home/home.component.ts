@@ -73,10 +73,12 @@ export class HomeComponent implements OnInit {
   }
 
   deleteProject(id: string): void {
-    this.projectService.deleteProject(id).subscribe({
-      next: () => this.projects.set(this.projects().filter(p => p._id !== id)),
-      error: (err) => console.error(err)
-    });
+    if (confirm('Voulez-vous supprimer votre projet ?')) {
+      this.projectService.deleteProject(id).subscribe({
+        next: () => this.projects.set(this.projects().filter(p => p._id !== id)),
+        error: (err) => console.error(err)
+      });
+    }
   }
 
   editProject(id: string): void {

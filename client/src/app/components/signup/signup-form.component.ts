@@ -97,7 +97,7 @@ export class SignupFormComponent implements OnInit {
   }
 
   delete(): void {
-    if (confirm('Supprimer votre compte ?')) {
+    if (confirm('Voulez-vous supprimer votre compte ?')) {
       this.userService.deleteUser(this.userId!).subscribe({
         next: () => {
           this.authService.clearUser()

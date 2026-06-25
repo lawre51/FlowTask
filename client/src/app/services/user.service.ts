@@ -1,5 +1,5 @@
 // src/app/services/user.service.ts
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { User } from '../models/user.model';
@@ -9,8 +9,7 @@ import { User } from '../models/user.model';
 })
 export class UserService {
   private apiUrl = 'http://localhost:3000/api/users';
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   signin(credentials: { email: string; password: string }): Observable<any> {
     return this.http.post(`${this.apiUrl}/signin`, credentials);
@@ -38,5 +37,9 @@ export class UserService {
 
   deleteUser(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/forgot-password`, { email });
   }
 }
