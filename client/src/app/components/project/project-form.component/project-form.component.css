@@ -39,6 +39,12 @@ h2 {
   margin-bottom: 0;
 }
 
+.readonly-field {
+  background-color: #e9ecef;
+  cursor: not-allowed;
+  color: #6c757d;
+}
+
 /************************************************************/
 @media screen and (max-width: 480px) {
 

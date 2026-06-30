@@ -8,7 +8,7 @@
 .container-main {
   min-width: 300px;
   max-width: 300px;
-  min-height: 45vh;
+  height: auto;
   margin: 120px auto;
 }
 
@@ -18,9 +18,9 @@
 
 .form-group i{
   position: absolute;
-  top:62%;
+  top:50%;
   left:90%;
-  color: #888;
+  color: #d1d1d1;
 }
 
 .btn-group{
@@ -30,7 +30,7 @@
 }
 
 .btn-group button{
-  width: 100%;
+  width: 95%;
 }
 
 .after-form{
@@ -41,11 +41,26 @@
   line-height: 0.6;
 }
 
+.after-form p {
+  color: #888;
+}
+
 .after-form a{
   text-decoration: none;
-  color: rgb(69, 69, 167);
+  color: dodgerblue;
   font-weight: 300;
-  font-style: italic;
+}
+
+.form-group a {
+  display: inline-block;
+  font-size: 0.8rem;
+  text-decoration: none;
+  color: #888;
+  align-self: flex-end;
+}
+
+h2{
+  color: #888;
 }
 
 @media screen and (max-width:768px) {

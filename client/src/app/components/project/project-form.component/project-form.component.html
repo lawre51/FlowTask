@@ -1,29 +1,18 @@
 <div class="container-main">
   <h2>{{ projectId() ? 'Modifier le projet' : 'Créer un projet' }}</h2>
 
-  <div class="error">
-    @if (errorMessage()) {
-    <div class="alert alert-danger">{{ errorMessage() }}</div>
-    }
+  @if (submitted() && assigned.errors?.['noManager']) {
+  <small class="error">Au moins un manager est requis</small>
+  }
 
-    @if (submitted() && assigned.errors?.['noManager']) {
-    <small class="error">Au moins un manager est requis</small>
-    }
-
-    @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
+  @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
     @if (projectForm.get('name')?.errors?.['required']) {
     <small class="error"> Le nom est requis</small>
     }
     @if (projectForm.get('name')?.errors?.['minlength']) {
     <small class="error">Le nom doît comporter plus de 2 caractères</small>
     }
-
-    @if (errorMessage()) {
-    <div class="alert alert-danger">{{ errorMessage() }}</div>
-    }
-
-    }
-  </div>
+  }
 
   <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
 
@@ -34,7 +23,8 @@
 
     <div class="form-group">
       <label>Société</label>
-      <input type="text" formControlName="society" class="form-control">
+      <input type="text" formControlName="society" class="form-control" [readonly]="projectId() !== null"
+        [class.readonly-field]="projectId() !== null">
     </div>
 
     <div class="form-group">

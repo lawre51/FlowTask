@@ -9,7 +9,7 @@
   justify-content: space-between;
   align-items: center;
   /*background: linear-gradient(to right, rgba(149, 192, 65, 1), rgb(67, 128, 6));*/
-  background: linear-gradient(to right, var(--gray), #ffffff);
+  background: linear-gradient(to right, #ebebeb, #ffffff);
   height: 120px;
 }
 
@@ -32,13 +32,6 @@
 
 .menu .btn-group button {
   padding: 10px 20px;
-  /*background-color: rgba(41, 53, 135, 1);*/
-  background-color: var(--coal);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.4);
-  cursor: pointer;
 }
 
 .menu h1 {

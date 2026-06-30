@@ -9,11 +9,13 @@
 .container-main {
   min-width: 300px;
   max-width: 600px;
-  margin: 2% auto;
+  height: auto;
+  margin: 10% auto;
   padding: 10px 0 20px 0;
 }
 
 h2 {
+  color: #888;
   margin: 0;
 }
 

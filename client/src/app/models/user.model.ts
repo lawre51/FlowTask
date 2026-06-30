@@ -4,7 +4,7 @@ export interface User {
   firstname: string;
   lastname: string;
   function: string;
-  service: string;
+  society: string;
   role: 'admin' | 'manager' | 'user' | 'viewer';
   email: string;
   password?: string;

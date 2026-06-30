@@ -4,12 +4,12 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserService } from '../../services/user.service';
-import { HeaderComponent } from "../shared/header/header.component";
 import { AuthService } from '../../services/auth.service';
+import { NotificationService } from '../../services/NotificationService';
 @Component({
   selector: 'app-signup-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, HeaderComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './signup-form.component.html',
   styleUrl: './signup-form.component.css'
 })
@@ -19,6 +19,7 @@ export class SignupFormComponent implements OnInit {
   private authService = inject(AuthService)
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private notificationService = inject(NotificationService)
 
   userForm: FormGroup;
   isEditMode = false;
@@ -86,12 +87,18 @@ export class SignupFormComponent implements OnInit {
       this.userService.updateUser(this.userId, dirtyData).subscribe({
         next: () => {
           this.authService.clearUser()
-          this.router.navigate(['/'], { state: { message: 'Compte modifié avec succès ! Veuillez-vous reconnecter' } })
-        }
+          this.notificationService.success('Compte modifié avec succès ! Veuillez-vous reconnecter')
+          this.router.navigate(['/'])
+        },
+        error:(err)=>this.notificationService.error("Le compte n'a pu être mis à jour, une erreur interne a été détectée!")
       });
     } else {
       this.userService.createUser(userData).subscribe({
-        next: () => this.router.navigate(['/'], { state: { message: 'Compte créé avec succès ! Veuillez vous connecter' } })
+        next: () => {
+          this.notificationService.success('Compte crée avec succès ! Veuillez-vous reconnecter')
+          this.router.navigate(['/'])
+        },
+        error:(err)=>this.notificationService.error("Le compte n'a pu être crée, une erreur interne a été détectée!")
       });
     }
   }
@@ -101,8 +108,10 @@ export class SignupFormComponent implements OnInit {
       this.userService.deleteUser(this.userId!).subscribe({
         next: () => {
           this.authService.clearUser()
+          this.notificationService.success('Compte supprimé avec succès');
           this.router.navigate(['/'])
-        }
+        },
+        error: () => this.notificationService.error("Le compte n'a pu être supprimé, une erreur interne a été détectée!")
       });
     }
   }

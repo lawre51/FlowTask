@@ -42,7 +42,7 @@ export class HomeComponent implements OnInit {
   constructor() {
     effect(() => {
       //2 conditions de déclenchement: un user se connecte ou un projet est crée
-      this.refresh();
+      this.refresh();//projet
       const currentUser = this.user();
       if (currentUser) {
         this.projectService.getProjectsByUser(currentUser._id, currentUser.society).subscribe({
@@ -58,7 +58,7 @@ export class HomeComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    /***On rafraîchie la liste des projets après la création d'un new project */
+    /***On rafraîchie la liste des projets après la création ou modification d'un project */
     if (history.state?.refresh) {
       this.refresh.set(this.refresh() + 1);
     }

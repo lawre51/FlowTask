@@ -2,6 +2,7 @@
 @import './app/styles/table.css';
 @import './app/styles/frutiger-button.css';
 @import './app/styles/color.css';
+@import './app/styles/modale.css';
 
 
 html, body {
@@ -34,14 +35,27 @@ body::before {
   margin: 0 auto;
 }
 
-/*.container{
-  margin: 0 auto;
-  max-width: 1600px;
-  width: 100%;
+/*Snackbar*/
+.snackbar-success {
+  background-color: #2e7d32 !important;
+  color: white !important;
+}
+
+.snackbar-error {
+  background-color: #c62828 !important;
+  color: white !important;
+}
+
+.go_back{
   display: flex;
-  flex-direction: column;
-  flex: 1;
-}*/
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.go_home{
+  text-decoration: none;
+  color: darkorchid;
+}
 
 /*******************************************************/
 @media screen and (max-width: 768px){
@@ -49,3 +63,6 @@ body::before {
     display: none;
   }
 }
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
