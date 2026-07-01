@@ -1,8 +1,8 @@
 /*******Modale ********/
 .modal-overlay {
-  position: absolute;
-  top: 16%;
-  left: 26%;
+  position: fixed;
+  top: 22%;
+  left: 36%;
   max-width: 600px;
   min-width: 500px;
   max-height: 80vh;

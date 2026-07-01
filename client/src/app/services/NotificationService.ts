@@ -11,7 +11,7 @@ export class NotificationService {
       duration: 3000,
       panelClass: ['snackbar-success'],
       horizontalPosition: 'center',
-      verticalPosition: 'top'
+      verticalPosition: 'bottom'
     });
   }
 
@@ -20,7 +20,7 @@ export class NotificationService {
       duration: 4000,
       panelClass: ['snackbar-error'],
       horizontalPosition: 'center',
-      verticalPosition: 'top'
+      verticalPosition: 'bottom'
     });
   }
 }

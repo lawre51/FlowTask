@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
+import { NotificationService } from '../../services/NotificationService';
 
 @Component({
   selector: 'app-signup-form',
@@ -18,6 +19,7 @@ export class SigninFormComponent implements OnInit {
   private userService = inject(UserService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private notificationService = inject(NotificationService);
 
   userForm: FormGroup;
   errorMessage: string = '';
@@ -38,14 +40,13 @@ export class SigninFormComponent implements OnInit {
     const { email, password } = this.userForm.value;
     this.userService.signin({ email, password }).subscribe({
       next: (response) => {
-        this.successMessage = 'Utilisateur connecté';
-        console.log('Utilisateur connecté:', response);
+        this.notificationService.success('Utilisateur connecté');
         this.authService.setUser(response);
         this.router.navigate(['/']);
       },
       error: (err) => {
         if (err.error.message == "Password or username is incorrect") {
-          this.errorMessage = 'Email ou mot de passe incorrect';
+          this.notificationService.error('Email ou mot de passe incorrect');
         }
       }
     });

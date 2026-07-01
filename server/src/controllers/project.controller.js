@@ -24,6 +24,7 @@ const createProject = async (req, res) => {
 
 const getProjects = async (req, res) => {
   try {
+    /*populate=> renvoie le nom et prénom (le document user sans hash et salt) au lieu de ObjectID*/
     const projects = await Project.find().populate('assigned.user', '-hash -salt').lean();
     res.status(200).json(projects);
   } catch (error) {
@@ -49,7 +50,7 @@ const updateProject = async (req, res) => {
       req.params.id,
       req.body,
       { new: true, runValidators: true, session }
-    ).populate('assigned.user', '-hash -salt');
+    )
     if (!project) {
       await session.abortTransaction();
       return res.status(404).json({ message: 'Projet non trouvé' });

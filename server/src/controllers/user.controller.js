@@ -45,7 +45,6 @@ const loginUser = async (req, res,next) => {
   try {
     const { password, ...userData } = req.body;
     const user = new User(userData);
-    
     const registeredUser = await User.register(user, password);
     
     // Connexion automatique après inscription
@@ -183,10 +182,12 @@ const forgotPassword = async (req, res) => {
     // 5. Configuration du transporteur Nodemailer (utilise tes variables d'environnement .env)
     const transporter = nodemailer.createTransport({
       host: "smtp-relay.brevo.com",
-      port: 587,
-      secure: false,// Doit rester false pour le port 587...
+      /*port: 587,
+      secure: false,*/// Doit rester false pour le port 587...
+      port: 465,
+      secure: true,
       tls: {
-        rejectUnauthorized: false // ...mais ceci FORCE la mise à niveau TLS (STARTTLS)
+        rejectUnauthorized:  process.env.NODE_ENV === 'production'//En dev, certificat non vérifé
       },
       auth: {
         user: process.env.BREVO_USER,

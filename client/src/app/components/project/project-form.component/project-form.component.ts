@@ -1,10 +1,4 @@
-/*
-Auteur: Cyril BEAUDRON
-Notes: Le FormArray assigned est synchronisé avec les checkboxes via toggleUser, isAssigned, getRole, setRole.
-Ces méthodes restent inchangées — elles gèrent la cohérence entre l'affichage des users et le contenu réel du formulaire assigned.
-*/
-
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, effect, DestroyRef } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +7,8 @@ import { ProjectService } from '../../../services/project.service';
 import { User } from '../../../models/user.model';
 import { Location } from '@angular/common';
 import { NotificationService } from '../../../services/NotificationService';
+import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-project-form',
@@ -29,60 +25,66 @@ export class ProjectFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private notificationService = inject(NotificationService);
-
+  private destroyRef = inject(DestroyRef);
 
   users = signal<User[]>([]);
-  /*errorMessage = signal<string>('');*/
   submitted = signal(false);
-  projectId = signal<string | null>(null); //pour le titre du formulaire
+  projectId = signal<string | null>(null);
 
-  /* Vérifie si au moins un membre est manager sinon retourne une erreur formulaire invalide {noManager: true}*/
+  //Validateur personnalisé pour s'assurer qu'au moins un manager est assigné au projet
   atLeastOneManager = (control: AbstractControl) => {
     const array = control as FormArray;
     const hasManager = array.controls.some(c => c.get('role')?.value === 'manager');
     return hasManager ? null : { noManager: true };
   }
 
-
   projectForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     society: ['', [Validators.required, Validators.minLength(2)]],
     notes: [''],
-    assigned: this.fb.array([], this.atLeastOneManager) //atLeastOneManager => validator
+    assigned: this.fb.array([], this.atLeastOneManager)
   });
 
-  ngOnInit(): void {
-    // Mode édition
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.projectId.set(id);
-      this.projectService.getProjectById(id).subscribe({
-        next: (project) => {
-          this.projectForm.patchValue({
-            name: project.name,
-            society: project.society,
-            notes: project.notes
-          });
-          this.userService.getUsersBySociety(project.society).subscribe({
-            next: (users) => {
-              this.users.set(users);//Affiche tous les users de society dans le form
-              this.assigned.clear();
-              project.assigned.forEach(member => { //contient uniquement les users réellement assignés
-                this.assigned.push(this.fb.group({
-                  user: [member.user._id, Validators.required],
-                  role: [member.role, Validators.required]
-                }));
-              });
-            }
-          });
-        },
-        error: () => this.notificationService.error('Projet introuvable')
+  constructor() {
+    effect(() => {
+      const project = this.projectService.currentProject();
+      if (!project) return;
+
+      this.projectForm.patchValue({
+        name: project.name,
+        society: project.society,
+        notes: project.notes
       });
+
+      this.userService.getUsersBySociety(project.society)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (users) => {
+            this.users.set(users);// On met à jour la liste des utilisateurs disponibles dans le formulaire
+            this.assigned.clear();
+            project.assigned.forEach(member => {
+              this.assigned.push(this.fb.group({
+                user: [member.user._id, Validators.required],
+                role: [member.role, Validators.required]
+              }));
+            });
+          },
+          error: () => this.notificationService.error('Erreur lors de la récupération des utilisateurs du projet')
+        });
+    })
+  }
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+
+    if (id) {
+      this.projectId.set(id); //Gère le titre du formulaire
+      //Provoque l'emission du signal currentProject, ce qui déclenche l'effet ci-dessus pour remplir le formulaire
+      this.projectService.getProjectById(id);
     } else {
-      // Rechargement des users si society change en mode création
-      this.projectForm.get('society')?.valueChanges.subscribe(society => {
-        if (society && society.length > 2) {
-          this.loadUsers(society);
+      this.projectForm.get('society')?.valueChanges.subscribe(async (society) => {
+        if (society && society.length > 1) {
+          await this.loadUsers(society);
         }
       });
     }
@@ -92,26 +94,28 @@ export class ProjectFormComponent implements OnInit {
     return this.projectForm.get('assigned') as FormArray;
   }
 
-  loadUsers(society: string): void {
-    this.userService.getUsersBySociety(society).subscribe({
-      next: (users) => {
-        this.users.set(users);
-        this.assigned.clear();
-      },
-      error: () => this.notificationService.error('Erreur lors du chargement des utilisateurs')
-    });
+  async loadUsers(society: string): Promise<void> {
+    try {
+      const users = await firstValueFrom(this.userService.getUsersBySociety(society));
+      this.users.set(users);
+      this.assigned.clear();
+    } catch {
+      this.notificationService.error('Erreur lors du chargement des utilisateurs');
+    }
   }
 
-  //Vérifier si utilisateur est assigné dans le formGroup, si oui on coche la checkBox
+  /*
+  Vérifie si un utilisateur est déjà assigné au projet. Avec users() lu dans le template,
+  à chaque tour de boucle dans le template, on appelle cette fonction isAssignedpour déterminer si la checkbox doit être cochée ou non.
+  Pour cela, on compare l'ID de l'utilisateur avec les IDs des utilisateurs assignés dans le FormArray assigned qui est remplie depuis
+  le currentProject.
+  */
   isAssigned(userId: string): boolean {
     return this.assigned.controls.some(c => c.get('user')?.value === userId);
   }
 
-  /*Mécanisme de la checkbox, si assigned.controls contient l'user sur lequel on coche/decoche,
-  on supprime de assigned.controls ou on l'ajoute */
   toggleUser(user: User): void {
     const index = this.assigned.controls.findIndex(c => c.get('user')?.value === user._id);
-    //Si user n'est pas assigné, on l'ajoute avec le rôle contributor par défaut.
     if (index === -1) {
       this.assigned.push(this.fb.group({
         user: [user._id, Validators.required],
@@ -122,46 +126,37 @@ export class ProjectFormComponent implements OnInit {
     }
   }
 
-  /*Select initial*/
   getRole(userId: string): string {
     const control = this.assigned.controls.find(c => c.get('user')?.value === userId);
     return control?.get('role')?.value ?? 'contributor';
   }
 
-  /*Change le select => met à jour le control*/
   setRole(userId: string, role: string): void {
     const control = this.assigned.controls.find(c => c.get('user')?.value === userId);
     control?.get('role')?.setValue(role);
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.submitted.set(true);
     if (this.projectForm.invalid) return;
 
     const id = this.projectId();
 
-    if (id) {
-      this.projectService.updateProject(id, this.projectForm.value).subscribe({
-        next: () => {
-          this.notificationService.success('Projet modifié avec succès !');
-          this.router.navigate(['/'], { state: { refresh: true } });
-        },
-        error: (err) => this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!")
-      });
-    } else {
-      this.projectService.createProject(this.projectForm.value).subscribe({
-        next: () => {
-          this.notificationService.success('Projet créé avec succès !');
-          this.router.navigate(['/'], { state: { refresh: true } });
-        },
-        error: (err) => this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!")
-      });
+    try {
+      if (id) {
+        await this.projectService.updateProject(id, this.projectForm.value);
+        this.notificationService.success('Projet modifié avec succès !');
+      } else {
+        await this.projectService.createProject(this.projectForm.value);
+        this.notificationService.success('Projet créé avec succès !');
+      }
+      this.router.navigate(['/']);
+    } catch (err: any) {
+      this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!");
     }
   }
 
   goBack(): void {
     this.location.back();
   }
-
-
 }

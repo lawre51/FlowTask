@@ -16,7 +16,7 @@
 .logo {
   display: flex;
   flex-direction: row;
-  gap: 140px;
+  gap: 40px;
   align-items: center;
   margin-left: 40px;
   border-radius: 8px;
@@ -27,19 +27,25 @@
   justify-content: right;
   margin-top: 0px;
   margin-right: 40px;
-  gap: 10px;
+  gap: 30px;
 }
 
 .menu .btn-group button {
   padding: 10px 20px;
 }
 
-.menu h1 {
-  font-size: 34px;
-  color: var(--sunshine);
-  font-family: Arial, sans-serif;
+.title_flashy {
+  font-size:48px;
+  /*color: dodgerblue;*/
+  font-family: Arial Black, sans-serif;
   text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
-  -webkit-text-stroke: 0.2px var(--coal);
+  background: linear-gradient(19deg, #354e72, dodgerblue, #354e72);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: 0.15em; /* Ajoute un léger espace invisible en bas */
+  line-height: 1.2;
+  /*-webkit-text-stroke: 0.2px var(--coal);*/
 }
 
 .menu .logo img {
@@ -72,4 +78,47 @@
     padding: 5px 10px;
   }
 
+  .menu .btn-group{
+    gap: 10px;
+  }
+
+}
+
+@media screen and (max-width: 1200px){
+  .title_flashy{
+    font-size: 36px;
+  }
+}
+
+@media screen and (max-width: 1024px){
+  .title_flashy{
+    font-size: 28px;
+  }
+  .menu .logo img {
+    height: 70px;
+    width: 100px;
+  }
+}
+
+@media screen and (max-width:968px){
+  .title_flashy{
+    font-size: 24px;
+    gap: 5px;
+  }
+
+  .menu .logo img {
+    height: 60px;
+    width: 80px;
+  }
+}
+
+@media screen and (max-width: 840px){
+  .title_flashy{
+    font-size: 18px;
+  }
+
+  .menu .logo img {
+    height: 55px;
+    width: 75px;
+  }
 }
