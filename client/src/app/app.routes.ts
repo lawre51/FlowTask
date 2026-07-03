@@ -6,20 +6,21 @@ import { DragDropComponent } from './components/drag-drop/drag-drop';
 import { HomeComponent } from './components/home/home.component';
 import { SigninFormComponent } from './components/signin/signin-form.component';
 import { ProjectFormComponent } from './components/project/project-form.component/project-form.component';
-
+import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
 
   { path: 'users/signin', component: SigninFormComponent },
-  { path: 'users/list', component: UserListComponent },
+  { path: 'users/list',canActivate: [adminGuard], component: UserListComponent },
   { path: 'users/signup', component: SignupFormComponent },
   { path: 'users/:id/edit', component: SignupFormComponent },
 
   { path: 'project', component: ProjectFormComponent },
-  { path: 'project/:id/edit', component: ProjectFormComponent },
+  { path: 'project/:id/edit',canActivate: [authGuard], component: ProjectFormComponent },
 
-  { path: 'kanban', component: DragDropComponent },
+  { path: 'kanban',canActivate: [authGuard], component: DragDropComponent },
 
   {
     path: 'users/forgot-password',

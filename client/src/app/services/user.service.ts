@@ -12,7 +12,7 @@ export class UserService {
   private http = inject(HttpClient);
 
   signin(credentials: { email: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/signin`, credentials);
+    return this.http.post(`${this.apiUrl}/signin`, credentials, { withCredentials: true });
   }
 
   getUsers(): Observable<User[]> {
@@ -20,30 +20,30 @@ export class UserService {
   }
 
   getUserById(id: string): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+    return this.http.get<User>(`${this.apiUrl}/${id}`, { withCredentials: true });
   }
 
   getUsersBySociety(society: string): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/by-society/${society}`);
+    return this.http.get<User[]>(`${this.apiUrl}/by-society/${society}`, { withCredentials: true });
   }
 
   createUser(user: User): Observable<User> {
-    return this.http.post<User>(this.apiUrl, user);
+    return this.http.post<User>(this.apiUrl, user, { withCredentials: true });
   }
 
   updateUser(id: string, user: User): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/${id}`, user);
+    return this.http.put<User>(`${this.apiUrl}/${id}`, user, { withCredentials: true });
   }
 
   deleteUser(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true });
   }
 
   forgotPassword(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/forgot-password`, { email });
+    return this.http.post(`${this.apiUrl}/forgot-password`, { email }, { withCredentials: true });
   }
 
   resetPassword(token: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/reset-password`, { token, password });
+    return this.http.post(`${this.apiUrl}/reset-password`, { token, password }, { withCredentials: true });
   }
 }

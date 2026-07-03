@@ -19,7 +19,7 @@ export class ProjectService {
   // [1] Tous les projets
   private allProjectsResource = rxResource({
     params: () => ({ trigger: this.triggerAll() }),
-    stream: () => this.http.get<Project[]>(this.apiUrl)
+    stream: () => this.http.get<Project[]>(this.apiUrl, { withCredentials: true })
   });
 
   // [2] Les projets de l'utilisateur connecté
@@ -27,7 +27,7 @@ export class ProjectService {
     params: () => this.userFilter(),
     stream: ({ params: filter }) => {
       if (!filter) return of([] as Project[]);
-      return this.http.get<Project[]>(`${this.apiUrl}/user/${filter.userId}/${filter.society}`);
+      return this.http.get<Project[]>(`${this.apiUrl}/user/${filter.userId}/${filter.society}`, { withCredentials: true });
     }
   });
 
@@ -36,7 +36,7 @@ export class ProjectService {
     params: () => this.activeProjectId(),
     stream: ({ params: id }) => {
       if (!id) return of(null);
-      return this.http.get<Project>(`${this.apiUrl}/${id}`);
+      return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true });
     }
   });
 
@@ -69,24 +69,30 @@ export class ProjectService {
 
   // 4. Créer un projet
   async createProject(project: Partial<Project>): Promise<Project> {
-    const newProject = await firstValueFrom(this.http.post<Project>(this.apiUrl, project));
+    const newProject = await firstValueFrom(this.http.post<Project>(this.apiUrl, project, { withCredentials: true }));
     this.refreshAllResources();
     return newProject;
   }
 
   // 5. Modifier un projet
   async updateProject(id: string, project: Partial<Project>): Promise<Project> {
-    const updated = await firstValueFrom(this.http.put<Project>(`${this.apiUrl}/${id}`, project));
+    const updated = await firstValueFrom(this.http.put<Project>(`${this.apiUrl}/${id}`, project, { withCredentials: true }));
     this.refreshAllResources();
     return updated;
   }
 
   // 6. Supprimer un projet
   async deleteProject(id: string): Promise<void> {
-    await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`));
+    await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true }));
     this.refreshAllResources();
   }
 
+  /*Réinitialiser explicitement activeProjectId (donc currentProject) quand on ouvre le formulaire en mode création afin d'éviter
+  que currentProject contienne encore l'ancien projet sélectionné (service singleton qui persiste même si le précédent formulaire
+  a été detruit). Cela permet d'éviter que le formulaire de création soit pré-rempli avec les données de l'ancien projet.*/
+  resetCurrentProject(): void {
+    this.activeProjectId.set(null);
+  }
   // ─── RECHARGEMENT DES DONNÉES ─────────────────────────────────────────
 
   // Recharge l'intégralité des ressources de l'application

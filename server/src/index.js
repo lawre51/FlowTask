@@ -17,7 +17,7 @@ const path = require('path');
 const app = express();
 
 //cookieParser: permets de lire les cookies envoyé par le client via req.cookie
-app.use(cookieParser());
+//app.use(cookieParser());inutile car express-session le fait déjà. 
 
 /* 
 Gestion et init des sessions - 
@@ -46,7 +46,7 @@ mongoose.connect(process.env.MONGODB_URI)
 // Middlewares
 app.use(cors({
   origin: 'http://localhost:4200',
-  credentials: true,
+  credentials: true,// INDISPENSABLE pour que Express reçoive le cookie de session
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -72,9 +72,9 @@ passport.deserializeUser(User.deserializeUser());
 
 const userRoutes = require('./routes/user.routes');
 app.use('/api/users', userRoutes);
-
 const projectRoutes = require('./routes/project.route');
 app.use('/api/projects', projectRoutes);
+
 
 
 app.listen(3000, () => console.log('Serveur démarré sur port 3000'));

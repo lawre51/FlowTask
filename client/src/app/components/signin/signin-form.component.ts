@@ -38,13 +38,16 @@ export class SigninFormComponent implements OnInit {
   onSubmit(): void {
     if (this.userForm.invalid) return;
     const { email, password } = this.userForm.value;
+      console.log('🔍 Envoi de la requête signin');
     this.userService.signin({ email, password }).subscribe({
       next: (response) => {
+        console.log('✅ Réponse reçue :', response);
         this.notificationService.success('Utilisateur connecté');
         this.authService.setUser(response);
         this.router.navigate(['/']);
       },
       error: (err) => {
+        console.log('❌ Erreur :', err);
         if (err.error.message == "Password or username is incorrect") {
           this.notificationService.error('Email ou mot de passe incorrect');
         }

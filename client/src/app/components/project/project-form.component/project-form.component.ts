@@ -82,6 +82,9 @@ export class ProjectFormComponent implements OnInit {
       //Provoque l'emission du signal currentProject, ce qui déclenche l'effet ci-dessus pour remplir le formulaire
       this.projectService.getProjectById(id);
     } else {
+      //Ajout indispensable pour vider le signal currentProject si on vient d'un formulaire d'édition vers un formulaire de création
+      this.projectService.resetCurrentProject();
+      this.projectForm.reset(); // <-- utile aussi pour repartir sur un form vierge
       this.projectForm.get('society')?.valueChanges.subscribe(async (society) => {
         if (society && society.length > 1) {
           await this.loadUsers(society);
