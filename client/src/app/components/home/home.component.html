@@ -1,15 +1,37 @@
 <div class="container-header">
   @if (user()) {
-    <div>
-      <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
-    </div>
+  <div>
+    <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
+  </div>
   } @else {
-    <div>
-      <h1>Bienvenue sur votre application</h1>
-    </div>
+  <div>
+    <h1>Bienvenue sur votre application</h1>
+  </div>
   }
 
-  <div class="button">
+  <section>
+    <div class="section_head">
+      <p class="section_title">Une manière <span class="animated">simple</span> de gérer vos projets seul ou en équipe
+      </p>
+      <div class="cards">
+        <div class="card">
+          <img id="kanban" src="/images/kanban.jpg" alt="woman-presenting-business-plan">
+          <span class="card-text">Gérez vos tâches de manière efficace </span>
+        </div>
+        <div class="card">
+          <img id="planning" src="/images/planning.png" alt="Planning">
+          <span class="card-text">Planifiez vos tâches en toute simplicité</span>
+        </div>
+        <div class="card">
+          <img id="collaborate" src="/images/collaborate.webp" alt="Travaille en équipe">
+          <span class="card-text">Collaborez avec votre équipe en temps réel</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="button-project">
     <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
       <div class="inner">
         <div class="top-white"></div>
@@ -18,16 +40,14 @@
     </button>
   </div>
 
-  <div>
-    <h3 #message></h3>
-  </div>
-
-  @if (stateMessage()) {
-    <div class="alert alert-success">{{ stateMessage() }}</div>
-  }
-
-  <!-- 👇 APPEL DU COMPOSANT ENFANT NETTOYÉ 👇 -->
-  @if (user()) {
-    <app-project-list [user]="user()"></app-project-list>
-  }
 </div>
+
+
+<div>
+  <h3 #message></h3>
+</div>
+
+
+@if (user()) {
+<app-project-list [user]="user()"></app-project-list>
+}

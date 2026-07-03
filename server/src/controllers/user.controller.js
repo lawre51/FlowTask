@@ -207,7 +207,7 @@ const forgotPassword = async (req, res) => {
         <h3>Demande de réinitialisation de mot de passe</h3>
         <p>Vous recevez cet email car vous (ou quelqu'un d'autre) avez demandé la réinitialisation du mot de passe de votre compte.</p>
         <p>Veuillez cliquer sur le lien ci-dessous pour finaliser le processus. Ce lien est valide pendant 1 heure :</p>
-        <p><a href="${resetUrl}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
+        <p><a href="http://localhost:4200/change-password/${token}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
         <p>Si vous n'avez pas demandé cela, veuillez ignorer cet email et votre mot de passe restera inchangé.</p>
       `
     };
@@ -224,4 +224,37 @@ const forgotPassword = async (req, res) => {
   }
 };
 
- module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, deleteUser, getUsersBySociety,forgotPassword }
+const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body; // 'password' arrive ici en clair, c'est parfait
+
+    // 1. On cherche l'utilisateur avec un token valide et non expiré
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: new Date() }
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: 'Le lien de réinitialisation est invalide ou a expiré.' });
+    }
+
+    // 2. On confie le mot de passe en clair à Passport pour qu'il recalcule le 'hash' et le 'salt'
+    await user.setPassword(password);
+
+    // 3. On nettoie les champs liés à la réinitialisation
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+
+    // 4. On sauvegarde les modifications en BDD
+    await user.save();
+
+    res.status(200).json({ message: 'Mot de passe mis à jour avec succès.' });
+  } catch (error) {
+    console.error("Erreur resetPassword:", error);
+    res.status(500).json({ message: 'Erreur lors de la réinitialisation du mot de passe.' });
+  }
+};
+
+
+ module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, 
+  deleteUser, getUsersBySociety,forgotPassword, resetPassword };

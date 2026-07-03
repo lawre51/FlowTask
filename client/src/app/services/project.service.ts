@@ -41,7 +41,7 @@ export class ProjectService {
   });
 
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
-  // Tes composants liront ces signaux sans pouvoir tricher avec .set() ou .update()
+  // Les composants liront ces signaux sans pouvoir tricher avec .set() ou .update()
   public readonly allProjects = this.allProjectsResource.value;
   public readonly projects = this.userProjectsResource.value;
   public readonly currentProject = this.singleProjectResource.value;

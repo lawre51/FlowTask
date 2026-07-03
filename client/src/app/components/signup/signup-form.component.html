@@ -1,6 +1,6 @@
 <!-- user-form.component.html -->
- <div class="go_back">
-  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i>  Retour à la page d'accueil</a>
+<div class="go_back">
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> Retour à la page d'accueil</a>
 </div>
 
 <div class="container-main">
@@ -51,6 +51,7 @@
       }
     </div>
 
+    @if(!isEditMode) {
     <div class="form-group">
       <label>Mot de passe</label>
       <input type="password" formControlName="password" class="form-control">
@@ -71,6 +72,7 @@
       <small class="error">Mots de passe différents</small>
       }
     </div>
+    }
 
     <div class="row1">
       <div class="form-group">
@@ -98,6 +100,7 @@
     </div>
     @if (isEditMode) {
     <a href="javascript:void(0)" (click)="delete()" class="delete-link">Supprimer mon compte</a>
+    <span>Modifiez votre mot de passe <a class="forgot-password-link" routerLink="/users/forgot-password">ici</a></span>
     }
   </form>
 

@@ -83,3 +83,25 @@
   justify-content: space-between;
   margin-top: 24px;
 }
+
+@media screen and (max-width: 768px) {
+  .modal-overlay {
+    /* 1. On annule le décalage fixe pour mobile */
+    top: 0;
+    left: 0;
+
+    /* 2. On force l'overlay à prendre tout l'écran */
+    width: 100vw;
+    height: 100vh;
+    max-width: 100%;
+
+    /* 3. TRÈS IMPORTANT : On supprime le min-width qui bloquait à 500px */
+    min-width: 0;
+  }
+
+  .modal {
+    width: 90%;
+    max-height: 85vh; /* Un poil plus grand pour profiter de l'espace */
+  }
+
+}

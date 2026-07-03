@@ -30,7 +30,7 @@
       <!--<div class="input-wrapper">-->
       <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Password"
         class="form-control" />
-      <a routerLink="/auth/forgot-password">Mot de passe oublié</a>
+      <a routerLink="/users/forgot-password">Mot de passe oublié</a>
       <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
       @if (userForm.get('password')?.invalid && userForm.get('password')?.touched) {
       @if (userForm.get('password')?.errors?.['required']) {
@@ -49,7 +49,7 @@
     </div>
   </form>
   <div class="after-form">
-    <p>Pas de compte ? <a routerLink="/users/new">Inscrivez-vous</a></p>
+    <p>Pas de compte ? <a routerLink="/users/signup">Inscrivez-vous</a></p>
   </div>
 
 </div>

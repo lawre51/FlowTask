@@ -1,16 +1,14 @@
 /*Tableau des projets*/
 .table-container {
-  width: 100%;
-  max-height: 400px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  max-width: 90vw;
   border-radius: 8px;
-  border-color: #333;
   box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.3);
+  margin: 0 auto;
+  margin-bottom: 120px;
 }
 
 table {
-  width:100%;
+  width: 100%;
   border-collapse: collapse;
   background-color: #ffffff;
 }
@@ -42,7 +40,8 @@ tbody tr:hover {
   background-color: #f7f9fc;
 }
 
-tbody td, tbody th {
+tbody td,
+tbody th {
   padding: 16px 24px;
   font-size: 0.88rem;
   color: #333;
@@ -50,12 +49,12 @@ tbody td, tbody th {
 
 
 
-i{
+i {
   margin-right: 4px;
   color: rgb(255, 255, 255);
 }
 
-.btn-view{
+.btn-view {
   background-color: rgb(28, 28, 28);
   color: white;
   border: none;
@@ -65,35 +64,44 @@ i{
   width: 60px;
   margin-bottom: 2px;
 }
-h2{
+
+h2 {
   color: #333;
   margin-top: 50px;
   padding: 0px;
-
+  text-align: center;
 }
 
 @media (max-width: 768px) {
-  tbody td, thead th, span {
+  .table-container {
+    max-width: 98vw;
+  }
+
+  tbody td,
+  thead th,
+  span {
     padding: 6px 8px;
     font-size: 0.65rem;
   }
 
-  .col-notes, .col-create, .col-update {
+  .col-notes,
+  .col-create,
+  .col-update {
     display: none;
   }
 
-  h2{
-    font-size: 0.9rem ;
+  h2 {
+    font-size: 0.9rem;
   }
 
-  .btn-danger, .btn-edit, .btn-nav, .modal-close, .btn-view {
+  .btn-danger,
+  .btn-edit,
+  .btn-nav,
+  .modal-close,
+  .btn-view {
     font-size: 0.6rem;
   }
 
- .modal-overlay{
-  top:0;
-  left:0;
- }
+
 
 }
-
