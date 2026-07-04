@@ -25,6 +25,7 @@ export class SignupFormComponent implements OnInit {
   isEditMode = false;
   userId: string | null = null;
   successMessage = signal<string>('');
+  canEditRole = false;
 
   constructor() {
     this.userForm = this.fb.group({
@@ -35,7 +36,7 @@ export class SignupFormComponent implements OnInit {
       confirmPassword: [''],
       function: ['', Validators.required],
       society: ['', Validators.required],
-      role: ['user', Validators.required]
+      role: ['contributeur', Validators.required]
     }, { validators: this.passwordMatch });
   }
 
@@ -43,6 +44,10 @@ export class SignupFormComponent implements OnInit {
     this.userId = this.route.snapshot.paramMap.get('id');
     if (this.userId) {
       this.isEditMode = true;
+      const currentUser = this.authService.currentUser();
+      //Si l'utilisateur connecté est admin et que l'id édité n'est pas le sien
+      // — donc jamais en création, jamais quand on édite son propre profil
+      this.canEditRole = currentUser?.role === 'admin' && currentUser?._id !== this.userId;
       this.userService.getUserById(this.userId).subscribe({
         next: (data) => {
           this.userForm.patchValue(data);
@@ -90,7 +95,7 @@ export class SignupFormComponent implements OnInit {
           this.notificationService.success('Compte modifié avec succès ! Veuillez-vous reconnecter')
           this.router.navigate(['/'])
         },
-        error:(err)=>this.notificationService.error("Le compte n'a pu être mis à jour, une erreur interne a été détectée!")
+        error: (err) => this.notificationService.error("Le compte n'a pu être mis à jour, une erreur interne a été détectée!")
       });
     } else {
       this.userService.createUser(userData).subscribe({
@@ -98,7 +103,7 @@ export class SignupFormComponent implements OnInit {
           this.notificationService.success('Compte crée avec succès ! Veuillez-vous reconnecter')
           this.router.navigate(['/'])
         },
-        error:(err)=>this.notificationService.error("Le compte n'a pu être crée, une erreur interne a été détectée!")
+        error: (err) => this.notificationService.error("Le compte n'a pu être crée, une erreur interne a été détectée!")
       });
     }
   }

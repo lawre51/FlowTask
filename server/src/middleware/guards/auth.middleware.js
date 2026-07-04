@@ -12,7 +12,7 @@ const requireAuth = (req, res, next) => {
 // Vérifie si l'utilisateur connecté est admin
 const requireAdmin = (req, res, next) => {
   // Passport stocke le user dans req.user après authentification
-  if (!req.user || !req.user.isAdmin) {
+  if (!req.user || req.user.role !== 'admin') {
     return res.status(403).json({ message: 'Accès interdit : Droits administrateur requis' });
   }
   next();

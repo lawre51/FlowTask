@@ -39,32 +39,28 @@ const loginUser = async (req, res,next) => {
  
 // CREATE avec transaction
  const createUser = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  
+  console.log('Données reçues pour la création de l\'utilisateur:', req.body);
   try {
     const { password, ...userData } = req.body;
     const user = new User(userData);
-    const registeredUser = await User.register(user, password);
+    const registeredUser = await User.register(user, password);//register->passport-locale-monggose(hash+salt)
     
     // Connexion automatique après inscription
     await new Promise((resolve, reject) => {
       req.login(registeredUser, (err) => {
         if (err) reject(err);
-        resolve();
+        else resolve();
       });
     });
     
-    await session.commitTransaction();
     res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser });
   } catch (error) {
-    await session.abortTransaction();
     res.status(400).json({ error: error.message });
-  } finally {
-    session.endSession();
   }
 };
+
 const getUsers = async (req, res) => {
+  console.log('Récupération de tous les utilisateurs');
   try {
     const users = await User.find().select('-password').lean();
     res.status(200).json(users);

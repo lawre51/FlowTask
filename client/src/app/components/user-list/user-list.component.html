@@ -1,11 +1,11 @@
 <div class="go_back">
-  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i>  Retour à la page d'accueil</a>
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> Retour à la page d'accueil</a>
 </div>
 
 <div class="container-header">
   <h2>Liste des utilisateurs</h2>
   @if(isAuthorized()){
-    <button routerLink="/users/signup" class="btn btn-primary">Nouvel utilisateur</button>
+  <button routerLink="/users/signup" class="btn btn-primary">Nouvel utilisateur</button>
   }
 </div>
 
@@ -38,24 +38,28 @@
 </div>
 }
 @else {
-  <h4>Vous n'êtes pas autorisé à accéder à cette ressource</h4>
+<h4>Vous n'êtes pas autorisé à accéder à cette ressource</h4>
 }
 
 <!--La modale-->
 @if (selectedUser(); as selUser) {
-  <div class="modal-overlay" (click)="closeModal()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <button class="modal-close" (click)="closeModal()">✕</button>
-      <div class="content-modal">
-        <h2>{{ selUser.firstname }} {{ selUser.lastname }}</h2>
-        <p><strong>Email :</strong> {{ selUser.email }}</p>
-        <p><strong>Fonction :</strong> {{ selUser.function }}</p>
-        <p><strong>Société :</strong> {{ selUser.society }}</p>
-        <p><strong>Rôle :</strong> {{ selUser.role }}</p>
-        <div class="modal-actions">
-          <button (click)="deleteUser(selUser._id!); closeModal()" class="btn btn-danger">Supprimer</button>
-        </div>
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModal()">✕</button>
+    <div class="content-modal">
+      <h2>{{ selUser.firstname }} {{ selUser.lastname }}</h2>
+      <p><strong>Email :</strong> {{ selUser.email }}</p>
+      <p><strong>Fonction :</strong> {{ selUser.function }}</p>
+      <p><strong>Société :</strong> {{ selUser.society }}</p>
+      <p><strong>Rôle :</strong> {{ selUser.role }}</p>
+      <div class="modal-actions">
+        <!--Si on est administrateur ET  que l'utilisateur a modifié n'est pas admin, on affiche le bouton modifier-->
+        @if (selUser._id !== user()._id) {
+        <button [routerLink]="['/users', selUser._id, 'edit']" class="btn btn-secondary">Modifier</button>
+        }
+        <button (click)="deleteUser(selUser._id!); closeModal()" class="btn btn-danger">Supprimer</button>
       </div>
     </div>
   </div>
+</div>
 }

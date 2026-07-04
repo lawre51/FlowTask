@@ -14,21 +14,22 @@ import { User } from '../../models/user.model';
   styleUrl: './user-list.component.css',
 })
 export class UserListComponent implements OnInit {
-  users: User[] = [];
-
-  selectedUser = signal<User | null>(null);
-  viewUser(user: User): void {
-    this.selectedUser.set(user);
-  }
-  closeModal(): void {
-    this.selectedUser.set(null);
-  }
 
   private userService = inject(UserService);
   private AuthService = inject(AuthService)
+
+  users: User[] = [];
+  selectedUser = signal<User | null>(null);
+  isAuthorized = signal<boolean>(false);
   user = this.AuthService.currentUser;
 
-  isAuthorized = signal<boolean>(false)
+  viewUser(user: User): void {
+    this.selectedUser.set(user);
+  }
+
+  closeModal(): void {
+    this.selectedUser.set(null);
+  }
 
   ngOnInit(): void {
     if (this.user()) {

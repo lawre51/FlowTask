@@ -24,8 +24,8 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'manager', 'user', 'viewer'],
-    default: 'user',
+    enum: ['admin', 'manager', 'contributeur'],
+    default: 'contributeur',
     required: true
   },
   email: {

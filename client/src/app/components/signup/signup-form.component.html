@@ -85,14 +85,18 @@
       </div>
     </div>
 
+    <!--Si l'utilisateur connecté est admin et que l'id édité n'est pas le sien — donc jamais en création,
+    jamais quand on édite son propre profil -->
+    @if (canEditRole) {
     <div class="form-group">
       <label>Rôle</label>
       <select formControlName="role" class="form-control">
-        <option value="user">CONTRIBUTEUR</option>
+        <option value="contributeur">CONTRIBUTEUR</option>
         <option value="manager">MANAGER</option>
         <option value="admin">ADMINISTRATEUR</option>
       </select>
     </div>
+    }
 
     <div class="btn-group">
       <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">Enregistrer</button>

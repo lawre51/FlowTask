@@ -16,7 +16,7 @@ export class UserService {
   }
 
   getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl);
+    return this.http.get<User[]>(this.apiUrl, { withCredentials: true });
   }
 
   getUserById(id: string): Observable<User> {
