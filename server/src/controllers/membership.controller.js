@@ -1,0 +1,129 @@
+// controllers/membership.controller.js
+const Membership = require('../models/membership.model');
+const ProjectMember = require('../models/projectMember.model');
+const Project = require('../models/project.model');
+
+// Liste des membres d'une organisation (accessible à tout membre actif)
+const getOrgMembers = async (req, res) => {
+  try {
+    const members = await Membership.find({ orgId: req.params.orgId })
+      .populate('userId', 'firstname lastname email function')
+      .lean();
+
+    res.status(200).json(members);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// Révocation d'un membre (soft-delete du Membership, jamais du User)
+// Réservé à isOrgAdmin. Bloque si ça retire le dernier admin de l'organisation.
+const revokeMember = async (req, res) => {
+  try {
+    const target = await Membership.findOne({
+      _id: req.params.membershipId,
+      orgId: req.params.orgId,
+    });
+
+    if (!target) {
+      return res.status(404).json({ message: 'Membre non trouvé dans cette organisation' });
+    }
+
+    if (target.role === 'admin') {
+      const adminCount = await Membership.countDocuments({
+        orgId: req.params.orgId,
+        role: 'admin',
+      });
+      if (adminCount <= 1) {
+        return res.status(400).json({
+          message: 'Impossible : cette organisation doit conserver au moins un admin.'
+        });
+      }
+    }
+
+    /* On bloque uniquement si le membre est L'UNIQUE manager actif d'au moins 
+    un projet de cette organisation (s'il y a un co-manager, pas de souci). */
+
+    // 1. On récupère TOUS les projets où il est manager (1 seule requête)
+    const managerships = await ProjectMember.find({
+      userId: target.userId,
+      role: 'manager'
+    });
+
+    const projectIds = managerships.map(m => m.projectId);
+
+    // 2. On filtre pour ne garder QUE ceux qui appartiennent à cette organisation (1 seule requête)
+    const activeOrgProjects = await Project.find({
+      _id: { $in: projectIds },
+      orgId: req.params.orgId
+    }, '_id name'); // On ne récupère que l'ID et le Name pour être léger
+
+    // 3. On ne boucle QUE sur les projets validés de l'organisation
+    for (const project of activeOrgProjects) {
+      const otherActiveManagers = await ProjectMember.countDocuments({
+        projectId: project._id,
+        role: 'manager',
+        userId: { $ne: target.userId }
+      });
+
+      if (otherActiveManagers === 0) {
+        return res.status(400).json({
+          message: `Impossible : ce membre est l'unique manager du projet "${project.name}".`
+        });
+      }
+    }
+
+    await Membership.findByIdAndDelete(target._id);
+    await deleteRelationProjectMember(target.userId, req.params.orgId);
+    return res.status(200).json({ message: 'Membre révoqué', membership: target });
+
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+};
+
+// Nettoie ProjectMember lors d'une révocation : retire le user de tous les
+// projets de CETTE organisation précise (les projets restent, gérés par les autres membres)
+const deleteRelationProjectMember = async (userId, orgId) => {
+  const orgProjectIds = await Project.find({ orgId }).distinct('_id');
+  await ProjectMember.deleteMany({
+    userId,
+    projectId: { $in: orgProjectIds }
+  });
+};
+
+// Changer le rôle d'un membre (admin <-> membre)
+// Réservé à isOrgAdmin. Bloque si ça retire le dernier admin de l'organisation.
+const changeMemberRole = async (req, res) => {
+  try {
+    const target = await Membership.findOne({
+      _id: req.params.membershipId,
+      orgId: req.params.orgId,
+    });
+
+    if (!target) {
+      return res.status(404).json({ message: 'Membre non trouvé dans cette organisation' });
+    }
+
+    if (target.role === 'admin' && req.body.role === 'membre') {
+      const adminCount = await Membership.countDocuments({
+        orgId: req.params.orgId,
+        role: 'admin',
+      });
+      if (adminCount <= 1) {
+        return res.status(400).json({
+          message: 'Impossible : cette organisation doit conserver au moins un admin.'
+        });
+      }
+    }
+
+    target.role = req.body.role;
+    await target.save();
+
+    res.status(200).json({ message: 'Rôle mis à jour', membership: target });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+module.exports = { getOrgMembers, revokeMember, changeMemberRole };

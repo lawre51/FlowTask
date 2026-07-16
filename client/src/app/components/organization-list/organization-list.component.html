@@ -1,0 +1,99 @@
+<div class="go_back">
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> Retour à la page d'accueil</a>
+</div>
+
+
+<div class="container-header">
+  <h2>Mes organisations</h2>
+  <button (click)="toggleCreateForm()" class="btn btn-create">
+    {{ isCreating() ? 'Annuler' : '+ Nouvelle organisation' }}
+  </button>
+
+
+  @if (isCreating()) {
+  <form [formGroup]="createForm" (ngSubmit)="onCreate()" class="form-group">
+    <label>Nom de l'organisation</label>
+    <div class="row1">
+      <input type="text" formControlName="name" class="form-control" placeholder="Nom de l'organisation">
+      <button type="submit" class="btn btn-primary" [disabled]="createForm.invalid">Créer</button>
+    </div>
+    @if (createForm.get('name')?.invalid && createForm.get('name')?.touched) {
+    <small class="error">Nom requis (2 caractères minimum)</small>
+    }
+  </form>
+  }
+</div>
+
+
+<div class="table-container">
+  @if (status() === 'loading') {
+  <p>Chargement...</p>
+  }
+
+  @if (organizations() && organizations()!.length > 0) {
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Mon rôle</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (org of organizations(); track org._id) {
+      <tr>
+        <td>{{ org.name }}</td>
+        <td>{{ org.myRole }}</td>
+        <td>
+          <div class="btn-group">
+            <button (click)="viewOrganization(org)" class="btn btn-view">Voir</button>
+            <button (click)="goToMembers(org._id)" class="btn btn-view">{{ org.myRole === 'admin' ? 'Gérer les membres'
+              : 'Voir les membres' }}</button>
+          </div>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  } @else if (status() !== 'loading') {
+  <p>Aucune organisation pour le moment.</p>
+  }
+</div>
+
+<!-- La modale : détail d'une organisation -->
+@if (selectedOrganization(); as org) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModal()">✕</button>
+    <div class="content-modal">
+
+      @if (!isEditing()) {
+      <h2>{{ org.name }}</h2>
+      <p><strong>Mon rôle :</strong> {{ org.myRole }}</p>
+      <p><strong>Créée le :</strong> {{ org.createdAt | date:'dd/MM/yyyy' }}</p>
+
+      @if (org.myRole === 'admin') {
+      <div class="modal-actions">
+        <button (click)="startEdit()" class="btn btn-edit">Modifier</button>
+        <button (click)="onDelete()" class="btn btn-danger">Supprimer</button>
+      </div>
+      }
+      } @else {
+      <!-- Formulaire d'édition inline (rename) -->
+      <h2>Renommer l'organisation</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onRename()" class="form-group">
+        <input type="text" formControlName="name" class="form-control">
+        @if (editForm.get('name')?.invalid && editForm.get('name')?.touched) {
+        <small class="error">Nom requis (2 caractères minimum)</small>
+        }
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid">Enregistrer</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">Annuler</button>
+        </div>
+      </form>
+      }
+
+    </div>
+  </div>
+</div>
+}

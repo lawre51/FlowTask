@@ -24,39 +24,37 @@ export class SigninFormComponent implements OnInit {
   userForm: FormGroup;
   errorMessage: string = '';
   successMessage: string = '';
-  showPassword =false;
+  showPassword = false;
 
   constructor() {
     this.userForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required,Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
     });
   }
 
   ngOnInit(): void { }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (this.userForm.invalid) return;
     const { email, password } = this.userForm.value;
-      //console.log('🔍 Envoi de la requête signin');
-    this.userService.signin({ email, password }).subscribe({
-      next: (response) => {
-        //console.log('✅ Réponse reçue :', response);
-        this.notificationService.success('Utilisateur connecté');
-        this.authService.setUser(response);
-        this.router.navigate(['/']);
-      },
-      error: (err) => {
-        //console.log('❌ Erreur :', err);
-        if (err.error.message == "Password or username is incorrect") {
-          this.notificationService.error('Email ou mot de passe incorrect');
-        }
+
+    try {
+      const response = await this.userService.signin({ email, password });
+      this.notificationService.success('Utilisateur connecté');
+      this.authService.setUser(response);
+      this.router.navigate(['/']);
+    } catch (err: any) {
+      if (err.error?.message === "Password or username is incorrect") {
+        this.notificationService.error('Email ou mot de passe incorrect');
+      } else {
+        this.notificationService.error('Une erreur est survenue lors de la connexion');
       }
-    });
+    }
   }
 
-  toggle(){
-    this.showPassword = ! this.showPassword;
+  toggle() {
+    this.showPassword = !this.showPassword;
   }
 
 }

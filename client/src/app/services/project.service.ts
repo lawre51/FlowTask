@@ -1,8 +1,9 @@
+// src/app/services/project.service.ts
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of } from 'rxjs';
-import { Project } from '../models/project.model';
+import { firstValueFrom, of, catchError } from 'rxjs';
+import { Project, ProjectMember } from '../models/project.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
@@ -10,96 +11,113 @@ export class ProjectService {
   private apiUrl = 'http://localhost:3000/api/projects';
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
-  private userFilter = signal<{ userId: string; society: string } | null>(null);
+  private triggerMine = signal<number>(0);
   private activeProjectId = signal<string | null>(null);
-  private triggerAll = signal<number>(0);
 
   // ─── LES 3 RESSOURCES INTERNES PRIVÉES ───────────────────────────────
 
-  // [1] Tous les projets
-  private allProjectsResource = rxResource({
-    params: () => ({ trigger: this.triggerAll() }),
-    stream: () => this.http.get<Project[]>(this.apiUrl, { withCredentials: true })
+  // [1] Mes projets (tous rôles, toutes organisations confondues)
+  private myProjectsResource = rxResource({
+    params: () => ({ trigger: this.triggerMine() }),
+    stream: () => this.http.get<Project[]>(`${this.apiUrl}/mine`, { withCredentials: true })
+      .pipe(catchError(() => of([] as Project[])))
   });
 
-  // [2] Les projets de l'utilisateur connecté
-  private userProjectsResource = rxResource({
-    params: () => this.userFilter(),
-    stream: ({ params: filter }) => {
-      if (!filter) return of([] as Project[]);
-      return this.http.get<Project[]>(`${this.apiUrl}/user/${filter.userId}/${filter.society}`, { withCredentials: true });
-    }
-  });
-
-  // [3] Le détail d'un seul projet par son ID
-  private singleProjectResource = rxResource({
+  // [2] Le projet actuellement consulté
+  private currentProjectResource = rxResource({
     params: () => this.activeProjectId(),
     stream: ({ params: id }) => {
       if (!id) return of(null);
-      return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true });
+      return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
+        .pipe(catchError(() => of(null)));
+    }
+  });
+
+  // [3] Les membres du projet actuellement consulté
+  private projectMembersResource = rxResource({
+    params: () => this.activeProjectId(),
+    stream: ({ params: id }) => {
+      if (!id) return of([] as ProjectMember[]);
+      return this.http.get<ProjectMember[]>(`${this.apiUrl}/${id}/members`, { withCredentials: true })
+        .pipe(catchError(() => of([] as ProjectMember[])));
     }
   });
 
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
-  // Les composants liront ces signaux sans pouvoir tricher avec .set() ou .update()
-  public readonly allProjects = this.allProjectsResource.value;
-  public readonly projects = this.userProjectsResource.value;
-  public readonly currentProject = this.singleProjectResource.value;
+  public readonly myProjects = this.myProjectsResource.value;
+  public readonly currentProject = this.currentProjectResource.value;
+  public readonly projectMembers = this.projectMembersResource.value;
 
-  // Pratique pour afficher des spinners/loaders dans tes templates HTML si besoin :
-  public readonly currentProjectStatus = this.singleProjectResource.status;
-  public readonly projectsStatus = this.userProjectsResource.status;
+  public readonly myProjectsStatus = this.myProjectsResource.status;
+  public readonly currentProjectStatus = this.currentProjectResource.status;
+  public readonly projectMembersStatus = this.projectMembersResource.status;
 
-  // ─── LES 6 MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
+  // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 
-  // 1. Récupérer tous les projets
-  getProjects(): void {
-    this.triggerAll.update(n => n + 1);
+  getMyProjects(): void {
+    this.triggerMine.update(n => n + 1);
   }
 
-  // 2. Déclencher la récupération des projets d'un utilisateur spécifique
-  getProjectsByUser(userId: string, society: string): void {
-    this.userFilter.set({ userId, society });
-  }
-
-  // 3. Déclencher la récupération d'un projet par son ID
   getProjectById(id: string): void {
     this.activeProjectId.set(id);
   }
 
-  // 4. Créer un projet
-  async createProject(project: Partial<Project>): Promise<Project> {
-    const newProject = await firstValueFrom(this.http.post<Project>(this.apiUrl, project, { withCredentials: true }));
+  /*
+  Notes: creatorMembership est le document ProjectMember créé automatiquement par le backend pour le créateur du projet,
+  avec le rôle manager d'office.
+  Le backend le renvoie dans la réponse de POST /projects pour une seule raison concrète : donner l'id du document projectMember
+  — un identifiant différent de l'userId, que le frontend ne peut pas deviner puisqu'il est généré par MongoDB au moment
+  de la création côté serveur.
+  On en a besoin uniquement si, dans le formulaire, on choisi de céder ton rôle de manager à quelqu'un d'autre dès la création.
+  Pour appeler changeMemberRole(projectId, memberId, nouveauRole), il faut ce memberId précis (celui de la ligne ProjectMember)
+  */
+  async createProject(name: string, orgId: string, notes?: string): Promise<{ project: Project; creatorMembership: { _id: string } }> {
+  const result = await firstValueFrom(
+    this.http.post<{ project: Project; creatorMembership: { _id: string } }>(this.apiUrl, { name, orgId, notes }, { withCredentials: true })
+  );
+  this.refreshAllResources();
+  return result;
+}
+
+  async updateProject(id: string, data: Partial<Pick<Project, 'name' | 'notes'>>): Promise<Project> {
+    const result = await firstValueFrom(
+      this.http.put<{ project: Project }>(`${this.apiUrl}/${id}`, data, { withCredentials: true })
+    );
     this.refreshAllResources();
-    return newProject;
+    return result.project;
   }
 
-  // 5. Modifier un projet
-  async updateProject(id: string, project: Partial<Project>): Promise<Project> {
-    const updated = await firstValueFrom(this.http.put<Project>(`${this.apiUrl}/${id}`, project, { withCredentials: true }));
-    this.refreshAllResources();
-    return updated;
-  }
-
-  // 6. Supprimer un projet
   async deleteProject(id: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true }));
     this.refreshAllResources();
   }
 
-  /*Réinitialiser explicitement activeProjectId (donc currentProject) quand on ouvre le formulaire en mode création afin d'éviter
-  que currentProject contienne encore l'ancien projet sélectionné (service singleton qui persiste même si le précédent formulaire
-  a été detruit). Cela permet d'éviter que le formulaire de création soit pré-rempli avec les données de l'ancien projet.*/
-  resetCurrentProject(): void {
+  async addMember(projectId: string, userId: string, role: 'manager' | 'contributeur' = 'contributeur'): Promise<void> {
+    await firstValueFrom(
+      this.http.post(`${this.apiUrl}/${projectId}/members`, { userId, role }, { withCredentials: true })
+    );
+    this.projectMembersResource.reload();
+  }
+
+  async changeMemberRole(projectId: string, memberId: string, role: 'manager' | 'contributeur'): Promise<void> {
+    await firstValueFrom(
+      this.http.put(`${this.apiUrl}/${projectId}/members/${memberId}`, { role }, { withCredentials: true })
+    );
+    this.projectMembersResource.reload();
+  }
+
+  async removeMember(projectId: string, memberId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.delete(`${this.apiUrl}/${projectId}/members/${memberId}`, { withCredentials: true })
+    );
+    this.projectMembersResource.reload();
+  }
+
+  resetActiveProject(): void {
     this.activeProjectId.set(null);
   }
-  // ─── RECHARGEMENT DES DONNÉES ─────────────────────────────────────────
 
-  // Recharge l'intégralité des ressources de l'application
   public refreshAllResources(): void {
-    this.userProjectsResource.reload(); // Pour que la Home se mette à jour après create/edit
-    /*this.allProjectsResource.reload();
-    this.singleProjectResource.reload();*/
+    this.myProjectsResource.reload();
   }
-
 }

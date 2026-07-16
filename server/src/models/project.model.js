@@ -7,30 +7,15 @@ const projectSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
-  society: {
-    type: String,
-    required: true,
-    trim: true
+  orgId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Organization',
+    required: true
   },
   notes: {
     type: String,
     default: ''
-  },
-  assigned: [
-  {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    },
-    role: {
-      type: String,
-      enum: ['manager', 'contributor'],
-      default: 'contributor',
-      required: true
-    }
   }
-]
 }, {
   timestamps: true // crée automatiquement createdAt et updatedAt
 });

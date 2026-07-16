@@ -1,14 +1,11 @@
-import { Component, inject, signal, OnInit, effect, DestroyRef } from '@angular/core';
+import { Component, inject, signal, OnInit, effect } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UserService } from '../../../services/user.service';
+import { AuthService } from '../../../services/auth.service';
+import { OrganizationService } from '../../../services/organization.service';
 import { ProjectService } from '../../../services/project.service';
-import { User } from '../../../models/user.model';
-import { Location } from '@angular/common';
 import { NotificationService } from '../../../services/NotificationService';
-import { firstValueFrom } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-project-form',
@@ -19,19 +16,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class ProjectFormComponent implements OnInit {
   private fb = inject(FormBuilder);
-  private userService = inject(UserService);
+  private authService = inject(AuthService);
+  private organizationService = inject(OrganizationService);
   private projectService = inject(ProjectService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private notificationService = inject(NotificationService);
-  private destroyRef = inject(DestroyRef);
 
-  users = signal<User[]>([]);
   submitted = signal(false);
   projectId = signal<string | null>(null);
+  isEditMode = false;
 
-  //Validateur personnalisé pour s'assurer qu'au moins un manager est assigné au projet
+  // Mon propre id, exposé pour que le HTML distingue "moi" des autres membres
+  myId = this.authService.currentUser()?._id;
+
+  // Organisations de l'utilisateur connecté (pour le select)
+  organizations = this.organizationService.myOrganizations;
+
+  // Tous les membres de l'organisation sélectionnée, MOI INCLUS
+  candidateMembers = this.organizationService.orgMembers;
+
+  // Validateur : au moins un manager dans la liste (moi inclus)
   atLeastOneManager = (control: AbstractControl) => {
     const array = control as FormArray;
     const hasManager = array.controls.some(c => c.get('role')?.value === 'manager');
@@ -40,54 +46,82 @@ export class ProjectFormComponent implements OnInit {
 
   projectForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
-    society: ['', [Validators.required, Validators.minLength(2)]],
+    orgId: ['', Validators.required],
     notes: [''],
     assigned: this.fb.array([], this.atLeastOneManager)
   });
 
+  // Snapshot des membres au chargement (mode édition), pour calculer le diff à la soumission.
+  // "memberId" ici = l'_id du ProjectMember, jamais celui du User.
+  private originalMembers = signal<{ memberId: string; userId: string; role: string }[]>([]);
+  private creatorMembershipId: string | null = null; // renvoyé par createProject, pour changer mon propre rôle après coup
+
   constructor() {
+    this.organizationService.getMyOrganizations();// Déclenche myOrganization()
+
+    // Quand le projet à éditer arrive, on préremplit le formulaire
     effect(() => {
       const project = this.projectService.currentProject();
-      if (!project) return;
+      if (!project || !this.isEditMode) return;
 
       this.projectForm.patchValue({
         name: project.name,
-        society: project.society,
+        orgId: project.orgId,
         notes: project.notes
       });
+      this.projectForm.get('orgId')?.disable(); // orgId immuable en édition
 
-      this.userService.getUsersBySociety(project.society)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (users) => {
-            this.users.set(users);// On met à jour la liste des utilisateurs disponibles dans le formulaire
-            this.assigned.clear();
-            project.assigned.forEach(member => {
-              this.assigned.push(this.fb.group({
-                user: [member.user._id, Validators.required],
-                role: [member.role, Validators.required]
-              }));
-            });
-          },
-          error: () => this.notificationService.error('Erreur lors de la récupération des utilisateurs du projet')
-        });
-    })
+      //renvoie orgMember()->candidateMembers(): tous les membres de l'organization
+      this.organizationService.getOrgMembers(project.orgId);
+    });
+
+    // Quand les membres du projet arrivent, on préremplit le FormArray (moi inclus)
+    effect(() => {
+      const members = this.projectService.projectMembers();
+      if (!members || !this.isEditMode) return;
+
+      const snapshot = members.map(m => ({
+        memberId: m._id,
+        userId: m.userId._id,
+        role: m.role
+      }));
+
+      this.originalMembers.set(snapshot);
+
+      this.assigned.clear();
+      snapshot.forEach(m => {
+        this.assigned.push(this.fb.group({
+          userId: [m.userId, Validators.required],
+          role: [m.role, Validators.required]
+        }));
+      });
+    });
   }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (id) {
-      this.projectId.set(id); //Gère le titre du formulaire
-      //Provoque l'emission du signal currentProject, ce qui déclenche l'effet ci-dessus pour remplir le formulaire
+      this.isEditMode = true;
+      this.projectId.set(id);
+      //Avec projectService.getProjectById(id) le signal projectMembers() donne les membres du projet en cours.
+      //L'effect ecoute ce signal pour remplir les champs du formArray.
       this.projectService.getProjectById(id);
     } else {
-      //Ajout indispensable pour vider le signal currentProject si on vient d'un formulaire d'édition vers un formulaire de création
-      this.projectService.resetCurrentProject();
-      this.projectForm.reset(); // <-- utile aussi pour repartir sur un form vierge
-      this.projectForm.get('society')?.valueChanges.subscribe(async (society) => {
-        if (society && society.length > 1) {
-          await this.loadUsers(society);
+      // Lors de la création, on reset le signal activeProjectId, les membres de l'organisation et le formulaire.
+      this.projectService.resetActiveProject();//=>this.activeProjectId.set(null);
+      this.organizationService.resetActiveOrg();//=>this.activeOrgId.set(null);
+      this.projectForm.reset();
+
+      this.projectForm.get('orgId')?.valueChanges.subscribe((orgId) => {
+        this.assigned.clear();
+        if (orgId && this.myId) {
+          // Moi, précoché, manager par défaut (comme le fera automatiquement le backend)
+          this.assigned.push(this.fb.group({
+            userId: [this.myId, Validators.required],
+            role: ['manager', Validators.required]
+          }));
+          this.organizationService.getOrgMembers(orgId);
         }
       });
     }
@@ -97,32 +131,22 @@ export class ProjectFormComponent implements OnInit {
     return this.projectForm.get('assigned') as FormArray;
   }
 
-  async loadUsers(society: string): Promise<void> {
-    try {
-      const users = await firstValueFrom(this.userService.getUsersBySociety(society));
-      this.users.set(users);
-      this.assigned.clear();
-    } catch {
-      this.notificationService.error('Erreur lors du chargement des utilisateurs');
-    }
+  isMe(userId: string): boolean {
+    return userId === this.myId;
   }
 
-  /*
-  Vérifie si un utilisateur est déjà assigné au projet. Avec users() lu dans le template,
-  à chaque tour de boucle dans le template, on appelle cette fonction isAssignedpour déterminer si la checkbox doit être cochée ou non.
-  Pour cela, on compare l'ID de l'utilisateur avec les IDs des utilisateurs assignés dans le FormArray assigned qui est remplie depuis
-  le currentProject.
-  */
   isAssigned(userId: string): boolean {
-    return this.assigned.controls.some(c => c.get('user')?.value === userId);
+    return this.assigned.controls.some(c => c.get('userId')?.value === userId);
   }
 
-  toggleUser(user: User): void {
-    const index = this.assigned.controls.findIndex(c => c.get('user')?.value === user._id);
+  // Non utilisable sur soi-même : on ne peut jamais se décocher, seulement changer son rôle
+  toggleUser(userId: string): void {
+    if (this.isMe(userId)) return;
+    const index = this.assigned.controls.findIndex(c => c.get('userId')?.value === userId);
     if (index === -1) {
       this.assigned.push(this.fb.group({
-        user: [user._id, Validators.required],
-        role: ['contributor', Validators.required]
+        userId: [userId, Validators.required],
+        role: ['contributeur', Validators.required]
       }));
     } else {
       this.assigned.removeAt(index);
@@ -130,12 +154,12 @@ export class ProjectFormComponent implements OnInit {
   }
 
   getRole(userId: string): string {
-    const control = this.assigned.controls.find(c => c.get('user')?.value === userId);
-    return control?.get('role')?.value ?? 'contributor';
+    const control = this.assigned.controls.find(c => c.get('userId')?.value === userId);
+    return control?.get('role')?.value ?? 'contributeur';
   }
 
   setRole(userId: string, role: string): void {
-    const control = this.assigned.controls.find(c => c.get('user')?.value === userId);
+    const control = this.assigned.controls.find(c => c.get('userId')?.value === userId);
     control?.get('role')?.setValue(role);
   }
 
@@ -144,13 +168,61 @@ export class ProjectFormComponent implements OnInit {
     if (this.projectForm.invalid) return;
 
     const id = this.projectId();
+    const { name, notes, orgId, assigned } = this.projectForm.getRawValue();
+    const current: { userId: string; role: string }[] = assigned;
+    const myEntry = current.find(m => m.userId === this.myId);
+    const others = current.filter(m => m.userId !== this.myId);
 
     try {
       if (id) {
-        await this.projectService.updateProject(id, this.projectForm.value);
+        // ─── ÉDITION ─────────────────────────────────────────────
+        await this.projectService.updateProject(id, { name, notes });
+
+        const original = this.originalMembers();
+        const originalOthers = original.filter(o => o.userId !== this.myId);
+        const originalMe = original.find(o => o.userId === this.myId);
+
+        // 1. Les AUTRES membres d'abord (jamais moi) : promotions/ajouts avant retraits,
+        //    pour ne jamais faire passer le compteur de managers à 0 transitoirement.
+        for (const m of others) {
+          const before = originalOthers.find(o => o.userId === m.userId);
+          if (!before) {
+            await this.projectService.addMember(id, m.userId, m.role as 'manager' | 'contributeur');
+          } else if (before.role !== m.role) {
+            await this.projectService.changeMemberRole(id, before.memberId, m.role as 'manager' | 'contributeur');
+          }
+        }
+        for (const o of originalOthers) {
+          const stillThere = others.find(m => m.userId === o.userId);
+          if (!stillThere) {
+            await this.projectService.removeMember(id, o.memberId);
+          }
+        }
+
+        // 2. MOI en dernier : si d'autres managers ont été promus juste avant,
+        //    je peux maintenant céder mon rôle sans jamais laisser le projet sans manager.
+        if (myEntry && originalMe && originalMe.role !== myEntry.role) {
+          //id= id du projet, memberId=id de projectMember
+          await this.projectService.changeMemberRole(id, originalMe.memberId, myEntry.role as 'manager' | 'contributeur');
+        }
+
         this.notificationService.success('Projet modifié avec succès !');
       } else {
-        await this.projectService.createProject(this.projectForm.value);
+        // ─── CRÉATION ────────────────────────────────────────────
+        const { project, creatorMembership } = await this.projectService.createProject(name, orgId, notes);
+        this.creatorMembershipId = creatorMembership._id;
+
+        // 1. Les autres membres cochés
+        for (const m of others) {
+          await this.projectService.addMember(project._id, m.userId, m.role as 'manager' | 'contributeur');
+        }
+
+        // 2. Moi en dernier, uniquement si j'ai choisi un rôle différent de "manager"
+        //    (le backend m'a déjà mis manager d'office à la création)
+        if (myEntry && myEntry.role !== 'manager' && this.creatorMembershipId) {
+          await this.projectService.changeMemberRole(project._id, this.creatorMembershipId, myEntry.role as 'manager' | 'contributeur');
+        }
+
         this.notificationService.success('Projet créé avec succès !');
       }
       this.router.navigate(['/']);

@@ -8,7 +8,7 @@ import { DragDropComponent } from './components/drag-drop/drag-drop';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, SidebarComponent, FooterComponent,DragDropComponent],
+  imports: [RouterOutlet, HeaderComponent, SidebarComponent, FooterComponent],//add DragDropComponent
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

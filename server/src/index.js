@@ -74,6 +74,10 @@ const userRoutes = require('./routes/user.routes');
 app.use('/api/users', userRoutes);
 const projectRoutes = require('./routes/project.route');
 app.use('/api/projects', projectRoutes);
+const organizationRoutes = require('./routes/organization.route');
+app.use('/api/organizations', organizationRoutes);
+const invitationRoutes = require('./routes/invitation.route');
+app.use('/api/invitations', invitationRoutes);
 
 
 

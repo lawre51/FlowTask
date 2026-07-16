@@ -1,20 +1,10 @@
-/*
-effect() : Plus besoin de cycle de vie ngOnInit. L'utilisation d'un effect d'Angular surveille l'input user().
-Dès qu'il est alimenté par l'application, il appelle le service pour charger les données.
-
-Sécurité || [] : rxResource renvoie undefined pendant la toute première micro-seconde où la requête HTTP charge.
-Ajouter || [] évite que .findIndex() ou .length ne fassent planter l'affichage au démarrage.
-
-Mise à jour visuelle magique : Grâce à this.projectService.deleteProject(id), la ressource se recharge en tâche de fond
-dans le service. Le signal projects() se met à jour tout seul, retirant instantanément le projet supprimé
-dans le tableau HTML sans aucun code supplémentaire !
-*/
-
+import { ProjectMember } from './../../../models/project.model';
 import { Component, inject, input, signal, computed, effect } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ProjectService } from '../../../services/project.service'; // Ajuste le chemin si besoin
+import { ProjectService } from '../../../services/project.service';
 import { Router } from '@angular/router';
 import { User } from '../../../models/user.model';
+import { Project } from '../../../models/project.model';
 
 @Component({
   selector: 'app-project-list',
@@ -28,13 +18,13 @@ export class ProjectListComponent {
   private router = inject(Router);
 
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service
-  projects = this.projectService.projects;
+  projects = this.projectService.myProjects;
 
   // L'utilisateur connecté requis, passé par le composant parent
   user = input.required<User>();
 
   // État interne pour la gestion de la modale
-  selectedProject = signal<any | null>(null);
+  selectedProject = signal<Project | null>(null);
 
   // Index calculé automatiquement dès que le projet sélectionné ou la liste change
   selectedIndex = computed(() => {
@@ -43,32 +33,37 @@ export class ProjectListComponent {
     return current ? list.findIndex(p => p._id === current._id) : -1;
   });
 
-  // Détermine dynamiquement si l'utilisateur connecté a le rôle de 'Manager' dans le projet sélectionné
+  // Le rôle de l'utilisateur connecté est déjà fourni par le backend (myRole),
   isManagerOfCurrentProject = computed(() => {
-    const current = this.selectedProject();
-    const currentUser = this.user();
-    if (!current || !currentUser) return false;
-
-    // On cherche l'utilisateur connecté dans la liste des membres assignés au projet
-    const userInProject = current.assigned?.find((member: any) => member.user._id === currentUser._id);
-    return userInProject?.role === 'manager';
+    return this.selectedProject()?.myRole === 'manager';
   });
+
+  // Les membres du projet actuellement ouvert dans la modale (chargés à la demande)
+  projectMembers = this.projectService.projectMembers;
+
 
   constructor() {
     // 2. Déclencheur automatique : dès que l'user change ou est disponible,
     // on met à jour le filtre dans le service, ce qui lance la requête.
+    // getMyProjects() utilise la session côté serveur (req.user._id), plus besoin
+    // de passer userId/society en paramètres.
     effect(() => {
       const currentUser = this.user();
-      if (currentUser && currentUser._id && currentUser.society) {
-        this.projectService.getProjectsByUser(currentUser._id, currentUser.society);
+      if (currentUser && currentUser._id) {
+        this.projectService.getMyProjects();
       }
     });
+
+    console.log('aaaaaa', this.projectMembers)
   }
 
   viewProject(projectId: string) {
     const list = this.projects() || [];
     const project = list.find(p => p._id === projectId);
-    if (project) this.selectedProject.set(project);
+    if (project) {
+      this.selectedProject.set(project);
+      this.projectService.getProjectById(projectId); // charge aussi les membres (même activeProjectId)
+    }
   }
 
   closeModal() {
@@ -80,6 +75,7 @@ export class ProjectListComponent {
     const nextIdx = this.selectedIndex() + 1;
     if (nextIdx < list.length) {
       this.selectedProject.set(list[nextIdx]);
+      this.projectService.getProjectById(list[nextIdx]._id);
     }
   }
 
@@ -88,6 +84,7 @@ export class ProjectListComponent {
     const prevIdx = this.selectedIndex() - 1;
     if (prevIdx >= 0) {
       this.selectedProject.set(list[prevIdx]);
+      this.projectService.getProjectById(list[prevIdx]._id);
     }
   }
 

@@ -2,11 +2,12 @@
 const passport = require('passport');
 const mongoose = require('mongoose');
 const User = require('../models/user.model');
+const Organization = require('../models/organization.model');
+const Membership = require('../models/membership.model');
 const bcrypt = require('bcrypt');
-const Project = require('../models/project.model');
 const crypto = require('crypto'); //génère le token
 const nodemailer = require('nodemailer');
-
+const Invitation = require('../models/invitation.model');
 
 const loginUser = async (req, res,next) => {
   try {
@@ -41,10 +42,57 @@ const loginUser = async (req, res,next) => {
  const createUser = async (req, res) => {
   console.log('Données reçues pour la création de l\'utilisateur:', req.body);
   try {
-    const { password, ...userData } = req.body;
+    const { password, invitationToken, ...userData } = req.body;
+
+    // Si un token est fourni, on valide l'invitation AVANT de créer le compte
+    // (on ne veut jamais créer un User si l'invitation s'avère invalide)
+    let invitation = null;
+    if (invitationToken) {
+      invitation = await Invitation.findOne({ token: invitationToken });
+
+      if (!invitation || invitation.status !== 'pending' || invitation.expiresAt < new Date()) {
+        return res.status(400).json({ message: 'Invitation invalide ou expirée' });
+      }
+      /*Sécurité ajoutée : invitation.email !== userData.email bloque quelqu'un qui intercepterait un token d'invitation 
+      mais essaierait de créer un compte avec une autre adresse email.*/
+      if (invitation.email !== userData.email) {
+        return res.status(400).json({ message: "Cette invitation a été envoyée à une autre adresse email" });
+      }
+    }
+
     const user = new User(userData);
     const registeredUser = await User.register(user, password);//register->passport-locale-monggose(hash+salt)
-    
+
+    let organization = null;
+    try {
+      if (invitation) {
+        // Rejoint l'organisation existante en tant que simple membre
+        await Membership.create({
+          userId: registeredUser._id,
+          orgId: invitation.orgId,
+          role: 'membre'
+        });
+        invitation.status = 'accepted';
+        await invitation.save();
+      } else {
+        // Organisation personnelle créée automatiquement et silencieusement
+        // (usage solo natif, sans étape manuelle côté user)
+        organization = await Organization.create({
+          name: `Espace personnel de ${registeredUser.firstname}`,
+          createdBy: registeredUser._id
+        });
+        await Membership.create({
+          userId: registeredUser._id,
+          orgId: organization._id,
+          role: 'admin'
+        });
+      }
+    } catch (orgError) {
+      // Rollback manuel : on ne laisse jamais un compte sans organisation
+      await User.findByIdAndDelete(registeredUser._id);
+      throw orgError;
+    }
+
     // Connexion automatique après inscription
     await new Promise((resolve, reject) => {
       req.login(registeredUser, (err) => {
@@ -53,7 +101,7 @@ const loginUser = async (req, res,next) => {
       });
     });
     
-    res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser });
+    res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser, organization });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
@@ -62,7 +110,7 @@ const loginUser = async (req, res,next) => {
 const getUsers = async (req, res) => {
   console.log('Récupération de tous les utilisateurs');
   try {
-    const users = await User.find().select('-password').lean();
+    const users = await User.find({ isDeleted: false }).select('-password').lean();
     res.status(200).json(users);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -71,7 +119,7 @@ const getUsers = async (req, res) => {
 
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select('-password').lean();
+    const user = await User.findOne({ _id: req.params.id, isDeleted: false }).select('-password').lean();
     if (!user) return res.status(404).json({ message: 'Utilisateur non trouvé' });
     res.status(200).json(user);
   } catch (error) {
@@ -79,73 +127,60 @@ const getUserById = async (req, res) => {
   }
 };
 
-
-const getUsersBySociety = async (req, res) => {
-  try {
-    const users = await User.find({ society: req.params.society }).select('-hash -salt').lean();
-    res.status(200).json(users);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-// UPDATE avec transaction
+// UPDATE
 const updateUser = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  
   try {
-    //Recherche de l'user en bdd
-    const oldUser = await User.findById(req.params.id).session(session);
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, isDeleted: false },
       req.body,
-      { new: true, runValidators: true, session }
+      { new: true, runValidators: true }
     ).select('-hash -salt');
-    
+
     if (!user) {
-      await session.abortTransaction();
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
-    
-    /* Mise à jour de la société dans les projets de cet user si society est dans le body 
-    et differente de celle de l'user d'origine et si le nom de la société change */
-    if (req.body.society && req.body.society !== oldUser.society && req.body.updateProjects) {
-      await Project.updateMany(
-        { 'assigned.user': req.params.id },
-        { society: req.body.society },
-        { session }
-      );
-    }
 
-
-    await session.commitTransaction();
     res.status(200).json({ message: 'Utilisateur mis à jour', user });
   } catch (error) {
-    await session.abortTransaction();
     res.status(400).json({ error: error.message });
-  } finally {
-    session.endSession();
   }
 };
 
-// DELETE avec transaction
+// SOFT DELETE avec transaction
 const deleteUser = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
-  
+
   try {
-    const user = await User.findByIdAndDelete(req.params.id).session(session);
-    
+    // TODO (étape Project) : bloquer cette suppression tant que le user est
+    // seul manager sur au moins un projet — à brancher une fois la refonte
+    // Project/ProjectMember réalisée.
+
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, isDeleted: false },
+      { isDeleted: true, deletedAt: new Date() },
+      { new: true, session }
+    );
+
     if (!user) {
-      await session.abortTransaction();
+      if (session.inTransaction()) {
+        await session.abortTransaction();
+      }
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
-    
+
+    // Révoque toutes ses appartenances aux organisations (traçabilité conservée)
+    await Membership.updateMany(
+      { userId: user._id },
+      { session }
+    );
+
     await session.commitTransaction();
-    res.status(200).json({ message: 'Utilisateur supprimé' });
+    res.status(200).json({ message: 'Compte désactivé' });
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     res.status(500).json({ error: error.message });
   } finally {
     session.endSession();
@@ -253,4 +288,4 @@ const resetPassword = async (req, res) => {
 
 
  module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, 
-  deleteUser, getUsersBySociety,forgotPassword, resetPassword };
+  deleteUser, forgotPassword, resetPassword };

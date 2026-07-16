@@ -9,7 +9,7 @@
   },
   "include": [
     "src/**/*.ts"
-, "src/app/components/user-list/user-list.component..spects"  ],
+, "src/app/components/organization-list/user-list.component..spects"  ],
   "exclude": [
     "src/**/*.spec.ts"
   ]

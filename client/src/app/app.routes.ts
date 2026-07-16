@@ -1,26 +1,29 @@
 // src/app/app.routes.ts
 import { Routes } from '@angular/router';
-import { UserListComponent } from './components/user-list/user-list.component';
+import { OrganizationListComponent } from './components/organization-list/organization-list.component';
+import { OrganizationMembersComponent } from './components/organization-members/organization-members.component';
 import { SignupFormComponent } from './components/signup/signup-form.component';
 import { DragDropComponent } from './components/drag-drop/drag-drop';
 import { HomeComponent } from './components/home/home.component';
 import { SigninFormComponent } from './components/signin/signin-form.component';
 import { ProjectFormComponent } from './components/project/project-form.component/project-form.component';
 import { authGuard } from './guards/auth.guard';
-import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
 
   { path: 'users/signin', component: SigninFormComponent },
-  { path: 'users/list',canActivate: [adminGuard], component: UserListComponent },
   { path: 'users/signup', component: SignupFormComponent },
   { path: 'users/:id/edit', component: SignupFormComponent },
+  { path: 'users/accept-invitation/:token', component: SignupFormComponent },
+
+  { path: 'organizations/mine', canActivate: [authGuard], component: OrganizationListComponent },
+  { path: 'organizations/:orgId/members', canActivate: [authGuard], component: OrganizationMembersComponent },
 
   { path: 'project', component: ProjectFormComponent },
-  { path: 'project/:id/edit',canActivate: [authGuard], component: ProjectFormComponent },
+  { path: 'project/:id/edit', canActivate: [authGuard], component: ProjectFormComponent },
 
-  { path: 'kanban',canActivate: [authGuard], component: DragDropComponent },
+  { path: 'kanban', canActivate: [authGuard], component: DragDropComponent },
 
   {
     path: 'users/forgot-password',
@@ -31,7 +34,3 @@ export const routes: Routes = [
     loadComponent: () => import('./components/reset-password/reset-password').then(m => m.ChangePasswordComponent)
   }
 ];
-
-
-
-

@@ -4,11 +4,10 @@ export interface User {
   firstname: string;
   lastname: string;
   function: string;
-  society: string;
-  role: 'admin' | 'manager' | 'user' | 'viewer';
   email: string;
   password?: string;
   confirmPassword?: string;
+  invitationToken?: string; // présent uniquement lors d'une inscription via invitation
   createdAt?: Date;
   updatedAt?: Date;
 }

@@ -15,7 +15,6 @@ const registerValidator = (req, res, next) => {
     firstname: 'required|string|minLength:2|maxLength:50',
     lastname: 'required|string|minLength:2|maxLength:50',
     function: 'required|string|maxLength:100',
-    society: 'required|string|maxLength:100',
     email: 'required|email',
     password: 'required|string|minLength:8',
   });

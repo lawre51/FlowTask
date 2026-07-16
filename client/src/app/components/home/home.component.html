@@ -1,7 +1,7 @@
 <div class="container-header">
-  @if (user()) {
+  @if (user(); as currentUser) {
   <div>
-    <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
+    <h1>Bienvenue sur votre application {{ currentUser.firstname }}</h1>
   </div>
   } @else {
   <div>
@@ -48,6 +48,6 @@
 </div>
 
 
-@if (user()) {
-<app-project-list [user]="user()"></app-project-list>
+@if (user(); as currentUser) {
+<app-project-list [user]="currentUser"></app-project-list>
 }

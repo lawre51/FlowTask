@@ -1,49 +1,86 @@
 // src/app/services/user.service.ts
-import { inject, Injectable } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { firstValueFrom, of, catchError } from 'rxjs';
 import { User } from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
-  private apiUrl = 'http://localhost:3000/api/users';
   private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:3000/api/users';
 
-  signin(credentials: { email: string; password: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/signin`, credentials, { withCredentials: true });
+  // ─── FILTRE PRIVÉ (SIGNAL) ────────────────────────────────────────────
+  private activeUserId = signal<string | null>(null);
+
+  // ─── LA RESSOURCE INTERNE PRIVÉE ──────────────────────────────────────
+
+  // Le profil de l'utilisateur consulté (toujours soi-même, route self-only)
+  private userResource = rxResource({
+    params: () => this.activeUserId(),
+    stream: ({ params: id }) => {
+      if (!id) return of(null);
+      return this.http.get<User>(`${this.apiUrl}/${id}`, { withCredentials: true })
+        .pipe(catchError(() => of(null)));
+    }
+  });
+
+  // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
+  public readonly viewedProfile = this.userResource.value;
+  public readonly viewedProfileStatus = this.userResource.status;
+
+  // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
+
+  // 1. Déclencher la récupération d'un profil par son ID
+  getUserById(id: string): void {
+    this.activeUserId.set(id);
   }
 
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl, { withCredentials: true });
+  // 2. Connexion
+  async signin(credentials: { email: string; password: string }): Promise<User> {
+    return firstValueFrom(
+      this.http.post<User>(`${this.apiUrl}/signin`, credentials, { withCredentials: true })
+    );
   }
 
-  getUserById(id: string): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`, { withCredentials: true });
+  // 3. Inscription (avec ou sans invitationToken)
+  async createUser(user: Partial<User>): Promise<{ user: User; organization: any }> {
+    return firstValueFrom(
+      this.http.post<{ user: User; organization: any }>(this.apiUrl, user, { withCredentials: true })
+    );
   }
 
-  getUsersBySociety(society: string): Observable<User[]> {
-    return this.http.get<User[]>(`${this.apiUrl}/by-society/${society}`, { withCredentials: true });
+  // 4. Modifier son propre profil
+  async updateUser(id: string, user: Partial<User>): Promise<{ user: User }> {
+    const result = await firstValueFrom(
+      this.http.put<{ user: User }>(`${this.apiUrl}/${id}`, user, { withCredentials: true })
+    );
+    this.userResource.reload();
+    return result;
   }
 
-  createUser(user: User): Observable<User> {
-    return this.http.post<User>(this.apiUrl, user, { withCredentials: true });
+  // 5. Supprimer (soft-delete) son propre compte
+  async deleteUser(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true }));
   }
 
-  updateUser(id: string, user: User): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/${id}`, user, { withCredentials: true });
+  // 6. Mot de passe oublié
+  async forgotPassword(email: string): Promise<any> {
+    return firstValueFrom(
+      this.http.post(`${this.apiUrl}/forgot-password`, { email }, { withCredentials: true })
+    );
   }
 
-  deleteUser(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true });
+  // 7. Réinitialisation du mot de passe
+  async resetPassword(token: string, password: string): Promise<any> {
+    return firstValueFrom(
+      this.http.post(`${this.apiUrl}/reset-password`, { token, password }, { withCredentials: true })
+    );
   }
 
-  forgotPassword(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/forgot-password`, { email }, { withCredentials: true });
-  }
-
-  resetPassword(token: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/reset-password`, { token, password }, { withCredentials: true });
+  resetViewedProfile(): void {
+    this.activeUserId.set(null);
   }
 }

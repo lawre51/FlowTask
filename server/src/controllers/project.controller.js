@@ -1,99 +1,262 @@
+// controllers/project.controller.js
 const mongoose = require('mongoose');
 const Project = require('../models/project.model');
+const ProjectMember = require('../models/projectMember.model');
+const Membership = require('../models/membership.model');
 
+// CREATE — n'importe quel membre de l'organisation peut créer un projet.
+// orgId vient de req.membership (posé par le guard isOrgMember), jamais du body client.
 const createProject = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
+
   try {
-    const existing = await Project.findOne({ name: req.body.name });
-    if (existing) {
-      await session.abortTransaction();
-      return res.status(409).json({ message: 'Un projet avec ce nom existe déjà' });
-    }
-    const project = new Project(req.body);
-    await project.save({ session });
+    const project = await Project.create(
+      [{ name: req.body.name, notes: req.body.notes, orgId: req.membership.orgId }],
+      { session }
+    );
+
+    // Le créateur devient manager d'office
+     const creatorMembership = await ProjectMember.create(
+      [{ projectId: project[0]._id, userId: req.user._id, role: 'manager' }],
+      { session }
+    );
+
     await session.commitTransaction();
-    res.status(201).json(project);
+    res.status(201).json({ message: 'Projet créé', project: project[0], creatorMembership: creatorMembership[0] });
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     res.status(400).json({ error: error.message });
   } finally {
     session.endSession();
   }
 };
 
-const getProjects = async (req, res) => {
+// Liste des projets où je suis membre actif (tous rôles, toutes organisations)
+const getMyProjects = async (req, res) => {
   try {
-    /*populate=> renvoie le nom et prénom (le document user sans hash et salt) au lieu de ObjectID*/
-    const projects = await Project.find().populate('assigned.user', '-hash -salt').lean();
+    const memberships = await ProjectMember.find({ userId: req.user._id, isRemoved: false })
+      //.populate('projectId')
+      .populate({
+        path: 'projectId',//Peuple avec les propriétés de project
+        populate: {
+          path: 'orgId' // Charge l'organisation associée à chaque projet ! Affiche le nom de l'organisation dans home
+        }
+      })
+      .lean();
+
+      /*?????????????*/
+      const projects = memberships
+      .filter((m) => m.projectId) // ignore les entrées orphelines si le projet a été supprimé
+      .map((m) => ({ ...m.projectId, myRole: m.role }));
+
     res.status(200).json(projects);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
 
+// Détail d'un projet (réservé à isProjectMember)
 const getProjectById = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id).populate('assigned.user', '-hash -salt').lean();
-    if (!project) return res.status(404).json({ message: 'Projet non trouvé' });
-    res.status(200).json(project);
+    const project = await Project.findById(req.params.id)
+    .populate('orgId')
+    .lean();
+    if (!project) {
+      return res.status(404).json({ message: 'Projet non trouvé' });
+    }
+    res.status(200).json({ ...project, myRole: req.projectMembership.role });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
 
+// UPDATE — réservé à isProjectManager. orgId jamais modifiable (retiré par le validator).
 const updateProject = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
   try {
     const project = await Project.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true, session }
-    )
+      { new: true, runValidators: true }
+    );
+
     if (!project) {
-      await session.abortTransaction();
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
-    await session.commitTransaction();
-    res.status(200).json(project);
+
+    res.status(200).json({ message: 'Projet mis à jour', project });
   } catch (error) {
-    await session.abortTransaction();
     res.status(400).json({ error: error.message });
-  } finally {
-    session.endSession();
   }
 };
 
+// DELETE — réservé à isProjectManager. Cascade sur ProjectMember.
 const deleteProject = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
+
   try {
-    const project = await Project.findByIdAndDelete(req.params.id).session(session);
+    const project = await Project.findById(req.params.id).session(session);
     if (!project) {
-      await session.abortTransaction();
+      if (session.inTransaction()) {
+        await session.abortTransaction();
+      }
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
+
+    // TODO (étape Task) : supprimer également les Task liées à ce projet
+    // une fois cette collection créée.
+
+    await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
+    await Project.findByIdAndDelete(req.params.id).session(session);
+
     await session.commitTransaction();
     res.status(200).json({ message: 'Projet supprimé' });
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     res.status(500).json({ error: error.message });
   } finally {
     session.endSession();
   }
 };
 
-const getProjectsByUser = async (req, res) => {
+// Liste des membres d'un projet (réservé à isProjectMember)
+const getProjectMembers = async (req, res) => {
   try {
-    const projects = await Project.find({ 'assigned.user': req.params.userId,'society': req.params.society })
-      .populate('assigned.user', '-hash -salt')
+    const members = await ProjectMember.find({ projectId: req.params.id, isRemoved: false })
+      .populate('userId', 'firstname lastname email function')
       .lean();
-    res.status(200).json(projects);
+
+    res.status(200).json(members);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
 
-module.exports = { createProject, getProjects, getProjectById, updateProject, deleteProject, getProjectsByUser };
+// Ajouter un membre au projet (réservé à isProjectManager)
+// Le user ajouté doit appartenir à l'organisation du projet.
+const addMember = async (req, res) => {
+  try {
+    const project = await Project.findById(req.params.id).lean();
+    if (!project) {
+      return res.status(404).json({ message: 'Projet non trouvé' });
+    }
 
+    const membership = await Membership.findOne({
+      userId: req.body.userId,
+      orgId: project.orgId,
+    });
+
+    if (!membership) {
+      return res.status(400).json({
+        message: "Ce user n'appartient pas à l'organisation de ce projet."
+      });
+    }
+
+    const projectMember = await ProjectMember.create({
+      projectId: req.params.id,
+      userId: req.body.userId,
+      role: req.body.role || 'contributeur'
+    });
+
+    res.status(201).json({ message: 'Membre ajouté au projet', projectMember });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
+    }
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Changer le rôle d'un membre (réservé à isProjectManager)
+// Bloque si ça retire le dernier manager du projet.
+const changeMemberRole = async (req, res) => {
+  try {
+    const target = await ProjectMember.findOne({
+      _id: req.params.memberId,
+      projectId: req.params.id,
+      isRemoved: false
+    });
+
+    if (!target) {
+      return res.status(404).json({ message: 'Membre non trouvé dans ce projet' });
+    }
+
+    if (target.role === 'manager' && req.body.role === 'contributeur') {
+      const managerCount = await ProjectMember.countDocuments({
+        projectId: req.params.id,
+        role: 'manager',
+        isRemoved: false
+      });
+      if (managerCount <= 1) {
+        return res.status(400).json({
+          message: 'Impossible : ce projet doit conserver au moins un manager.'
+        });
+      }
+    }
+
+    target.role = req.body.role;
+    await target.save();
+
+    res.status(200).json({ message: 'Rôle mis à jour', projectMember: target });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Retirer un membre du projet (réservé à isProjectManager)
+// Soft-delete : le membre ne peut plus contribuer, mais ses tâches restent
+// (traçabilité). Bloque si ça retire le dernier manager.
+const removeMember = async (req, res) => {
+  try {
+    const target = await ProjectMember.findOne({
+      _id: req.params.memberId,
+      projectId: req.params.id,
+      isRemoved: false
+    });
+
+    if (!target) {
+      return res.status(404).json({ message: 'Membre non trouvé dans ce projet' });
+    }
+
+    if (target.role === 'manager') {
+      const managerCount = await ProjectMember.countDocuments({
+        projectId: req.params.id,
+        role: 'manager',
+        isRemoved: false
+      });
+      if (managerCount <= 1) {
+        return res.status(400).json({
+          message: 'Impossible : ce projet doit conserver au moins un manager.'
+        });
+      }
+    }
+
+    target.isRemoved = true;
+    target.removedAt = new Date();
+    await target.save();
+
+    // TODO (étape Task) : réassigner de force les tâches non terminées de ce
+    // membre, une fois la collection Task créée.
+
+    res.status(200).json({ message: 'Membre retiré du projet' });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+module.exports = {
+  createProject,
+  getMyProjects,
+  getProjectById,
+  updateProject,
+  deleteProject,
+  getProjectMembers,
+  addMember,
+  changeMemberRole,
+  removeMember
+};

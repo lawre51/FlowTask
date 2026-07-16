@@ -31,21 +31,19 @@ export class ChangePasswordComponent {
     return password === confirmPassword ? null : { passwordMismatch: true };
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     const tokenValue = this.token();
     const passwordValue = this.passwordForm.value.password;
 
     if (this.passwordForm.valid && tokenValue && passwordValue) {
-      this.userService.resetPassword(tokenValue, passwordValue).subscribe({
-        next: () => {
-          this.notification.success('Mot de passe réinitialisé avec succès !');
-          this.router.navigate(['/users/signin']);
-        },
-        error: (err) => {
-          const message = err.error?.message || 'Une erreur est survenue ou le lien a expiré.';
-          this.notification.error(message);
-        }
-      });
+      try {
+        await this.userService.resetPassword(tokenValue, passwordValue);
+        this.notification.success('Mot de passe réinitialisé avec succès !');
+        this.router.navigate(['/users/signin']);
+      } catch (err: any) {
+        const message = err.error?.message || 'Une erreur est survenue ou le lien a expiré.';
+        this.notification.error(message);
+      }
     }
   }
 }

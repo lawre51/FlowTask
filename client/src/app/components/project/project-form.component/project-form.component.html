@@ -22,9 +22,16 @@
     </div>
 
     <div class="form-group">
-      <label>Société</label>
-      <input type="text" formControlName="society" class="form-control" [readonly]="projectId() !== null"
-        [class.readonly-field]="projectId() !== null">
+      <label>Organisation</label>
+      <select formControlName="orgId" class="form-control">
+        <option value="" disabled>Choisir une organisation</option>
+        @for (org of organizations(); track org._id) {
+        <option [value]="org._id">{{ org.name }}</option>
+        }
+      </select>
+      @if (submitted() && projectForm.get('orgId')?.errors?.['required']) {
+      <small class="error">Une organisation doit être sélectionnée</small>
+      }
     </div>
 
     <div class="form-group">
@@ -32,19 +39,27 @@
       <textarea formControlName="notes" class="form-control"></textarea>
     </div>
 
-    @if (users().length > 0) {
+    @if (candidateMembers() && candidateMembers()!.length > 0) {
     <div class="form-group members">
       <label>Membres</label>
-      @for (user of users(); track user._id) {
+      @for (member of candidateMembers(); track member.userId._id) {
       <div class="user-row">
-        <input type="checkbox" [checked]="isAssigned(user._id)" (change)="toggleUser(user)">
-        <span>{{ user.firstname }} {{ user.lastname }}</span>
-
-        @if (isAssigned(user._id)) {
-        <select [value]="getRole(user._id)" (change)="setRole(user._id, $any($event.target).value)">
-          <option value="contributor">Contributeur</option>
+        @if (isMe(member.userId._id)) {
+        <span>{{ member.userId.firstname }} {{ member.userId.lastname }} (moi)</span>
+        <select [value]="getRole(member.userId._id)" (change)="setRole(member.userId._id, $any($event.target).value)">
+          <option value="contributeur">Contributeur</option>
           <option value="manager">Manager</option>
         </select>
+        } @else {
+        <input type="checkbox" [checked]="isAssigned(member.userId._id)" (change)="toggleUser(member.userId._id)">
+        <span>{{ member.userId.firstname }} {{ member.userId.lastname }}</span>
+
+        @if (isAssigned(member.userId._id)) {
+        <select [value]="getRole(member.userId._id)" (change)="setRole(member.userId._id, $any($event.target).value)">
+          <option value="contributeur">Contributeur</option>
+          <option value="manager">Manager</option>
+        </select>
+        }
         }
       </div>
       }
@@ -55,7 +70,6 @@
       <button type="submit">{{ projectId() ? 'Modifier' : 'Créer' }}</button>
       <button type="button" (click)="goBack()">Retour</button>
     </div>
-
 
   </form>
 </div>
