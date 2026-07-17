@@ -62,6 +62,7 @@ export class ProjectFormComponent implements OnInit {
     // Quand le projet à éditer arrive, on préremplit le formulaire
     effect(() => {
       const project = this.projectService.currentProject();
+      const orgs = this.organizationService.myOrganizations(); // On écoute le signal des organisations
       if (!project || !this.isEditMode) return;
 
       this.projectForm.patchValue({
@@ -69,10 +70,13 @@ export class ProjectFormComponent implements OnInit {
         orgId: project.orgId,
         notes: project.notes
       });
-      this.projectForm.get('orgId')?.disable(); // orgId immuable en édition
+
+
+      this.projectForm.get('orgId')?.disable({ emitEvent: false }); // orgId immuable en édition
 
       //renvoie orgMember()->candidateMembers(): tous les membres de l'organization
-      this.organizationService.getOrgMembers(project.orgId);
+      this.organizationService.getOrgMembers(project.orgId._id);
+      console.log('RESULT',project )
     });
 
     // Quand les membres du projet arrivent, on préremplit le FormArray (moi inclus)
@@ -195,6 +199,7 @@ export class ProjectFormComponent implements OnInit {
         for (const o of originalOthers) {
           const stillThere = others.find(m => m.userId === o.userId);
           if (!stillThere) {
+            console.log('RESULT',stillThere)
             await this.projectService.removeMember(id, o.memberId);
           }
         }

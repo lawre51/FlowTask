@@ -23,7 +23,7 @@
 
     <div class="form-group">
       <label>Organisation</label>
-      <select formControlName="orgId" class="form-control">
+      <select formControlName="orgId" class="form-control" >
         <option value="" disabled>Choisir une organisation</option>
         @for (org of organizations(); track org._id) {
         <option [value]="org._id">{{ org.name }}</option>

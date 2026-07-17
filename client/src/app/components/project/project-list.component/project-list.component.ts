@@ -54,7 +54,6 @@ export class ProjectListComponent {
       }
     });
 
-    console.log('aaaaaa', this.projectMembers)
   }
 
   viewProject(projectId: string) {

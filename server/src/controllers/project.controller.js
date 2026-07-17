@@ -145,7 +145,6 @@ const addMember = async (req, res) => {
     if (!project) {
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
-
     const membership = await Membership.findOne({
       userId: req.body.userId,
       orgId: project.orgId,
@@ -157,17 +156,35 @@ const addMember = async (req, res) => {
       });
     }
 
-    const projectMember = await ProjectMember.create({
+    //Avant d'ajouter un nouveau membre au projet , on s'assure qu'il n'a pas été au préalable déjà enlevé (isRemoved)
+    let projectMember = await ProjectMember.findOne({
+      projectId: req.params.id,
+      userId: req.body.userId,
+      role: req.body.role || 'contributeur',
+      isRemoved: true
+    });
+
+    if(!projectMember) {
+      projectMember = await ProjectMember.create({
       projectId: req.params.id,
       userId: req.body.userId,
       role: req.body.role || 'contributeur'
-    });
-
-    res.status(201).json({ message: 'Membre ajouté au projet', projectMember });
+    })
+    } else {
+      projectMember = await ProjectMember.updateOne(
+        { _id: projectMember.id },
+        { 
+          $set: { isRemoved: false },
+          $unset: { removedAt: "" } 
+        }
+      )
+    }          
+    res.status(201).json({ message: 'Membre ajouté ou actualisé au projet', projectMember });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
     }
+    console.log('ERROR', error.message)
     res.status(400).json({ error: error.message });
   }
 };
