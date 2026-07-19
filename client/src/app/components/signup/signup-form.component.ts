@@ -7,6 +7,7 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-signup-form',
@@ -186,8 +187,11 @@ export class SignupFormComponent implements OnInit {
         this.authService.clearUser();
         this.notificationService.success('Compte supprimé avec succès');
         this.router.navigate(['/']);
-      } catch {
-        this.notificationService.error("Le compte n'a pu être supprimé, une erreur interne a été détectée!");
+      } catch (err) {
+        const backendMessage = err instanceof HttpErrorResponse ? err.error?.message : undefined;
+        this.notificationService.error(
+          backendMessage ?? "Le compte n'a pu être supprimé, une erreur interne a été détectée!"
+        );
       }
     }
   }

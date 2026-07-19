@@ -8,6 +8,7 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto'); //génère le token
 const nodemailer = require('nodemailer');
 const Invitation = require('../models/invitation.model');
+const { deleteUserAccount } = require('../services/userDeletion.service');
 
 const loginUser = async (req, res,next) => {
   try {
@@ -147,7 +148,7 @@ const updateUser = async (req, res) => {
 };
 
 // SOFT DELETE avec transaction
-const deleteUser = async (req, res) => {
+/*const deleteUser = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -185,7 +186,23 @@ const deleteUser = async (req, res) => {
   } finally {
     session.endSession();
   }
-};
+};*/
+
+const deleteUser= async (req, res)=> {
+  try {
+    const userId = req.user._id;
+    const result = await deleteUserAccount(userId);
+    return res.status(200).json({ message: 'Compte supprimé.', ...result });
+  } 
+  catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message, code: err.code });
+    }
+    //console.error('deleteMyAccount error:', err);
+    return res.status(500).json({ message: 'Erreur serveur.' });
+  }
+}
+
 
 const forgotPassword = async (req, res) => {
   try {

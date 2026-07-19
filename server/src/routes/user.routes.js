@@ -15,7 +15,7 @@ router.post('/signin', userController.loginUser);
 //Routes sécurisées par session (auth) — self uniquement, plus de notion d'admin ici
 router.get('/:id', requireAuth, isSelf, userController.getUserById);
 router.put('/:id', requireAuth, isSelf, updateProfileValidator, userController.updateUser);
-router.delete('/:id', requireAuth, isSelf, userController.deleteUser);//appel  le servie
+router.delete('/:id', requireAuth, isSelf, userController.deleteUser);
 
 //Mot de passe oublié et réinitialisation
 router.post('/forgot-password', forgotPasswordValidator, userController.forgotPassword);

@@ -199,7 +199,6 @@ export class ProjectFormComponent implements OnInit {
         for (const o of originalOthers) {
           const stillThere = others.find(m => m.userId === o.userId);
           if (!stillThere) {
-            console.log('RESULT',stillThere)
             await this.projectService.removeMember(id, o.memberId);
           }
         }
