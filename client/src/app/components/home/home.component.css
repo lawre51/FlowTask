@@ -107,7 +107,47 @@ span.card-text {
   transform: rotate(-5deg);
 }
 
+.section_promotion{
+  display: flex;
+  flex-direction: row;
 
+}
+
+.text_promotion{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  /*background-color: #41a0ed ;*/
+  background-image: url('/Fond/bloc.jpg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: #363636;
+  margin-top: 10px;
+  height: 200px;
+  max-width: 30vh;
+  min-width: 30vh;
+}
+
+.promotion{
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  margin-top: 10px;
+  background-color: #013158;
+  background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 30px;
+  height: 200px;
+  max-width: 60vh;
+  min-width: 60vh;
+}
 
 /****************************************************************************/
 @media screen and (max-width: 992px) {

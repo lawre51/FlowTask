@@ -189,12 +189,18 @@ const updateUser = async (req, res) => {
 };*/
 
 const deleteUser= async (req, res)=> {
+  const session = await mongoose.startSession();
+  session.startTransaction();
   try {
     const userId = req.user._id;
     const result = await deleteUserAccount(userId);
+    await session.commitTransaction();
     return res.status(200).json({ message: 'Compte supprimé.', ...result });
   } 
   catch (err) {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     if (err.status) {
       return res.status(err.status).json({ message: err.message, code: err.code });
     }

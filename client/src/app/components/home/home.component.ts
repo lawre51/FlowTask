@@ -24,7 +24,7 @@ export class HomeComponent {
   createProject() {
     if (!this.user()) {
       if (this.message()?.nativeElement) {
-        this.message()!.nativeElement.textContent = "Veuillez vous connecter pour créer un projet.";
+        this.message()!.nativeElement.textContent = "Veuillez vous connecter ou créer un compte pour créer un projet.";
       }
       return;
     }

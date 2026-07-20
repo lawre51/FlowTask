@@ -51,7 +51,7 @@ const renameOrganization = async (req, res) => {
 };
 
 // DELETE — cascade complète, irréversible. Ne supprime jamais les comptes User.
-const deleteOrganization = async (req, res) => {
+/*const deleteOrganization = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -80,7 +80,7 @@ const deleteOrganization = async (req, res) => {
   } finally {
     session.endSession();
   }
-};
+};*/
 
 // Liste des organisations de l'utilisateur connecté
 const getMyOrganizations = async (req, res) => {
@@ -100,4 +100,4 @@ const getMyOrganizations = async (req, res) => {
   }
 };
 
-module.exports = { createOrganization, renameOrganization, deleteOrganization, getMyOrganizations };
+module.exports = { createOrganization, renameOrganization, getMyOrganizations };

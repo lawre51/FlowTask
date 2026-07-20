@@ -106,11 +106,26 @@ const deleteProject = async (req, res) => {
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
 
+    //On vérifie si l'user est seul sur le projet à supprimer.
+     const otherMembers = await ProjectMember.countDocuments({
+      projectId: req.params.id,
+      userId: { $ne: req.user._id },
+    }).session(session);
+
+    if (otherMembers > 0) {
+      if (session.inTransaction()) {
+        await session.abortTransaction();
+      }
+      return res.status(400).json({
+        message: "Impossible de supprimer ce projet : d'autres membres y sont encore rattachés.",
+      });
+    }
+
     // TODO (étape Task) : supprimer également les Task liées à ce projet
     // une fois cette collection créée.
 
-    await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
-    await Project.findByIdAndDelete(req.params.id).session(session);
+    //await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
+    //await Project.findByIdAndDelete(req.params.id).session(session);
 
     await session.commitTransaction();
     res.status(200).json({ message: 'Projet supprimé' });
@@ -118,7 +133,7 @@ const deleteProject = async (req, res) => {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   } finally {
     session.endSession();
   }

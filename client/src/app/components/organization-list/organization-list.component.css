@@ -11,6 +11,11 @@
   width: 100%;
 }
 
+.alerte-message{
+  color:#333;
+  margin-top:20px
+}
+
 @media screen and (max-width:768px) {
 
 }

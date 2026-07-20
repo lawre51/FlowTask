@@ -102,7 +102,7 @@ export class OrganizationListComponent implements OnInit {
   }
 
   // ─── Suppression ───────────────────────────────────────────
-  async onDelete(): Promise<void> {
+  /*async onDelete(): Promise<void> {
     const org = this.selectedOrganization();
     if (!org) return;
 
@@ -115,5 +115,5 @@ export class OrganizationListComponent implements OnInit {
         this.notificationService.error("L'organisation n'a pu être supprimée, une erreur interne a été détectée!");
       }
     }
-  }
+  }*/
 }

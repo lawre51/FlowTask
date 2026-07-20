@@ -92,6 +92,8 @@ export class ProjectService {
     this.refreshAllResources();
   }
 
+
+
   async addMember(projectId: string, userId: string, role: 'manager' | 'contributeur' = 'contributeur'): Promise<void> {
     await firstValueFrom(
       this.http.post(`${this.apiUrl}/${projectId}/members`, { userId, role }, { withCredentials: true })

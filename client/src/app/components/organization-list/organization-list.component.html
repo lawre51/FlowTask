@@ -72,12 +72,19 @@
       <p><strong>Mon rôle :</strong> {{ org.myRole }}</p>
       <p><strong>Créée le :</strong> {{ org.createdAt | date:'dd/MM/yyyy' }}</p>
 
-      @if (org.myRole === 'admin') {
-      <div class="modal-actions">
-        <button (click)="startEdit()" class="btn btn-edit">Modifier</button>
-        <button (click)="onDelete()" class="btn btn-danger">Supprimer</button>
-      </div>
-      }
+        @if (org.myRole === 'admin') {
+        <div class="modal-actions">
+          <button (click)="startEdit()" class="btn btn-edit">Modifier</button>
+          <!--<button (click)="onDelete()" class="btn btn-danger">Supprimer</button>-->
+        </div>
+        <div class="alerte-message">
+          <span><strong>Attention:</strong> Si vous souhaitez supprimer une organisation, cela n'est possible que
+            si vous supprimez votre compte sous certaines conditions.Si vous êtes seul(e) dans cette organisation,
+            la suppression du compte entraine par cascade la suppression de votre organisation </span>
+        </div>
+
+        }
+
       } @else {
       <!-- Formulaire d'édition inline (rename) -->
       <h2>Renommer l'organisation</h2>

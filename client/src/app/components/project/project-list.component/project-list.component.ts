@@ -5,6 +5,8 @@ import { ProjectService } from '../../../services/project.service';
 import { Router } from '@angular/router';
 import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
+import { HttpErrorResponse } from '@angular/common/http';
+import { NotificationService } from '../../../services/NotificationService';
 
 @Component({
   selector: 'app-project-list',
@@ -15,6 +17,7 @@ import { Project } from '../../../models/project.model';
 })
 export class ProjectListComponent {
   private projectService = inject(ProjectService);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
 
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service
@@ -40,6 +43,7 @@ export class ProjectListComponent {
 
   // Les membres du projet actuellement ouvert dans la modale (chargés à la demande)
   projectMembers = this.projectService.projectMembers;
+  //notificationService: any;
 
 
   constructor() {
@@ -92,8 +96,11 @@ export class ProjectListComponent {
     try {
       await this.projectService.deleteProject(id);
       this.closeModal(); // Ferme la modale uniquement après la réussite de la suppression
-    } catch (err) {
-      console.error('Erreur lors de la suppression du projet', err);
+    } catch (err: any) {
+      const backendMessage = err?.error?.message || err?.message;
+      this.notificationService.error(
+        backendMessage ?? "Le projet n'a pu être supprimé, une erreur interne a été détectée!"
+      );
     }
   }
 
