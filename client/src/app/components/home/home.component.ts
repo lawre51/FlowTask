@@ -2,33 +2,29 @@ import { Component, ElementRef, inject,  viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { ProjectListComponent } from '../project/project-list.component/project-list.component';
+import { NotificationService} from '../../services/NotificationService';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, ProjectListComponent],
+  imports: [CommonModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
 export class HomeComponent {
   private authService = inject(AuthService);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
 
   // L'utilisateur connecté (Signal)
   user = this.authService.currentUser;
 
-  message = viewChild<ElementRef>('message');
-  //stateMessage = signal<string>(history.state?.message ?? '');
-
-  createProject() {
+ viewProject() {
     if (!this.user()) {
-      if (this.message()?.nativeElement) {
-        this.message()!.nativeElement.textContent = "Veuillez vous connecter ou créer un compte pour créer un projet.";
-      }
+        this.notificationService.error("Veuillez vous connecter ou créer un compte pour accéder à vos projets.");
       return;
     }
-    this.router.navigate(['/project']);
+    this.router.navigate(['/project_list']);
   }
 
 }

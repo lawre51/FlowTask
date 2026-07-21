@@ -1,6 +1,9 @@
+<a routerLink="/" class="go_back">Accueil</a>
+
+
 <div class="container-main">
   @if (projects()?.length ?? 0 > 0) {
-  <h2>Mes projets</h2>
+  <h2>Mes projets ({{user()?.firstname }})</h2>
   <div class="table-container">
     <table class="table">
       <thead>
@@ -22,7 +25,7 @@
           <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
           <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
           <td>
-            <button (click)="viewProject(project._id)" class="btn btn-view">Voir</button>
+            <a (click)="viewProject(project._id)" class="detail" >Détails</a>
           </td>
         </tr>
         }
@@ -34,6 +37,15 @@
     <p>Aucun projet trouvé.</p>
   </div>
   }
+
+  <div class="button-project">
+    <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+      <div class="inner">
+        <div class="top-white"></div>
+        <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
+      </div>
+    </button>
+  </div>
 
   <!-- La modale: détail d'un projet -->
   @if (selectedProject(); as project) {

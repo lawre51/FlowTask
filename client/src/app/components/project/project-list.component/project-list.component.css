@@ -1,0 +1,12 @@
+.go_back{
+  margin: 0 auto;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 20px;
+  margin-bottom: 40px;
+}
+
+.detail{
+  color: darkgreen;
+  cursor: pointer;
+}

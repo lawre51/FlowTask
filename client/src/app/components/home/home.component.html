@@ -31,77 +31,79 @@
     </div>
   </section>
 
-  <section class="section_promotion">
-    <div class="promotion">
-      Gagnez en performance dans vos projets avec FLOWTASK
-      <button>Commencez votre projet</button>
-    </div>
-    <div class="text_promotion">
-      Kanban et planning intéractifs. Visualisez, plannifiez toutes vos tâches d'un coup.
-    </div>
-  </section>
-  <section class="section_promotion">
-    <div class="text_promotion">
-      Invitez des collaborateurs, révoquez les membres, rétrocédez vos droits. Gérez vos organisations.<br>
-      Freelance: collaborez à plusieurs organisations pour des projets variés.
-      Une gestion souple pour votre activité métier.
-    </div>
-    <div class="promotion">
-      FLOWTASK, un outil souple pour s'adapter à vos besoins
-      <button>Créez votre compte</button>
-    </div>
-  </section>
-  <h2>Pourquoi choisir FLOWTASK ?</h2>
-  <section class="section_promotion">
-    <div class="promotion">
-      Une sécurité absolue pour vos données métiers et une performance accrue
-    </div>
-    <div class="text_promotion">
-      Transactions atomiques, vous êtes sûr que vos actions sont prisent en compte même en cas de défaillance réseau.
-    </div>
-  </section>
-  <section class="section_promotion">
-    <div class="text_promotion">
-      FLOWTASK intègre les dernières technologies visant à assurer une parfaite synchronisation entre vos données en base et votre interface.
-    </div>
-    <div class="promotion">
-      Une interface fluide, en temps réel et toujours à jour pour une expérience réussie
-    </div>
-  </section>
-  <section class="section_promotion">
-    <div class="promotion">
-      Traçabilité de vos projets
-    </div>
-    <div class="text_promotion">
-      Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des droits, vous pouvez reprendre son activité.
-    </div>
-  </section>
-  <section class="section_promotion">
-    <div class="text_promotion">
-      Pensé pour être flexible et s'adapté à vos choix.
-    </div>
-    <div class="promotion">
-      FLOWTASK, un outil moderne pour le travail en équipe ou en solo
-    </div>
-  </section>
-
-  <div class="button-project">
-    <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
-      <div class="inner">
-        <div class="top-white"></div>
-        <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
+  <section class="promotion_main">
+    <div class="section_promotion">
+      <div class="text_promotion">
+        <p>Invitez ou révoquez vos collaborateurs, rétrocédez vos droits. <br>
+          Freelance: collaborez à plusieurs organisations pour des projets variés.
+          Une gestion souple de vos organisations pour votre activité.</p>
       </div>
-    </button>
+      <div class="promotion">
+        FLOWTASK, un outil souple pour s'adapter à vos besoins
+        <button>Créez votre compte</button>
+      </div>
+    </div>
+    <div class="section_promotion">
+      <div class="promotion">
+        Gagnez en performance dans vos projets avec FLOWTASK
+        <button (click)="viewProject()" [style.opacity]="user() ? 1 : 0.4">Mes projets</button>
+      </div>
+      <div class="text_promotion">
+        <p>Kanban et planning intéractifs. Visualisez, plannifiez toutes vos tâches d'un coup.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="infos">
+    <h1>Pourquoi choisir FLOWTASK ?</h1>
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>Une sécurité absolue pour vos données métiers et une performance accrue</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>Transactions atomiques, vous êtes sûr que vos actions soient prises en compte même en cas de défaillance
+          réseau.</p>
+      </div>
+    </section>
+
+    <hr class="separator">
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>Une interface fluide, en temps réel et toujours à jour pour une expérience réussie</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>FLOWTASK intègre les dernières technologies visant à assurer une parfaite synchronisation entre vos données
+          en base et votre interface.</p>
+      </div>
+    </section>
+
+    <hr class="separator">
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>Traçabilité de vos projets</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des
+          droits, vous pouvez reprendre son activité.</p>
+      </div>
+    </section>
+
+    <hr class="separator">
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>FLOWTASK, un outil moderne pour le travail en équipe ou en solo</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>Pensé pour être flexible et s'adapté à vos choix.</p>
+      </div>
+    </section>
   </div>
-
 </div>
 
-
-<div>
-  <h3 #message></h3>
-</div>
-
-
-@if (user(); as currentUser) {
+<!--@if (user(); as currentUser) {
 <app-project-list [user]="currentUser"></app-project-list>
-}
+}-->

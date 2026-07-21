@@ -1,30 +1,32 @@
-import { ProjectMember } from './../../../models/project.model';
+import { AuthService } from './../../../services/auth.service';
 import { Component, inject, input, signal, computed, effect } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../../services/project.service';
 import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
-import { HttpErrorResponse } from '@angular/common/http';
 import { NotificationService } from '../../../services/NotificationService';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
 export class ProjectListComponent {
   private projectService = inject(ProjectService);
   private notificationService = inject(NotificationService);
+  private authService = inject(AuthService);
   private router = inject(Router);
 
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service
   projects = this.projectService.myProjects;
 
   // L'utilisateur connecté requis, passé par le composant parent
-  user = input.required<User>();
+  //user = input.required<User>();
+  user = signal<User | null>(this.authService.currentUser());
 
   // État interne pour la gestion de la modale
   selectedProject = signal<Project | null>(null);
@@ -49,8 +51,7 @@ export class ProjectListComponent {
   constructor() {
     // 2. Déclencheur automatique : dès que l'user change ou est disponible,
     // on met à jour le filtre dans le service, ce qui lance la requête.
-    // getMyProjects() utilise la session côté serveur (req.user._id), plus besoin
-    // de passer userId/society en paramètres.
+    // getMyProjects() utilise la session côté serveur (req.user._id)
     effect(() => {
       const currentUser = this.user();
       if (currentUser && currentUser._id) {
@@ -107,5 +108,13 @@ export class ProjectListComponent {
   editProject(id: string) {
     // C'est l'enfant qui gère directement la redirection maintenant !
     this.router.navigate(['/project', id, 'edit']);
+  }
+
+  createProject() {
+    if (!this.user()) {
+        this.notificationService.error("Veuillez vous connecter ou créer un compte pour créer un projet.");
+      return;
+    }
+    this.router.navigate(['/project']);
   }
 }

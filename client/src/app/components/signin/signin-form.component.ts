@@ -7,6 +7,7 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/NotificationService';
 
+
 @Component({
   selector: 'app-signup-form',
   standalone: true,
@@ -43,7 +44,7 @@ export class SigninFormComponent implements OnInit {
       const response = await this.userService.signin({ email, password });
       this.notificationService.success('Utilisateur connecté');
       this.authService.setUser(response);
-      this.router.navigate(['/']);
+      this.router.navigate(['/project_list']);
     } catch (err: any) {
       if (err.error?.message === "Password or username is incorrect") {
         this.notificationService.error('Email ou mot de passe incorrect');

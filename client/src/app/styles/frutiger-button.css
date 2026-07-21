@@ -7,7 +7,8 @@
   border-radius: 6px;
   border: 0;
   text-shadow: 1px 1px #000a;
-  background: linear-gradient(#2b2b2b, #717171);
+  /*background: linear-gradient(#2b2b2b, #717171);*/
+  background: linear-gradient(#013158, #3F5F78);
   box-shadow: 0px 4px 6px 0px #0008;
   transition: 0.3s all;
 }
@@ -25,8 +26,8 @@
   inset: 0px;
   padding: 1em;
   border-radius: 4px;
-  background: radial-gradient(circle at 50% 100%, #d6d6d6 10%, #30f8f800 55%),
-    linear-gradient(#2c2c2c, #303030);
+  background: radial-gradient(circle at 50% 100%, #d6d6d6 10%, #013158 55%),
+    linear-gradient(#013158, #3F5F78);
   overflow: hidden;
   transition: inherit;
 }
@@ -78,7 +79,7 @@
 
 @media screen and (max-width: 768px){
   .frutiger-button{
-    width: 150px;
+    width: 130px;
     padding: 0;
   }
 }

@@ -14,8 +14,7 @@ table {
 }
 
 thead {
-  /*background: linear-gradient(to top, white, var(--sunshine));*/
-  background: linear-gradient(19deg, rgba(53, 78, 114, 0.7), rgba(30, 144, 255, 0.7), rgba(53, 78, 114, 0.7));
+  background: linear-gradient(19deg, rgb(1, 49, 88, 1),rgb(63, 95, 120) ,rgb(1, 49, 88, 1));
 }
 
 thead th {
@@ -74,7 +73,7 @@ h2 {
 
 @media (max-width: 768px) {
   .table-container {
-    max-width: 98vw;
+    width: 100%;
   }
 
   tbody td,

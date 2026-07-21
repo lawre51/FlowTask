@@ -8,6 +8,7 @@ import { HomeComponent } from './components/home/home.component';
 import { SigninFormComponent } from './components/signin/signin-form.component';
 import { ProjectFormComponent } from './components/project/project-form.component/project-form.component';
 import { authGuard } from './guards/auth.guard';
+import { ProjectListComponent } from './components/project/project-list.component/project-list.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -22,6 +23,8 @@ export const routes: Routes = [
 
   { path: 'project', component: ProjectFormComponent },
   { path: 'project/:id/edit', canActivate: [authGuard], component: ProjectFormComponent },
+
+  {path: 'project_list', component: ProjectListComponent},
 
   { path: 'kanban', canActivate: [authGuard], component: DragDropComponent },
 

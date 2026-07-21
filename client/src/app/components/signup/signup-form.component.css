@@ -7,7 +7,8 @@
 
 
 .container-main {
-  min-width: 300px;
+  /*min-width: 300px;*/
+  width: 60vh;
   max-width: 600px;
   height: auto;
   margin: 10% auto;
@@ -69,7 +70,18 @@ select {
   margin-top: 12px;
 }
 
-@media screen and (max-width:768px) {
+/* Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* Tablette */
+@media screen and (max-width: 768px) {
+  .container-main {
+    width: 50vh;
+  }
+
   h2 {
     font-size: 1.2rem;
   }
@@ -79,7 +91,8 @@ select {
     margin-left: 0;
   }
 
-  .row1, .btn-group {
+  .row1,
+  .btn-group {
     flex-direction: column;
     gap: 12px;
   }
@@ -89,3 +102,14 @@ select {
     width: 100%;
   }
 }
+
+/* Mobile */
+@media screen and (max-width: 576px) {
+  .container-main {
+    max-width: 250px;
+  }
+}
+
+
+
+
