@@ -51,8 +51,8 @@ export class OrganizationMembersComponent implements OnInit {
       await this.invitationService.inviteMember(this.orgId, this.inviteForm.value.email);
       this.notificationService.success('Invitation envoyée');
       this.inviteForm.reset();
-    } catch {
-      this.notificationService.error("L'invitation n'a pu être envoyée, une erreur interne a été détectée!");
+    } catch (err:any) {
+      this.notificationService.error(err?.error?.message ?? "L'invitation n'a pu être envoyée, une erreur interne a été détectée!");
     }
   }
 

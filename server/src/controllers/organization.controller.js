@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Organization = require('../models/organization.model');
 const Membership = require('../models/membership.model');
+const Project = require('../models/project.model');
 
 // CREATE — un membre déjà connecté crée une organisation supplémentaire
 const createOrganization = async (req, res) => {
@@ -50,8 +51,8 @@ const renameOrganization = async (req, res) => {
   }
 };
 
-// DELETE — cascade complète, irréversible. Ne supprime jamais les comptes User.
-/*const deleteOrganization = async (req, res) => {
+
+const deleteOrganization = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
 
@@ -67,6 +68,13 @@ const renameOrganization = async (req, res) => {
     // TODO (étape Project) : supprimer également les Project / ProjectMember /
     // Task liés à cette organisation une fois ces collections migrées vers orgId.
 
+    //On recherche s'il existe des membres ou projects pour cette organisation à supprimer
+    const existMember = await Membership.find({orgId:req.params.orgId, userId: {$ne: req.user._id}}).session(session)
+    const existProject = await Project.find({orgId:req.params.orgId}).session(session)
+    if(existMember.length > 0 || existProject.length > 0){
+      return res.status(404).json({ message: 'Cette organisation ne peut être supprimer car il existe au moins un membre ou projet associé !' });
+    }
+
     await Membership.deleteMany({ orgId: req.params.orgId }).session(session);
     await Organization.findByIdAndDelete(req.params.orgId).session(session);
 
@@ -80,7 +88,7 @@ const renameOrganization = async (req, res) => {
   } finally {
     session.endSession();
   }
-};*/
+};
 
 // Liste des organisations de l'utilisateur connecté
 const getMyOrganizations = async (req, res) => {
@@ -100,4 +108,4 @@ const getMyOrganizations = async (req, res) => {
   }
 };
 
-module.exports = { createOrganization, renameOrganization, getMyOrganizations };
+module.exports = { createOrganization, renameOrganization, getMyOrganizations, deleteOrganization };

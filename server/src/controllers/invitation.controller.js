@@ -22,6 +22,7 @@ const transporter = nodemailer.createTransport({
 });
 
 // Envoi d'une invitation (réservé à isOrgAdmin)
+// createInvitation est appelée par invitationService.inviteMember (orgId en param et email dans le body) du composant organisation-member.
 const createInvitation = async (req, res) => {
   try {
     const organization = await Organization.findById(req.params.orgId);
@@ -54,16 +55,21 @@ const createInvitation = async (req, res) => {
 
     res.status(201).json({ message: 'Invitation envoyée', invitation });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: "L'invitation n'a pu être envoyée, une erreur interne a été détectée!" });
   }
 };
 
-// Vérification d'un token avant affichage du formulaire d'inscription
+// Vérification d'un token avant affichage du formulaire d'inscription.
+// getInvitationByToken est appelée par invitationService.invitation() de signup-form.component.
 const getInvitationByToken = async (req, res) => {
   try {
     const invitation = await Invitation.findOne({ token: req.params.token }).populate('orgId', 'name');
 
-    if (!invitation || invitation.status !== 'pending' || invitation.expiresAt < new Date()) {
+    if (!invitation) {
+      return res.status(400).json({ message: 'Invitation invalide ou expirée' });
+    }
+
+    if (invitation.status === 'pending' && invitation.expiresAt < new Date()) {
       return res.status(400).json({ message: 'Invitation invalide ou expirée' });
     }
 
@@ -80,9 +86,14 @@ const getInvitationByToken = async (req, res) => {
 
 // Acceptation par un compte DÉJÀ EXISTANT (pas de création de User).
 // Réservé aux users connectés, dont l'email correspond exactement à l'invitation.
+// acceptInvitation est appelée par onJoinOrganization de signup-form.component.
 const acceptInvitation = async (req, res) => {
   try {
     const invitation = await Invitation.findOne({ token: req.params.token });
+
+    if (invitation && invitation.status === 'accepted') {
+      return res.status(400).json({ message: 'Vous avez déjà rejoint cette organisation' });
+    }
 
     if (!invitation || invitation.status !== 'pending' || invitation.expiresAt < new Date()) {
       return res.status(400).json({ message: 'Invitation invalide ou expirée' });

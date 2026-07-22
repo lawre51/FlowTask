@@ -98,9 +98,9 @@ export class ProjectListComponent {
       await this.projectService.deleteProject(id);
       this.closeModal(); // Ferme la modale uniquement après la réussite de la suppression
     } catch (err: any) {
-      const backendMessage = err?.error?.message || err?.message;
+      const message = err?.error?.message || err?.message;
       this.notificationService.error(
-        backendMessage ?? "Le projet n'a pu être supprimé, une erreur interne a été détectée!"
+        message ?? "Le projet n'a pu être supprimé, une erreur interne a été détectée!"
       );
     }
   }

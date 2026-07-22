@@ -70,10 +70,10 @@ export class OrganizationService {
   }
 
   // 5. Supprimer une organisation (irréversible, cascade côté backend)
-  /*async deleteOrganization(orgId: string): Promise<void> {
+  async deleteOrganization(orgId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${orgId}`, { withCredentials: true }));
     this.refreshAllResources();
-  }*/
+  }
 
   // 6. Révoquer un membre de l'organisation
   async revokeMember(orgId: string, membershipId: string): Promise<void> {

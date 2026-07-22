@@ -30,13 +30,14 @@ export class InvitationService {
     stream: ({ params: token }) => {
       if (!token) return of(null);
       return this.http.get<Invitation>(`${this.inviteApiUrl}/${token}`)
-        .pipe(catchError(() => of(null)));
+        //.pipe(catchError(() => of(null)));
     }
   });
 
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
   public readonly invitation = this.invitationResource.value;
   public readonly invitationStatus = this.invitationResource.status;
+  public readonly invitationError = this.invitationResource.error;
 
   // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 

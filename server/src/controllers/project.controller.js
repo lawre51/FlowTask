@@ -94,9 +94,10 @@ const updateProject = async (req, res) => {
 
 // DELETE — réservé à isProjectManager. Cascade sur ProjectMember.
 const deleteProject = async (req, res) => {
+  
   const session = await mongoose.startSession();
   session.startTransaction();
-
+  
   try {
     const project = await Project.findById(req.params.id).session(session);
     if (!project) {
@@ -105,11 +106,12 @@ const deleteProject = async (req, res) => {
       }
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
-
+    
     //On vérifie si l'user est seul sur le projet à supprimer.
      const otherMembers = await ProjectMember.countDocuments({
       projectId: req.params.id,
       userId: { $ne: req.user._id },
+      isRemoved: { $ne: true },
     }).session(session);
 
     if (otherMembers > 0) {
@@ -124,8 +126,8 @@ const deleteProject = async (req, res) => {
     // TODO (étape Task) : supprimer également les Task liées à ce projet
     // une fois cette collection créée.
 
-    //await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
-    //await Project.findByIdAndDelete(req.params.id).session(session);
+    await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
+    await Project.findByIdAndDelete(req.params.id).session(session);
 
     await session.commitTransaction();
     res.status(200).json({ message: 'Projet supprimé' });

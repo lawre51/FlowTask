@@ -75,12 +75,14 @@
         @if (org.myRole === 'admin') {
         <div class="modal-actions">
           <button (click)="startEdit()" class="btn btn-edit">Modifier</button>
-          <!--<button (click)="onDelete()" class="btn btn-danger">Supprimer</button>-->
+          <button (click)="onDelete()" class="btn btn-danger">Supprimer</button>
         </div>
         <div class="alerte-message">
-          <span><strong>Attention:</strong> Si vous souhaitez supprimer une organisation, cela n'est possible que
-            si vous supprimez votre compte sous certaines conditions.Si vous êtes seul(e) dans cette organisation,
-            la suppression du compte entraine par cascade la suppression de votre organisation </span>
+          <span><strong>Attention:</strong><br> Si vous souhaitez supprimer une organisation, cela n'est possible que:
+            <br> - si vous supprimez votre compte sous certaines conditions: être seul dans cette organisation.
+            <br>- si vous êtes seul dans cette organisation et si vous n'avez encore aucun projet.
+            <br>Dans ce cas vous ne pourrez plus créer de projet tant que vous n'aurez pas récrée une organisation.
+          </span>
         </div>
 
         }

@@ -102,18 +102,19 @@ export class OrganizationListComponent implements OnInit {
   }
 
   // ─── Suppression ───────────────────────────────────────────
-  /*async onDelete(): Promise<void> {
+  async onDelete(): Promise<void> {
     const org = this.selectedOrganization();
     if (!org) return;
 
-    if (confirm(`Supprimer définitivement "${org.name}" ? Cette action est irréversible et supprimera tous les projets et tâches associés.`)) {
+    if (confirm(`Supprimer définitivement "${org.name}" ? Cette action n'est possible que si aucun projet ou membre est associé`)) {
       try {
         await this.organizationService.deleteOrganization(org._id);
         this.notificationService.success('Organisation supprimée');
         this.closeModal();
-      } catch {
-        this.notificationService.error("L'organisation n'a pu être supprimée, une erreur interne a été détectée!");
+      } catch (err:any) {
+        const message = err?.error?.message
+        this.notificationService.error(message ?? "L'organisation n'a pu être supprimée, une erreur interne a été détectée!");
       }
     }
-  }*/
+  }
 }

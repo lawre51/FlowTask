@@ -27,12 +27,13 @@ export class SignupFormComponent implements OnInit {
 
   userForm: FormGroup;
   isEditMode = false;
-  isInvitationMode = false;
+  isInvitationMode = false; //Pour afficher le template rejoindre l'organisation
   userId: string | null = null;
   invitationToken: string | null = null;
 
   invitedOrgName = signal<string | null>(null);
   emailAlreadyRegistered = signal<boolean>(false);
+  invitationAlreadyAccepted = signal<boolean>(false);
 
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
@@ -74,6 +75,16 @@ export class SignupFormComponent implements OnInit {
       const invitation = this.invitationService.invitation();
       const status = this.invitationService.invitationStatus();
 
+      //Pour les vraies erreurs du backend
+      if (status === 'error' && this.isInvitationMode) {
+        const message = (this.invitationService.invitationError() as any)?.error?.message
+          ?? "Cette invitation est invalide ou a expiré.";
+        this.notificationService.error(message);
+        this.router.navigate(['/users/signup']);
+        return;
+      }
+
+      //Cas où activeToken() est vide, donc pas invitation, on utilise un message en dur
       if (status === 'resolved' && this.isInvitationMode) {
         if (!invitation) {
           this.notificationService.error("Cette invitation est invalide ou a expiré.");
@@ -82,9 +93,10 @@ export class SignupFormComponent implements OnInit {
         }
 
         const org = invitation.orgId as { name: string };
-        this.invitedOrgName.set(org?.name ?? null);
-        this.emailAlreadyRegistered.set(invitation.emailAlreadyRegistered);
+        this.invitedOrgName.set(org?.name ?? null); //utilisé par le template
+        this.emailAlreadyRegistered.set(invitation.emailAlreadyRegistered);//Utilisé par le template
 
+        //Si l'user invité a déjà un compte actif
         if (invitation.emailAlreadyRegistered) {
           this.loginForm.patchValue({ email: invitation.email });
         } else {
@@ -123,7 +135,9 @@ export class SignupFormComponent implements OnInit {
     if (this.userForm.invalid) return;
     const { confirmPassword, ...userData } = this.userForm.getRawValue();
 
+    //Si on est en mode edition
     if (this.isEditMode && this.userId) {
+      //On enregistre les champs qui ont été touchés
       const dirtyData: any = {};
       Object.keys(this.userForm.controls).forEach(key => {
         if (this.userForm.get(key)?.dirty) {
@@ -131,6 +145,7 @@ export class SignupFormComponent implements OnInit {
         }
       });
 
+      //On met à jour le document user via le service et on déconnecte l'user courant.
       try {
         await this.userService.updateUser(this.userId, dirtyData);
         this.authService.clearUser();
@@ -139,10 +154,11 @@ export class SignupFormComponent implements OnInit {
       } catch {
         this.notificationService.error("Le compte n'a pu être mis à jour, une erreur interne a été détectée!");
       }
+    //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
     } else {
       const payload = this.isInvitationMode
-        ? { ...userData, invitationToken: this.invitationToken }
-        : userData;
+        ? { ...userData, invitationToken: this.invitationToken }//this.invitationToken = param token  de la route.
+        : userData; //userData = données du formulaire.
 
       try {
         const result = await this.userService.createUser(payload);

@@ -229,7 +229,7 @@ export class ProjectFormComponent implements OnInit {
 
         this.notificationService.success('Projet créé avec succès !');
       }
-      this.router.navigate(['/']);
+      this.router.navigate(['/project_list']);
     } catch (err: any) {
       this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!");
     }

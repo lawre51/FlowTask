@@ -19,7 +19,7 @@ router.get('/mine', requireAuth, organizationController.getMyOrganizations);
 // CRUD organisation
 router.post('/', requireAuth, createOrganizationValidator, organizationController.createOrganization);
 router.put('/:orgId', requireAuth, isOrgAdmin, renameOrganizationValidator, organizationController.renameOrganization);
-//router.delete('/:orgId', requireAuth, isOrgAdmin, organizationController.deleteOrganization);
+router.delete('/:orgId', requireAuth, isOrgAdmin, organizationController.deleteOrganization);
 
 // Membres de l'organisation : lecture ouverte à tout membre, gestion réservée à isOrgAdmin
 router.get('/:orgId/members', requireAuth, isOrgMember, membershipController.getOrgMembers);
