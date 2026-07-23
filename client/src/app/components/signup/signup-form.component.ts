@@ -151,8 +151,8 @@ export class SignupFormComponent implements OnInit {
         this.authService.clearUser();
         this.notificationService.success('Compte modifié avec succès ! Veuillez-vous reconnecter');
         this.router.navigate(['/']);
-      } catch {
-        this.notificationService.error("Le compte n'a pu être mis à jour, une erreur interne a été détectée!");
+      } catch (err:any) {
+        this.notificationService.error(err?.error?.message ?? "Le compte n'a pu être mis à jour, une erreur interne a été détectée!");
       }
     //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
     } else {
@@ -165,8 +165,8 @@ export class SignupFormComponent implements OnInit {
         this.authService.setUser(result.user);
         this.notificationService.success('Compte créé avec succès !');
         this.router.navigate(['/']);
-      } catch {
-        this.notificationService.error("Le compte n'a pu être créé, une erreur interne a été détectée!");
+      } catch (err:any) {
+        this.notificationService.error(err?.error?.message ?? "Le compte n'a pu être créé, une erreur interne a été détectée!");
       }
     }
   }
@@ -180,8 +180,8 @@ export class SignupFormComponent implements OnInit {
       const user = await this.userService.signin({ email, password });
       this.authService.setUser(user);
       this.notificationService.success('Connecté avec succès');
-    } catch {
-      this.notificationService.error('Email ou mot de passe incorrect');
+    } catch (err:any) {
+      this.notificationService.error(err?.error?.message ?? 'Email ou mot de passe incorrect');
     }
   }
 
@@ -203,10 +203,9 @@ export class SignupFormComponent implements OnInit {
         this.authService.clearUser();
         this.notificationService.success('Compte supprimé avec succès');
         this.router.navigate(['/']);
-      } catch (err) {
-        const backendMessage = err instanceof HttpErrorResponse ? err.error?.message : undefined;
+      } catch (err:any) {
         this.notificationService.error(
-          backendMessage ?? "Le compte n'a pu être supprimé, une erreur interne a été détectée!"
+          err?.error?.message ?? "Le compte n'a pu être supprimé, une erreur interne a été détectée!"
         );
       }
     }

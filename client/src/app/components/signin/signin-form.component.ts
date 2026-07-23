@@ -49,7 +49,7 @@ export class SigninFormComponent implements OnInit {
       if (err.error?.message === "Password or username is incorrect") {
         this.notificationService.error('Email ou mot de passe incorrect');
       } else {
-        this.notificationService.error('Une erreur est survenue lors de la connexion');
+        this.notificationService.error(err?.error?.message || 'Une erreur est survenue lors de la connexion');
       }
     }
   }

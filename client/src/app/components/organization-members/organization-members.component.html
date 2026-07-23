@@ -22,11 +22,16 @@
   </form>
   }
 
-  @if (status() === 'loading') {
-  <p>Chargement...</p>
+  @if (membersStatus() === 'loading') {
+  <p>Chargement des membres en cours...</p>
   }
 
-  @if (members() && members()!.length > 0) {
+  <!-- 2. En cas d'erreur de chargement (le toast TS avertit déjà l'utilisateur) -->
+  @else if (membersStatus() === 'error') {
+    <p class="error-text">Une erreur est survenue lors du chargement des données.</p>
+  }
+
+  @else if (members() && members()!.length > 0) {
   <table class="table">
     <thead>
       <tr>
@@ -53,7 +58,7 @@
       }
     </tbody>
   </table>
-  } @else if (status() !== 'loading') {
+  } @else {
   <p>Aucun membre pour le moment.</p>
   }
 </div>
@@ -79,9 +84,7 @@
         </div>
         <div class="modal-actions">
           <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-primary">Valider</button>
-          @if (selectedMember()){
           <button (click)="revoke(selMember._id)" class="btn btn-danger">Révoquer</button>
-          }
         </div>
       </div>
       }

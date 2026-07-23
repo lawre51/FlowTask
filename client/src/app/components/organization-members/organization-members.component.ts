@@ -1,5 +1,5 @@
 // src/app/components/organization-members/organization-members.component.ts
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, inject, OnInit, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -23,8 +23,12 @@ export class OrganizationMembersComponent implements OnInit {
   private notificationService = inject(NotificationService);
 
   orgId!: string;
+  //Exposer les signaux d'erreur et de statut des deux ressources
   members = this.organizationService.orgMembers;
-  status = this.organizationService.orgMembersStatus;
+  membersStatus = this.organizationService.orgMembersStatus;
+  membersError = this.organizationService.orgMembersError;
+
+  myOrgsError = this.organizationService.myOrganizationsError;
 
   selectedMember = signal<Membership | null>(null);
 
@@ -38,6 +42,28 @@ export class OrganizationMembersComponent implements OnInit {
   inviteForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
   });
+
+  constructor() {
+    // Réagit aux erreurs de chargement des membres
+    effect(() => {
+      // 1. Erreur lors de la récupération des membres
+      const memErr = this.membersError() as any;
+      if (memErr) {
+        this.notificationService.error(
+          memErr?.error?.message ?? "Erreur lors du chargement des membres."
+        );
+      }
+    });
+    effect(()=>{
+      // 2. Erreur lors de la récupération de mes organisations (vérification admin)
+      const orgsErr = this.myOrgsError() as any;
+      if (orgsErr) {
+        this.notificationService.error(
+          orgsErr?.error?.message ?? "Impossible de vérifier vos droits d'administration."
+        );
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.orgId = this.route.snapshot.paramMap.get('orgId')!;
@@ -72,14 +98,9 @@ export class OrganizationMembersComponent implements OnInit {
       this.closeModal();
     } catch (err: any) {
       // HttpClient encapsule la réponse du serveur (message d'erreur précis (err.error.message)) dans un objet 'error',
-      const serverMessage = err?.error?.message || err?.message;
-      if (serverMessage) {
+      const serverMessage = err?.error?.message;
         // Si le backend envoie un message ("Impossible : Il existe au moins un projet..."), on l'affiche !
-        this.notificationService.error(serverMessage);
-      } else {
-        // Si vraiment il n'y a aucun message (ex: crash serveur total), on met le message générique
-        this.notificationService.error("Le membre n'a pu être révoqué, une erreur interne a été détectée!");
-      }
+        this.notificationService.error(serverMessage ?? "Le membre n'a pu être révoqué, une erreur interne a été détectée!");
     }
   }
 }
@@ -90,7 +111,7 @@ export class OrganizationMembersComponent implements OnInit {
       this.notificationService.success('Rôle mis à jour');
       this.closeModal();
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? "Le rôle n'a pu être modifié, une erreur interne a été détectée!");
+      this.notificationService.error(err?.error?.message ?? "Le rôle n'a pu être modifié, une erreur interne a été détectée!");
     }
   }
 

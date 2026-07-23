@@ -24,6 +24,7 @@ const transporter = nodemailer.createTransport({
 // Envoi d'une invitation (réservé à isOrgAdmin)
 // createInvitation est appelée par invitationService.inviteMember (orgId en param et email dans le body) du composant organisation-member.
 const createInvitation = async (req, res) => {
+  let createdInvitation = null;
   try {
     const organization = await Organization.findById(req.params.orgId);
     if (!organization) {
@@ -32,7 +33,7 @@ const createInvitation = async (req, res) => {
 
     const token = crypto.randomBytes(20).toString('hex');
 
-    const invitation = await Invitation.create({
+    createdInvitation = await Invitation.create({
       orgId: req.params.orgId,
       email: req.body.email,
       invitedBy: req.user._id,
@@ -42,20 +43,28 @@ const createInvitation = async (req, res) => {
 
     const inviteUrl = `http://localhost:4200/users/accept-invitation/${token}`;
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: invitation.email,
-      subject: `Invitation à rejoindre ${organization.name} sur FlowTask`,
-      html: `
-        <h3>Vous êtes invité(e) à rejoindre ${organization.name}</h3>
-        <p>Cliquez sur le lien ci-dessous pour créer votre compte. Ce lien est valide 72 heures :</p>
-        <p><a href="${inviteUrl}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Rejoindre l'organisation</a></p>
-      `
-    });
-
+    // 2. Envoi de l'email
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: invitation.email,
+        subject: `Invitation à rejoindre ${organization.name} sur FlowTask`,
+        html: `
+          <h3>Vous êtes invité(e) à rejoindre ${organization.name}</h3>
+          <p>Cliquez sur le lien ci-dessous pour créer votre compte. Ce lien est valide 72 heures :</p>
+          <p><a href="${inviteUrl}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Rejoindre l'organisation</a></p>
+        `
+      });
+    } catch (mailError) {
+      // Rollback : si le mail échoue, on supprime l'invitation créée
+      if (createdInvitation) {
+        await Invitation.findByIdAndDelete(createdInvitation._id);
+      }
+      throw new Error(`Échec de l'envoi de l'email : ${mailError.message}`);
+    }
     res.status(201).json({ message: 'Invitation envoyée', invitation });
   } catch (error) {
-    res.status(400).json({ message: "L'invitation n'a pu être envoyée, une erreur interne a été détectée!" });
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -80,7 +89,7 @@ const getInvitationByToken = async (req, res) => {
       emailAlreadyRegistered: !!existingUser
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -127,7 +136,7 @@ const acceptInvitation = async (req, res) => {
 
     res.status(200).json({ message: 'Organisation rejointe avec succès', membership });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 

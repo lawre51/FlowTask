@@ -21,6 +21,10 @@ const loginUser = async (req, res,next) => {
       })(req, res, next);
     });
 
+    if (user.isDeleted === true){
+      return res.status(400).json({message: "Ce compte a été supprimé"})
+    }
+
     await new Promise((resolve, reject) => {
       req.logIn(user, (err) => {
         if (err) reject(err);
@@ -29,8 +33,8 @@ const loginUser = async (req, res,next) => {
     });
 
     const { hash, salt, ...userWithoutPassword } = user.toObject();
-    console.log('Utilisateur connecté:', userWithoutPassword);
-    res.status(200).json(userWithoutPassword);
+    //console.log('Utilisateur connecté:', userWithoutPassword);
+    res.status(200).json({message: 'Utilisateur connecté',...userWithoutPassword});
 
   } catch (error) {
     res.status(401).json({ message: error.message });
@@ -41,7 +45,7 @@ const loginUser = async (req, res,next) => {
  
 // CREATE avec transaction
  const createUser = async (req, res) => {
-  console.log('Données reçues pour la création de l\'utilisateur:', req.body);
+  //console.log('Données reçues pour la création de l\'utilisateur:', req.body);
   try {
     const { password, invitationToken, ...userData } = req.body;
 
@@ -88,10 +92,10 @@ const loginUser = async (req, res,next) => {
           role: 'admin'
         });
       }
-    } catch (orgError) {
+    } catch (error) {
       // Rollback manuel : on ne laisse jamais un compte sans organisation
       await User.findByIdAndDelete(registeredUser._id);
-      throw orgError;
+      throw error; // L'erreur remonte au catch principal qui renvoie res.status(400).json({ message: error.message })
     }
 
     // Connexion automatique après inscription
@@ -104,7 +108,7 @@ const loginUser = async (req, res,next) => {
     
     res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser, organization });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -114,7 +118,7 @@ const getUsers = async (req, res) => {
     const users = await User.find({ isDeleted: false }).select('-password').lean();
     res.status(200).json(users);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -124,7 +128,7 @@ const getUserById = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'Utilisateur non trouvé' });
     res.status(200).json(user);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -143,7 +147,7 @@ const updateUser = async (req, res) => {
 
     res.status(200).json({ message: 'Utilisateur mis à jour', user });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -250,7 +254,7 @@ const forgotPassword = async (req, res) => {
     });
 
     // L'URL de ton application Angular (qui contiendra le token dans la route)
-    const resetUrl = `http://localhost:4200/auth/reset-password/${token}`;
+    //const resetUrl = `http://localhost:4200/auth/reset-password/${token}`;
 
     // 6. Préparation du contenu de l'email en HTML
     const mailOptions = {
@@ -273,7 +277,7 @@ const forgotPassword = async (req, res) => {
     return res.status(200).json({ message: "Un email de réinitialisation vous a été envoyé." });
 
   } catch (error) {
-    console.error("Erreur dans forgotPassword:", error);
+    //console.error("Erreur dans forgotPassword:", error);
     return res.status(500).json({ message: "Une erreur interne est survenue lors de la demande." });
   }
 };

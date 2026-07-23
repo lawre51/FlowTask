@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of ,catchError } from 'rxjs';
+import { firstValueFrom, of, catchError } from 'rxjs';
 import { Organization, Membership } from '../models/organization.model';
 
 @Injectable({ providedIn: 'root' })
@@ -19,7 +19,7 @@ export class OrganizationService {
   private myOrganizationsResource = rxResource({
     params: () => ({ trigger: this.triggerMine() }),
     stream: () => this.http.get<Organization[]>(`${this.apiUrl}/mine`, { withCredentials: true })
-      .pipe(catchError(() => of([] as Organization[])))
+    //.pipe(catchError(() => of([] as Organization[])))
   });
 
   // [2] Les membres de l'organisation actuellement sélectionnée
@@ -28,7 +28,7 @@ export class OrganizationService {
     stream: ({ params: orgId }) => {
       if (!orgId) return of([] as Membership[]);
       return this.http.get<Membership[]>(`${this.apiUrl}/${orgId}/members`, { withCredentials: true })
-        .pipe(catchError(() => of([] as Membership[])));
+      //.pipe(catchError(() => of([] as Membership[])));
     }
   });
 
@@ -38,6 +38,9 @@ export class OrganizationService {
 
   public readonly myOrganizationsStatus = this.myOrganizationsResource.status;
   public readonly orgMembersStatus = this.orgMembersResource.status;
+
+  public readonly myOrganizationsError = this.myOrganizationsResource.error;
+  public readonly orgMembersError = this.orgMembersResource.error;
 
   // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 
@@ -91,7 +94,7 @@ export class OrganizationService {
     this.orgMembersResource.reload();
   }
 
-   resetActiveOrg(): void {
+  resetActiveOrg(): void {
     this.activeOrgId.set(null);
   }
 

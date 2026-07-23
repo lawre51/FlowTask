@@ -30,7 +30,6 @@ export class InvitationService {
     stream: ({ params: token }) => {
       if (!token) return of(null);
       return this.http.get<Invitation>(`${this.inviteApiUrl}/${token}`)
-        //.pipe(catchError(() => of(null)));
     }
   });
 
@@ -49,14 +48,14 @@ export class InvitationService {
   // 2. Envoyer une invitation (réservé à isOrgAdmin)
   async inviteMember(orgId: string, email: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${this.orgApiUrl}/${orgId}/invitations`, { email }, { withCredentials: true })
+      this.http.post<{ message: string }>(`${this.orgApiUrl}/${orgId}/invitations`, { email }, { withCredentials: true })
     );
   }
 
   // 3. Accepter l'invitation avec un compte déjà existant (connecté requis)
   async acceptInvitation(token: string): Promise<void> {
     await firstValueFrom(
-      this.http.post(`${this.inviteApiUrl}/${token}/accept`, {}, { withCredentials: true })
+      this.http.post<{ message: string }>(`${this.inviteApiUrl}/${token}/accept`, {}, { withCredentials: true })
     );
   }
 
