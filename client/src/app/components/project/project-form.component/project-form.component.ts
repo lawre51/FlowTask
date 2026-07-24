@@ -56,8 +56,18 @@ export class ProjectFormComponent implements OnInit {
   private originalMembers = signal<{ memberId: string; userId: string; role: string }[]>([]);
   private creatorMembershipId: string | null = null; // renvoyé par createProject, pour changer mon propre rôle après coup
 
+
   constructor() {
     this.organizationService.getMyOrganizations();// Déclenche myOrganization()
+
+    //Si le controller renvoie une erreur dans la recherche de projet
+    effect(() => {
+      const err = this.projectService.currentProjectError() as any;
+      if (err) {
+        const message = err.error?.message || err.message || "Projet non trouvé ou erreur serveur.";
+        this.notificationService.error(message);
+      }
+    });
 
     // Quand le projet à éditer arrive, on préremplit le formulaire
     effect(() => {
@@ -76,7 +86,7 @@ export class ProjectFormComponent implements OnInit {
 
       //renvoie orgMember()->candidateMembers(): tous les membres de l'organization
       this.organizationService.getOrgMembers(project.orgId._id);
-      console.log('RESULT',project )
+      console.log('RESULT', project)
     });
 
     // Quand les membres du projet arrivent, on préremplit le FormArray (moi inclus)
@@ -100,6 +110,15 @@ export class ProjectFormComponent implements OnInit {
         }));
       });
     });
+
+    //Si une erreur est détectée lors de la recherche des membres
+     effect(() => {
+     const err = this.projectService.currentProjectError() as any
+    if (err) {
+      const message = err.error?.message || err.message || "Impossible de récupérer vos projets lié à une erreur interne.";
+      this.notificationService.error(message);
+    }
+  });
   }
 
   ngOnInit(): void {

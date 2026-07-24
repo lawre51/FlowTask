@@ -20,7 +20,6 @@ export class ProjectService {
   private myProjectsResource = rxResource({
     params: () => ({ trigger: this.triggerMine() }),
     stream: () => this.http.get<Project[]>(`${this.apiUrl}/mine`, { withCredentials: true })
-      .pipe(catchError(() => of([] as Project[])))
   });
 
   // [2] Le projet actuellement consulté
@@ -29,7 +28,6 @@ export class ProjectService {
     stream: ({ params: id }) => {
       if (!id) return of(null);
       return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
-        .pipe(catchError(() => of(null)));
     }
   });
 
@@ -39,7 +37,6 @@ export class ProjectService {
     stream: ({ params: id }) => {
       if (!id) return of([] as ProjectMember[]);
       return this.http.get<ProjectMember[]>(`${this.apiUrl}/${id}/members`, { withCredentials: true })
-        .pipe(catchError(() => of([] as ProjectMember[])));
     }
   });
 
@@ -52,6 +49,9 @@ export class ProjectService {
   public readonly currentProjectStatus = this.currentProjectResource.status;
   public readonly projectMembersStatus = this.projectMembersResource.status;
 
+  public readonly myProjectsError = this.myProjectsResource.error;
+  public readonly currentProjectError = this.currentProjectResource.error;
+  public readonly projectMembersError = this.projectMembersResource.error;
   // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 
   getMyProjects(): void {

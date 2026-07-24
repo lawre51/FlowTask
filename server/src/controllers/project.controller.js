@@ -17,7 +17,7 @@ const createProject = async (req, res) => {
     );
 
     // Le créateur devient manager d'office
-     const creatorMembership = await ProjectMember.create(
+    const creatorMembership = await ProjectMember.create(
       [{ projectId: project[0]._id, userId: req.user._id, role: 'manager' }],
       { session }
     );
@@ -28,7 +28,7 @@ const createProject = async (req, res) => {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   } finally {
     session.endSession();
   }
@@ -37,8 +37,7 @@ const createProject = async (req, res) => {
 // Liste des projets où je suis membre actif (tous rôles, toutes organisations)
 const getMyProjects = async (req, res) => {
   try {
-    const memberships = await ProjectMember.find({ userId: req.user._id, isRemoved: false })
-      //.populate('projectId')
+    const projectMember = await ProjectMember.find({ userId: req.user._id, isRemoved: false })
       .populate({
         path: 'projectId',//Peuple avec les propriétés de project
         populate: {
@@ -47,14 +46,13 @@ const getMyProjects = async (req, res) => {
       })
       .lean();
 
-      /*?????????????*/
-      const projects = memberships
+    // A partir des projectMember peuplés, on crée un tableau avec uniquement le datas de project et le role  
+    const projects = projectMember
       .filter((m) => m.projectId) // ignore les entrées orphelines si le projet a été supprimé
       .map((m) => ({ ...m.projectId, myRole: m.role }));
-
     res.status(200).json(projects);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -62,14 +60,14 @@ const getMyProjects = async (req, res) => {
 const getProjectById = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id)
-    .populate('orgId')
-    .lean();
+      .populate('orgId')
+      .lean();
     if (!project) {
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
     res.status(200).json({ ...project, myRole: req.projectMembership.role });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -88,16 +86,16 @@ const updateProject = async (req, res) => {
 
     res.status(200).json({ message: 'Projet mis à jour', project });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 
 // DELETE — réservé à isProjectManager. Cascade sur ProjectMember.
 const deleteProject = async (req, res) => {
-  
+
   const session = await mongoose.startSession();
   session.startTransaction();
-  
+
   try {
     const project = await Project.findById(req.params.id).session(session);
     if (!project) {
@@ -106,9 +104,9 @@ const deleteProject = async (req, res) => {
       }
       return res.status(404).json({ message: 'Projet non trouvé' });
     }
-    
+
     //On vérifie si l'user est seul sur le projet à supprimer.
-     const otherMembers = await ProjectMember.countDocuments({
+    const otherMembers = await ProjectMember.countDocuments({
       projectId: req.params.id,
       userId: { $ne: req.user._id },
       isRemoved: { $ne: true },
@@ -150,7 +148,7 @@ const getProjectMembers = async (req, res) => {
 
     res.status(200).json(members);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -174,35 +172,44 @@ const addMember = async (req, res) => {
     }
 
     //Avant d'ajouter un nouveau membre au projet , on s'assure qu'il n'a pas été au préalable déjà enlevé (isRemoved)
+    // 1. On cherche s'il existe DÉJÀ une ligne pour cet utilisateur dans ce projet
     let projectMember = await ProjectMember.findOne({
       projectId: req.params.id,
       userId: req.body.userId,
-      role: req.body.role || 'contributeur',
-      isRemoved: true
+      //role: req.body.role || 'contributeur',
+      //isRemoved: true
     });
 
-    if(!projectMember) {
+    if (!projectMember) {
+      // S'il n'existe pas du tout, on le crée
       projectMember = await ProjectMember.create({
-      projectId: req.params.id,
-      userId: req.body.userId,
-      role: req.body.role || 'contributeur'
-    })
-    } else {
+        projectId: req.params.id,
+        userId: req.body.userId,
+        role: req.body.role || 'contributeur'
+      })
+    } else if (projectMember.isRemoved) {
+      // S'il existe et était supprimé (soft-delete), on le réactive avec son nouveau rôle
       projectMember = await ProjectMember.updateOne(
         { _id: projectMember.id },
-        { 
-          $set: { isRemoved: false },
-          $unset: { removedAt: "" } 
+        {
+          $set: { 
+            isRemoved: false, 
+            role: req.body.role || 'contributeur' 
+          },
+          $unset: { removedAt: "" }
         }
-      )
-    }          
+      );
+    } else {
+      // Cas 3 : Déjà membre actif
+      return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
+    }
+    
     res.status(201).json({ message: 'Membre ajouté ou actualisé au projet', projectMember });
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
     }
-    console.log('ERROR', error.message)
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -238,7 +245,7 @@ const changeMemberRole = async (req, res) => {
 
     res.status(200).json({ message: 'Rôle mis à jour', projectMember: target });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -279,7 +286,7 @@ const removeMember = async (req, res) => {
 
     res.status(200).json({ message: 'Membre retiré du projet' });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 

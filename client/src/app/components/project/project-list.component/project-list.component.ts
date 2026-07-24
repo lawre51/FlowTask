@@ -16,12 +16,12 @@ import { NotificationService } from '../../../services/NotificationService';
   styleUrls: ['./project-list.component.css']
 })
 export class ProjectListComponent {
-  private projectService = inject(ProjectService);
+  public projectService = inject(ProjectService);
   private notificationService = inject(NotificationService);
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  // 1. On récupère le signal réactif des projets de l'user directement depuis le service
+  // 1. On récupère le signal réactif des projets de l'user directement depuis le service ou l'erreur
   projects = this.projectService.myProjects;
 
   // L'utilisateur connecté requis, passé par le composant parent
@@ -43,17 +43,39 @@ export class ProjectListComponent {
     return this.selectedProject()?.myRole === 'manager';
   });
 
-  // Les membres du projet actuellement ouvert dans la modale (chargés à la demande)
-  projectMembers = this.projectService.projectMembers;
-  //notificationService: any;
-
+  // Les membres du projet actuellement ouvert dans la modale (chargés à la demande) ou l'erreur
+  projectMembers = this.projectService.projectMembers;//Utilisé dans le html
 
   constructor() {
+    // Gestion automatique des erreurs HTTP remontées par rxResource
+
+    //Erreur de rxRessource en cas de recherche des projets de l'user
+    effect(() => {
+      const err = this.projectService.myProjectsError() as any;
+      if (err ) {
+        const message = err.error?.message || err.message || "Impossible de récupérer vos projets lié à une erreur interne.";
+        this.notificationService.error(message);
+      }
+    });
+
+    //Erreur de rxRessource en cas de recherche de membres du projet selectionné
+    effect(() => {
+      const err = this.projectService.projectMembersError() as any;
+      // On n'affiche l'erreur QUE si un projet est toujours sélectionné dans la modale,
+      // lorsque l'on modifie un projet, on quitte la modale et on charge un autre composant: project-form.
+      // Le composant project-list est détruit, à ce moment activeProjectId est null -> on relance rxRessource qui renvoie une erreur
+      //Pour éviter d'afficher cette erreur on conditionne.
+      if (err && this.selectedProject()) {
+        const message = err.error?.message || err.message || "Impossible de récupérer les membres du projet lié à une erreur interne.";
+        this.notificationService.error(message);
+      }
+    });
+
     // 2. Déclencheur automatique : dès que l'user change ou est disponible,
     // on met à jour le filtre dans le service, ce qui lance la requête.
     // getMyProjects() utilise la session côté serveur (req.user._id)
     effect(() => {
-      const currentUser = this.user();
+      const currentUser = this.authService.currentUser();;
       if (currentUser && currentUser._id) {
         this.projectService.getMyProjects();
       }
@@ -106,13 +128,15 @@ export class ProjectListComponent {
   }
 
   editProject(id: string) {
-    // C'est l'enfant qui gère directement la redirection maintenant !
+    // 1. On ferme proprement la modale d'abord
+    this.closeModal();
+    // C'est l'enfant (modale) qui gère directement la redirection maintenant !
     this.router.navigate(['/project', id, 'edit']);
   }
 
   createProject() {
     if (!this.user()) {
-        this.notificationService.error("Veuillez vous connecter ou créer un compte pour créer un projet.");
+      this.notificationService.error("Veuillez vous connecter ou créer un compte pour créer un projet.");
       return;
     }
     this.router.navigate(['/project']);

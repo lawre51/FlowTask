@@ -24,7 +24,6 @@ const transporter = nodemailer.createTransport({
 // Envoi d'une invitation (réservé à isOrgAdmin)
 // createInvitation est appelée par invitationService.inviteMember (orgId en param et email dans le body) du composant organisation-member.
 const createInvitation = async (req, res) => {
-  let createdInvitation = null;
   try {
     const organization = await Organization.findById(req.params.orgId);
     if (!organization) {
@@ -33,7 +32,7 @@ const createInvitation = async (req, res) => {
 
     const token = crypto.randomBytes(20).toString('hex');
 
-    createdInvitation = await Invitation.create({
+    const invitation = await Invitation.create({
       orgId: req.params.orgId,
       email: req.body.email,
       invitedBy: req.user._id,
@@ -57,8 +56,8 @@ const createInvitation = async (req, res) => {
       });
     } catch (mailError) {
       // Rollback : si le mail échoue, on supprime l'invitation créée
-      if (createdInvitation) {
-        await Invitation.findByIdAndDelete(createdInvitation._id);
+      if (invitation) {
+        await Invitation.findByIdAndDelete(invitation._id);
       }
       throw new Error(`Échec de l'envoi de l'email : ${mailError.message}`);
     }
