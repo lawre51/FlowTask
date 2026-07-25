@@ -44,7 +44,7 @@ export class SigninFormComponent implements OnInit {
       const response = await this.userService.signin({ email, password });
       this.notificationService.success('Utilisateur connecté');
       this.authService.setUser(response);
-      this.router.navigate(['/project_list']);
+      this.router.navigate(['/']);
     } catch (err: any) {
       if (err.error?.message === "Password or username is incorrect") {
         this.notificationService.error('Email ou mot de passe incorrect');

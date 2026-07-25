@@ -32,7 +32,7 @@ export class ProjectFormComponent implements OnInit {
   myId = this.authService.currentUser()?._id;
 
   // Organisations de l'utilisateur connecté (pour le select)
-  organizations = this.organizationService.myOrganizations;
+  organizations = this.organizationService.myOrganizations;//Pour le template
 
   // Tous les membres de l'organisation sélectionnée, MOI INCLUS
   candidateMembers = this.organizationService.orgMembers;
@@ -127,6 +127,10 @@ export class ProjectFormComponent implements OnInit {
     if (id) {
       this.isEditMode = true;
       this.projectId.set(id);
+      // En mode édition, si un membre a été révoqué, on met à jour activeOrgId() et activeProjectId() via les resets.
+      // Ce qui a pour effet d'obtenir une liste de membre actualisée.
+      this.projectService.resetActiveProject();
+      this.organizationService.resetActiveOrg();
       //Avec projectService.getProjectById(id) le signal projectMembers() donne les membres du projet en cours.
       //L'effect ecoute ce signal pour remplir les champs du formArray.
       this.projectService.getProjectById(id);

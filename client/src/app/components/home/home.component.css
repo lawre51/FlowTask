@@ -21,9 +21,23 @@
   /*overflow-y: auto;*/
 }
 
+.intro{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 h1 {
   color: rgb(63, 95, 120);
+  margin-bottom: 0px;
 }
+
+h3{
+  color:dimgray;
+  margin-top:  10px;
+}
+
+
 
 .section_head {
   display: flex;

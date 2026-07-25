@@ -1,9 +1,10 @@
 <a routerLink="/" class="go_back">Accueil</a>
 
-
+<button class= "btn btn-primary" (click) = "toggleView()">Affichage en {{ modeView  }}</button>
 <div class="container-main">
   @if (projects()?.length ?? 0 > 0) {
   <h2>Mes projets ({{user()?.firstname }})</h2>
+  @if(modeView === "list"){
   <div class="table-container">
     <table class="table">
       <thead>
@@ -25,13 +26,28 @@
           <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
           <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
           <td>
-            <a (click)="viewProject(project._id)" class="detail" >Détails</a>
+            <a (click)="viewProject(project._id)" class="detail">Détails</a>
           </td>
         </tr>
         }
       </tbody>
     </table>
   </div>
+  }
+  @if(modeView === "Card"){
+  <div class="cards">
+    @for (project of projects(); track project._id) {
+    <div class="card">
+      <p><strong>{{ project.name }}</strong></p>
+      <p class="italic">{{ project.myRole }}</p>
+      <p> {{ project.orgId?.name }}</p>
+      <p>{{ project.createdAt | date:'dd/MM/yyyy' }}</p>
+      <p>{{ project.updatedAt | date:'dd/MM/yyyy' }}</p>
+      <a (click)="viewProject(project._id)" class="detail">Détails</a>
+    </div>
+    }
+  </div>
+  }
   } @else if (user()) {
   <div class="noresult">
     <p>Aucun projet trouvé.</p>

@@ -1,0 +1,54 @@
+/*Les cards*/
+
+.cards {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid rgb(154, 154, 154);
+  box-shadow: 4px 4px 8px rgb(157, 157, 157);
+  width: auto;
+  min-width: 135px;
+  box-sizing: border-box;
+  background-color: white;
+}
+
+.card p {
+  line-height: 1.8;
+  margin: 0;
+  color: rgb(103, 103, 103);
+}
+
+.view{
+  color:royalblue ;
+}
+
+.view:hover{
+  cursor: pointer;
+}
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) { }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) {
+  .card p{
+    font-size: 0.6rem;
+  }
+ }

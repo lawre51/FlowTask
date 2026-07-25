@@ -19,7 +19,6 @@ export class OrganizationService {
   private myOrganizationsResource = rxResource({
     params: () => ({ trigger: this.triggerMine() }),
     stream: () => this.http.get<Organization[]>(`${this.apiUrl}/mine`, { withCredentials: true })
-    //.pipe(catchError(() => of([] as Organization[])))
   });
 
   // [2] Les membres de l'organisation actuellement sélectionnée
@@ -28,7 +27,6 @@ export class OrganizationService {
     stream: ({ params: orgId }) => {
       if (!orgId) return of([] as Membership[]);
       return this.http.get<Membership[]>(`${this.apiUrl}/${orgId}/members`, { withCredentials: true })
-      //.pipe(catchError(() => of([] as Membership[])));
     }
   });
 

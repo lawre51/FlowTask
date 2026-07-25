@@ -5,66 +5,84 @@
   background: transparent;
 }
 
-.container-header{
+.container-header {
   margin-top: 60px;
 }
-.container-main{
+
+.container-main {
+  width: auto;
   margin-top: 40px;
   padding: 20px;
 }
 
-h2{text-align: center;}
+h2 {
+  text-align: center;
+}
 
-td, th{
+td,
+th {
   padding: 0 10px;
 }
 
-.btn-primary, .btn-send{
+.btn-primary,
+.btn-send {
   width: 100%;
 }
 
+
 /*Modale*/
-.btn-danger{
+.btn-danger {
   padding: 10px;
 }
 
-.modal-actions{
+.modal-actions {
   margin-top: 30px;
   flex-direction: column;
   gap: 10px;
 }
 
-@media screen and (max-width:768px) {
 
- .container-main{
-    max-width: 95%;
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container-main {
+    /*max-width: 95%;*/
     margin: 0 auto;
     font-size: 0.7rem;
   }
 
-  .btn-send{
+  .btn-send {
     font-size: 0.7rem;
   }
 
- .btn-primary, .btn-danger{
-  width: 60%;
-  margin: 0 auto;
-}
+  .btn-primary,
+  .btn-danger {
+    width: 60%;
+    margin: 0 auto;
+  }
 
-.modal-actions{
-  flex-direction: row;
-}
+  .modal-actions {
+    flex-direction: row;
+  }
 
-td, th{
-  padding: 0 2px;
-}
+  td,
+  th {
+    padding: 0 2px;
+  }
 
-.btn-view{
-  padding: 6px;
-}
+  .btn-view {
+    padding: 6px;
+  }
 
-.btn-primary{
-  padding: 8px;
-}
+  .btn-primary {
+    padding: 8px;
+  }
 
-}
+  }
+
+

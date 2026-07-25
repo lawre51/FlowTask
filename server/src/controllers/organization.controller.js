@@ -26,7 +26,7 @@ const createOrganization = async (req, res) => {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   } finally {
     session.endSession();
   }
@@ -47,7 +47,7 @@ const renameOrganization = async (req, res) => {
 
     res.status(200).json({ message: 'Organisation renommée', organization });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(400).json({ message: error.message });
   }
 };
 
@@ -72,7 +72,7 @@ const deleteOrganization = async (req, res) => {
     const existMember = await Membership.find({orgId:req.params.orgId, userId: {$ne: req.user._id}}).session(session)
     const existProject = await Project.find({orgId:req.params.orgId}).session(session)
     if(existMember.length > 0 || existProject.length > 0){
-      return res.status(404).json({ message: 'Cette organisation ne peut être supprimer car il existe au moins un membre ou projet associé !' });
+      return res.status(400).json({ message: 'Cette organisation ne peut être supprimer car il existe au moins un membre ou projet associé !' });
     }
 
     await Membership.deleteMany({ orgId: req.params.orgId }).session(session);
@@ -84,7 +84,7 @@ const deleteOrganization = async (req, res) => {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   } finally {
     session.endSession();
   }
@@ -104,7 +104,7 @@ const getMyOrganizations = async (req, res) => {
 
     res.status(200).json(organizations);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 

@@ -21,6 +21,8 @@ export class ProjectListComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  public modeView = "list";
+
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service ou l'erreur
   projects = this.projectService.myProjects;
 
@@ -52,7 +54,7 @@ export class ProjectListComponent {
     //Erreur de rxRessource en cas de recherche des projets de l'user
     effect(() => {
       const err = this.projectService.myProjectsError() as any;
-      if (err ) {
+      if (err) {
         const message = err.error?.message || err.message || "Impossible de récupérer vos projets lié à une erreur interne.";
         this.notificationService.error(message);
       }
@@ -140,5 +142,14 @@ export class ProjectListComponent {
       return;
     }
     this.router.navigate(['/project']);
+  }
+
+  toggleView() {
+
+    if (this.modeView === "list") {
+      this.modeView = "Card"
+    } else {
+      this.modeView = "list"
+    }
   }
 }

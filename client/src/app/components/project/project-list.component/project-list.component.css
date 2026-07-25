@@ -6,7 +6,17 @@
   margin-bottom: 40px;
 }
 
+.container-main {
+  width: auto;
+  margin-top: 40px;
+  padding: 20px;
+}
+
 .detail{
   color: darkgreen;
   cursor: pointer;
+}
+
+.italic{
+  font-style: italic;
 }

@@ -1,5 +1,5 @@
 // src/app/components/organization-list/organization-list.component.ts
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -14,7 +14,7 @@ import { Organization } from '../../models/organization.model';
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.css',
 })
-export class OrganizationListComponent implements OnInit {
+export class OrganizationListComponent  {
   private organizationService = inject(OrganizationService);
   private notificationService = inject(NotificationService);
   private fb = inject(FormBuilder);
@@ -38,8 +38,15 @@ export class OrganizationListComponent implements OnInit {
     name: ['', [Validators.required, Validators.minLength(2)]],
   });
 
-  ngOnInit(): void {
-    this.organizationService.getMyOrganizations();
+
+  constructor() {
+    effect(() => {
+      const err = this.organizationService.myOrganizationsError() as any;
+      if (err) {
+        const message = err.error?.message || err.message || "Impossible de récupérer vos organisations.";
+        this.notificationService.error(message);
+      }
+    });
   }
 
   // ─── Création ──────────────────────────────────────────────
@@ -55,8 +62,8 @@ export class OrganizationListComponent implements OnInit {
       this.notificationService.success('Organisation créée');
       this.isCreating.set(false);
       this.createForm.reset();
-    } catch {
-      this.notificationService.error("L'organisation n'a pu être créée, une erreur interne a été détectée!");
+    } catch (err: any) {
+      this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être créée, une erreur interne a été détectée!");
     }
   }
 
@@ -69,6 +76,7 @@ export class OrganizationListComponent implements OnInit {
   closeModal(): void {
     this.selectedOrganization.set(null);
     this.isEditing.set(false);
+    this.organizationService.resetActiveOrg(); // Nettoie le signal
   }
 
   goToMembers(orgId: string): void {
@@ -96,8 +104,8 @@ export class OrganizationListComponent implements OnInit {
       this.notificationService.success('Organisation renommée');
       this.selectedOrganization.set({ ...org, name: updated.name });
       this.isEditing.set(false);
-    } catch {
-      this.notificationService.error("L'organisation n'a pu être renommée, une erreur interne a été détectée!");
+    } catch (err: any) {
+      this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être renommée, une erreur interne a été détectée!");
     }
   }
 
@@ -111,9 +119,8 @@ export class OrganizationListComponent implements OnInit {
         await this.organizationService.deleteOrganization(org._id);
         this.notificationService.success('Organisation supprimée');
         this.closeModal();
-      } catch (err:any) {
-        const message = err?.error?.message
-        this.notificationService.error(message ?? "L'organisation n'a pu être supprimée, une erreur interne a été détectée!");
+      } catch (err: any) {
+        this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être supprimée, une erreur interne a été détectée!");
       }
     }
   }

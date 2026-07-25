@@ -28,11 +28,11 @@
 
   <!-- 2. En cas d'erreur de chargement (le toast TS avertit déjà l'utilisateur) -->
   @else if (membersStatus() === 'error') {
-    <p class="error-text">Une erreur est survenue lors du chargement des données.</p>
+  <p class="error-text">Une erreur est survenue lors du chargement des données.</p>
   }
 
   @else if (members() && members()!.length > 0) {
-  <table class="table">
+  <!--<table class="table">
     <thead>
       <tr>
         <th>Prénom</th>
@@ -57,7 +57,20 @@
       </tr>
       }
     </tbody>
-  </table>
+  </table>-->
+  <!--CARDS-->
+  <div class="cards">
+    @for (member of members(); track member._id) {
+    <div class="card">
+      <p><strong>{{ member.userId.firstname }} {{ member.userId.lastname }}</strong></p>
+      <p>{{ member.userId.email }}</p>
+      <p>{{ member.role }}</p>
+      <div class="btn-group">
+        <a (click)="viewMember(member)" class="view">Détail</a>
+      </div>
+    </div>
+    }
+  </div>
   } @else {
   <p>Aucun membre pour le moment.</p>
   }
