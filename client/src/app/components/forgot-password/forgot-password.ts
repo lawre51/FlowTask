@@ -2,6 +2,8 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { UserService } from '../../services/user.service';
 import { Router, RouterLink } from '@angular/router';
+import { NotificationService } from '../../services/NotificationService';
+
 
 @Component({
   selector: 'app-forgot-password',
@@ -14,6 +16,7 @@ export class ForgotPasswordComponent {
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private router = inject(Router);
+  private notification = inject(NotificationService);
 
   forgotForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]]
@@ -37,8 +40,8 @@ export class ForgotPasswordComponent {
       this.forgotForm.reset();
       setTimeout(() => this.router.navigate(['/users/signin']), 4000);
     } catch (err: any) {
-      this.errorMessage = err.error?.message || "Une erreur est survenue lors de la demande.";
       this.isLoading = false;
+      this.notification.error(err.error?.message || "Une erreur est survenue lors de la demande.");
     }
   }
 }

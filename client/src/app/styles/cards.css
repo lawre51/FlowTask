@@ -5,7 +5,7 @@
   flex-direction: row;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -21,6 +21,12 @@
   min-width: 135px;
   box-sizing: border-box;
   background-color: white;
+}
+
+.card:hover{
+    transform: scale(1.05);
+    box-shadow: 4px 4px 8px rgb(1, 87, 38);
+    transition: 0.2s ease-in;
 }
 
 .card p {

@@ -56,14 +56,14 @@ h3{
   background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
 }
 
-.cards {
+.section-cards {
   display: flex;
   flex-direction: row;
   gap: 40px;
   padding: 40px;
 }
 
-.card {
+.section-card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -80,7 +80,7 @@ p {
   letter-spacing: 4px;
 }
 
-span.card-text {
+span.section-card-text {
   margin-top: 10px;
   text-align: center;
   font-family: Arial, Helvetica, sans-serif;
@@ -92,7 +92,7 @@ span.card-text {
   font-weight: 600;
 }
 
-.card img {
+.section-card img {
   width: 200px;
   height: 200px;
   margin-bottom: 30px;
@@ -280,13 +280,13 @@ button:hover {
     font-size: 1.1rem;
   }
 
-  .card img {
+  .section-card img {
     width: 220px;
     height: 220px;
     margin: 0 auto;
   }
 
-  .cards {
+  .section-cards {
     gap: 5px;
   }
 
@@ -331,12 +331,12 @@ button:hover {
     font-size: 0.9rem;
   }
 
-  .card img {
+  .section-card img {
     width: 140px;
     height: 140px;
   }
 
-  span.card-text {
+  span.section-card-text {
     font-size: 0.9rem;
   }
 
@@ -408,7 +408,7 @@ button:hover {
     max-width: 95vw;
   }
 
-  .cards {
+  .section-cards {
     flex-direction: column;
     gap: 20px;
   }
@@ -418,12 +418,12 @@ button:hover {
     font-size: 0.9rem;
   }
 
-  .card img {
+  .section-card img {
     width: 180px;
     height: 180px;
   }
 
-  span.card-text {
+  span.section-card-text {
     font-size: 1.1rem;
   }
 

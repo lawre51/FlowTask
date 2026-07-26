@@ -41,8 +41,7 @@ export class ChangePasswordComponent {
         this.notification.success('Mot de passe réinitialisé avec succès !');
         this.router.navigate(['/users/signin']);
       } catch (err: any) {
-        const message = err.error?.message || 'Une erreur est survenue ou le lien a expiré.';
-        this.notification.error(message);
+        this.notification.error(err.error?.message || 'Une erreur est survenue ou le lien a expiré.');
       }
     }
   }

@@ -23,13 +23,13 @@ export class UserService {
     stream: ({ params: id }) => {
       if (!id) return of(null);
       return this.http.get<User>(`${this.apiUrl}/${id}`, { withCredentials: true })
-        .pipe(catchError(() => of(null)));
     }
   });
 
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
   public readonly viewedProfile = this.userResource.value;
   public readonly viewedProfileStatus = this.userResource.status;
+  public readonly viewedProfileError = this.userResource.error;
 
   // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 

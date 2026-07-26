@@ -35,6 +35,7 @@ export class SignupFormComponent implements OnInit {
   emailAlreadyRegistered = signal<boolean>(false);
   invitationAlreadyAccepted = signal<boolean>(false);
 
+  //On affiche ce formulaire lors d'une invitation, si luser existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
     password: ['', Validators.required]
@@ -69,6 +70,17 @@ export class SignupFormComponent implements OnInit {
         this.userForm.get('password')?.clearValidators();
         this.userForm.get('confirmPassword')?.clearValidators();
       }
+    });
+
+    effect(() => {
+      const err = this.userService.viewedProfileError() as any;
+      //isEditMode:garantit que la notification d'erreur ne s'affiche que lorsqu'on essaie de charger un profil existant à modifier.
+      //Elle évite d'afficher une fausse alerte si l'utilisateur est en mode création ou s'il quitte le composant
+      // (quand activeUserId repasse à null).
+      if (err && this.isEditMode) {
+      const message = err.error?.message || err.message || "Impossible de charger le profil de l'utilisateur.";
+      this.notificationService.error(message);
+  }
     });
 
     effect(() => {
