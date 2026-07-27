@@ -7,11 +7,12 @@ import { RouterLink } from '@angular/router';
 import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
 import { NotificationService } from '../../../services/NotificationService';
+import { BlocHeaderComponent } from '../../bloc-header.component/bloc-header.component';
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, BlocHeaderComponent],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
@@ -21,7 +22,7 @@ export class ProjectListComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  public modeView = "list";
+  public modeView = "Card";
 
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service ou l'erreur
   projects = this.projectService.myProjects;
@@ -146,10 +147,10 @@ export class ProjectListComponent {
 
   toggleView() {
 
-    if (this.modeView === "list") {
-      this.modeView = "Card"
-    } else {
+    if (this.modeView === "Card") {
       this.modeView = "list"
+    } else {
+      this.modeView = "Card"
     }
   }
 }

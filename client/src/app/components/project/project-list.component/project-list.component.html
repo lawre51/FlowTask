@@ -1,6 +1,31 @@
 <a routerLink="/" class="go_back">Accueil</a>
 
-<button class= "btn btn-primary" (click) = "toggleView()">Affichage en {{ modeView  }}</button>
+<div class="container">
+  <div class="bloc">
+    <app-bloc-header image="images/projet.png" subtitle="Mes projets"
+      title="Gérez vos projets et les membres attachés au projet" content="Le ou les manager(s) a (ont) le pouvoir de gérer les projets et les collaborateurs à condition que ces
+    derniers soient invités dans l'organisation ">
+    </app-bloc-header>
+  </div>
+  <div class="button-project">
+    <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+      <div class="inner">
+        <div class="top-white"></div>
+        <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
+      </div>
+    </button>
+  </div>
+</div>
+
+
+<button class="btn btn-primary" (click)="toggleView()">
+  @if (modeView == 'Card'){
+  Affichage en liste
+  } @else {
+  Affichage en card
+  }
+
+</button>
 <div class="container-main">
   @if (projects()?.length ?? 0 > 0) {
   <h2>Mes projets ({{user()?.firstname }})</h2>
@@ -54,14 +79,7 @@
   </div>
   }
 
-  <div class="button-project">
-    <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
-      <div class="inner">
-        <div class="top-white"></div>
-        <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
-      </div>
-    </button>
-  </div>
+
 
   <!-- La modale: détail d'un projet -->
   @if (selectedProject(); as project) {

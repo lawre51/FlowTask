@@ -205,6 +205,24 @@ button:hover {
   box-shadow: 0px 0px 16px rgb(255, 255, 255);
 }
 
+/*****************Contact********************************/
+.contact{
+  position: relative; ;
+}
+
+.contact img{
+  max-width: 800px;
+  width: 80vw;
+  height: auto;
+}
+
+.contact button{
+  position: absolute;
+  top: 62%;
+  left:15%;
+}
+
+
 
 /****************************************************************************/
 /* 1. Grand écran */

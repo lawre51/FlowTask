@@ -12,6 +12,16 @@
   padding: 20px;
 }
 
+.container{
+  position: relative;
+}
+
+.frutiger-button{
+  position: absolute;
+  top: 86%;
+  left: 67%
+}
+
 .detail{
   color: darkgreen;
   cursor: pointer;

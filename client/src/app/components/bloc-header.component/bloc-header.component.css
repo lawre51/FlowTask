@@ -29,6 +29,7 @@
 
 .photo-frame img {
   width: 100%;
+  max-width: 400px;
   object-fit:cover;
   display: block;
   transition: transform 0.3s ease;
