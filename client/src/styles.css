@@ -4,6 +4,8 @@
 @import './app/styles/color.css';
 @import './app/styles/modale.css';
 @import './app/styles/cards.css';
+@import './app/styles/promotion.css';
+@import './app/styles/information.css';
 
 
 html, body {

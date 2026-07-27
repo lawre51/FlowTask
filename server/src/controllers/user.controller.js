@@ -151,46 +151,6 @@ const updateUser = async (req, res) => {
   }
 };
 
-// SOFT DELETE avec transaction
-/*const deleteUser = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
-  try {
-    // TODO (étape Project) : bloquer cette suppression tant que le user est
-    // seul manager sur au moins un projet — à brancher une fois la refonte
-    // Project/ProjectMember réalisée.
-
-    const user = await User.findOneAndUpdate(
-      { _id: req.params.id, isDeleted: false },
-      { isDeleted: true, deletedAt: new Date() },
-      { new: true, session }
-    );
-
-    if (!user) {
-      if (session.inTransaction()) {
-        await session.abortTransaction();
-      }
-      return res.status(404).json({ message: 'Utilisateur non trouvé' });
-    }
-
-    // Révoque toutes ses appartenances aux organisations (traçabilité conservée)
-    await Membership.updateMany(
-      { userId: user._id },
-      { session }
-    );
-
-    await session.commitTransaction();
-    res.status(200).json({ message: 'Compte désactivé' });
-  } catch (error) {
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-    }
-    res.status(500).json({ error: error.message });
-  } finally {
-    session.endSession();
-  }
-};*/
 
 const deleteUser= async (req, res)=> {
   const session = await mongoose.startSession();

@@ -1,0 +1,17 @@
+<div class="container">
+  <section class="photo-text-section">
+    <div class="content-main">
+      <div class="photo-frame">
+        <img [src] = "image()" alt="Organisation">
+      </div>
+      <article class="content-panel">
+        <div class="content-inner">
+          <p class="content-subtitle">{{ subtitle() }}</p>
+          <h1 class="content-title">{{ title() }}</h1>
+          <hr>
+          <p class="content-description">{{ content() }}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

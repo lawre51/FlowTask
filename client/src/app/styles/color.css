@@ -1,4 +1,16 @@
 :root{
+
+  --ink: #20201d;
+  --paper: #f4f1eb;
+  --panel: #ded7cc;
+  --accent: #8a5b3c;
+
+  --blue-dark: rgb(1, 49, 88, 1);
+  --blue-hard: #113158;
+  --blue-soft: #3f5f78;
+
+
+
   --sunshine: #F9BA32;/**/
   --steal-blue: #426E86;/**/
   --bone:#F8F1E5;

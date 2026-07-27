@@ -1,0 +1,142 @@
+.container{
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.photo-text-section {
+  background-color: var(--panel);
+  background-color: white;
+  width: 90%;
+}
+
+.content-main {
+  display: flex;
+  flex-direction: row;
+  min-height: 300px;
+  max-width: 1200px;
+  width: 100%;
+}
+
+.photo-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.photo-frame img {
+  width: 100%;
+  object-fit:cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.photo-frame:hover img {
+  transform: scale(1.05);
+}
+
+.content-panel {
+  display: flex;
+  align-items: center;
+  background-color: var(--panel);
+  background-color: var(--blue-soft);
+  background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
+  padding: 20px;
+  width: 50%;
+  box-sizing: border-box;
+}
+
+.content-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: "Roboto", serif;
+  padding: 20px;
+  border: 1px solid var(--accent);
+  border: 1px solid rgb(255,255,255,0.3);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.content-subtitle {
+  color: var(--accent);
+  color: white;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.content-title {
+  color: var(--ink);
+  color: white;
+  font-size: 1.4rem;
+}
+
+.content-description {
+  color: var(--ink);
+  color: white;
+  font-size: 0.875rem;
+  line-height: 1.25rem
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--accent);
+  border-top: 1px solid rgb(255,255,255,0.3);
+  width: 30%;
+  margin: 15px 0;
+}
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {
+  .content-main {
+    min-height: 250px;
+    width: 100%;
+  }
+
+}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .content-main {
+    min-height: 150px;
+    width: 100%;
+  }
+
+  .main-title h1 {
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .content-title {
+    font-size: 1.2rem;
+  }
+
+  .content-description {
+    font-size: 0.675rem;
+    line-height: 1.25rem
+  }
+
+}
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) {
+  .content-main {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+
+  .content-panel {
+    width: 100%;
+  }
+
+}

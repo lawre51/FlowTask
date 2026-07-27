@@ -4,11 +4,27 @@
 
 
 <div class="container-header">
-  <h2>Mes organisations</h2>
+  <!--<h2>Mes organisations</h2>
+
+  <section class="information_main">
+    <div class="text_information">
+      <p>Créez, modifiez ou supprimez votre (vos) organisation(s)<br>
+        Gérez vos membres dans votre (vos) organisation(s)</p>
+    </div>
+  </section>-->
+
+  <app-bloc-header
+    image="images/organisation2.jpg"
+    subtitle="Mes organisations"
+    title="Gérez vos organisations et ses membres"
+    content="L'administrateur est le seul à pouvoir gérer l'organisation. Vous pouvez
+            rétrocéder vos droits à un autre membre ou même révoquer un collaborateur.
+            Si vous n'êtes pas administrateur, vous pouvez consulter les membres de votre équipe.">
+  </app-bloc-header>
+
   <button (click)="toggleCreateForm()" class="btn btn-create">
     {{ isCreating() ? 'Annuler' : '+ Nouvelle organisation' }}
   </button>
-
 
   @if (isCreating()) {
   <form [formGroup]="createForm" (ngSubmit)="onCreate()" class="form-group">
@@ -72,20 +88,20 @@
       <p><strong>Mon rôle :</strong> {{ org.myRole }}</p>
       <p><strong>Créée le :</strong> {{ org.createdAt | date:'dd/MM/yyyy' }}</p>
 
-        @if (org.myRole === 'admin') {
-        <div class="modal-actions">
-          <button (click)="startEdit()" class="btn btn-edit">Modifier</button>
-          <button (click)="onDelete()" class="btn btn-danger">Supprimer</button>
-        </div>
-        <div class="alerte-message">
-          <span><strong>Attention:</strong><br> Si vous souhaitez supprimer une organisation, cela n'est possible que:
-            <br> - si vous supprimez votre compte sous certaines conditions: être seul dans cette organisation.
-            <br>- si vous êtes seul dans cette organisation et si vous n'avez encore aucun projet.
-            <br>Dans ce cas vous ne pourrez plus créer de projet tant que vous n'aurez pas récrée une organisation.
-          </span>
-        </div>
+      @if (org.myRole === 'admin') {
+      <div class="modal-actions">
+        <button (click)="startEdit()" class="btn btn-edit">Modifier</button>
+        <button (click)="onDelete()" class="btn btn-danger">Supprimer</button>
+      </div>
+      <div class="alerte-message">
+        <span><strong>Attention:</strong><br> Si vous souhaitez supprimer une organisation, cela n'est possible que:
+          <br> - si vous supprimez votre compte sous certaines conditions: être seul dans cette organisation.
+          <br>- si vous êtes seul dans cette organisation et si vous n'avez encore aucun projet.
+          <br>Dans ce cas vous ne pourrez plus créer de projet tant que vous n'aurez pas récrée une organisation.
+        </span>
+      </div>
 
-        }
+      }
 
       } @else {
       <!-- Formulaire d'édition inline (rename) -->
