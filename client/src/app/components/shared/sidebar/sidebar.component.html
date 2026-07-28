@@ -3,7 +3,6 @@
     {{ isOpen() ? '<<' : '>>' }} </button>
       <div class="sidebar-content">
         @if (user()){
-        <!--<div class="sidebar">-->
         <ul>
           <br><br>
           <p>MES INFORMATIONS PERSONNELLES</p>
@@ -27,7 +26,6 @@
           <hr>
           <li><img src="/icones/signout.png"><a routerLink=''>Se déconnecter</a></li>
         </ul>
-        <!--</div>-->
         }
         @else {
         <p>Pas d'utilisateur connecté</p>

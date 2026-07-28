@@ -27,7 +27,6 @@
       <small class="error">Email invalide</small>
       }
       }
-      <!--<div class="input-wrapper">-->
       <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Password"
         class="form-control" />
       <a routerLink="/users/forgot-password">Mot de passe oublié</a>
@@ -40,12 +39,10 @@
       <small class="error">Minimum 6 caractères</small>
       }
       }
-      <!--</div>-->
     </div>
 
     <div class="btn-group">
       <button type="submit" [disabled]="userForm.invalid">SIGNIN</button>
-      <!--<button routerLink="/">CANCEL</button>-->
     </div>
   </form>
   <div class="after-form">

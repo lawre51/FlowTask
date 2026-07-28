@@ -68,7 +68,7 @@ export class ProjectService {
   Le backend le renvoie dans la réponse de POST /projects pour une seule raison concrète : donner l'id du document projectMember
   — un identifiant différent de l'userId, que le frontend ne peut pas deviner puisqu'il est généré par MongoDB au moment
   de la création côté serveur.
-  On en a besoin uniquement si, dans le formulaire, on choisi de céder ton rôle de manager à quelqu'un d'autre dès la création.
+  On en a besoin uniquement si, dans le formulaire, on choisi de céder le rôle de manager à quelqu'un d'autre dès la création.
   Pour appeler changeMemberRole(projectId, memberId, nouveauRole), il faut ce memberId précis (celui de la ligne ProjectMember)
   */
   async createProject(name: string, orgId: string, notes?: string): Promise<{ project: Project; creatorMembership: { _id: string } }> {

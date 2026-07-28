@@ -3,10 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of, catchError } from 'rxjs';
 import { Organization, Membership } from '../models/organization.model';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class OrganizationService {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
   private apiUrl = 'http://localhost:3000/api/organizations';
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
@@ -17,8 +19,14 @@ export class OrganizationService {
 
   // [1] Les organisations de l'utilisateur connecté
   private myOrganizationsResource = rxResource({
-    params: () => ({ trigger: this.triggerMine() }),
-    stream: () => this.http.get<Organization[]>(`${this.apiUrl}/mine`, { withCredentials: true })
+    params: () => ({
+      trigger: this.triggerMine(),
+      user: this.authService.currentUser() // Écoute la présence d'un user (cas d'une déconnexion)
+    }),
+    stream: ({params}) => {
+      // Si pas d'utilisateur connecté (déconnexion), on vide la liste immédiatement
+      if (!params.user) return of([] as Organization[]);
+      return this.http.get<Organization[]>(`${this.apiUrl}/mine`, { withCredentials: true })}
   });
 
   // [2] Les membres de l'organisation actuellement sélectionnée
@@ -45,6 +53,7 @@ export class OrganizationService {
   // 1. Récupérer mes organisations
   getMyOrganizations(): void {
     this.triggerMine.update(n => n + 1);
+    this.myOrganizationsResource.reload();
   }
 
   // 2. Déclencher la récupération des membres d'une organisation
@@ -100,4 +109,5 @@ export class OrganizationService {
   public refreshAllResources(): void {
     this.myOrganizationsResource.reload();
   }
+
 }

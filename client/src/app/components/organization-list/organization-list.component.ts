@@ -93,7 +93,7 @@ export class OrganizationListComponent  {
   }
 
   cancelEdit(): void {
-    this.isEditing.set(false);
+    this.closeModal();
   }
 
   async onRename(): Promise<void> {
@@ -104,6 +104,7 @@ export class OrganizationListComponent  {
       const updated = await this.organizationService.renameOrganization(org._id, this.editForm.value.name);
       this.notificationService.success('Organisation renommée');
       this.selectedOrganization.set({ ...org, name: updated.name });
+      this.closeModal();
       this.isEditing.set(false);
     } catch (err: any) {
       this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être renommée, une erreur interne a été détectée!");

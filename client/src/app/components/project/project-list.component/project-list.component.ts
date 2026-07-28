@@ -28,7 +28,6 @@ export class ProjectListComponent {
   projects = this.projectService.myProjects;
 
   // L'utilisateur connecté requis, passé par le composant parent
-  //user = input.required<User>();
   user = signal<User | null>(this.authService.currentUser());
 
   // État interne pour la gestion de la modale

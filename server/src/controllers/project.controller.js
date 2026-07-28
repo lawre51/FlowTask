@@ -176,8 +176,6 @@ const addMember = async (req, res) => {
     let projectMember = await ProjectMember.findOne({
       projectId: req.params.id,
       userId: req.body.userId,
-      //role: req.body.role || 'contributeur',
-      //isRemoved: true
     });
 
     if (!projectMember) {

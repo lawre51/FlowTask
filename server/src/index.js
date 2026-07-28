@@ -11,9 +11,6 @@ const cookieParser = require('cookie-parser');
 const User = require('./models/user.model');
 const path = require('path');
 
-
-
-
 const app = express();
 
 //cookieParser: permets de lire les cookies envoyé par le client via req.cookie

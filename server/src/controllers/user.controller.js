@@ -45,7 +45,6 @@ const loginUser = async (req, res,next) => {
  
 // CREATE avec transaction
  const createUser = async (req, res) => {
-  //console.log('Données reçues pour la création de l\'utilisateur:', req.body);
   try {
     const { password, invitationToken, ...userData } = req.body;
 
@@ -168,7 +167,6 @@ const deleteUser= async (req, res)=> {
     if (err.status) {
       return res.status(err.status).json({ message: err.message, code: err.code });
     }
-    //console.error('deleteMyAccount error:', err);
     return res.status(500).json({ message: 'Erreur serveur.' });
   }
 }
@@ -200,8 +198,6 @@ const forgotPassword = async (req, res) => {
     // 5. Configuration du transporteur Nodemailer (utilise tes variables d'environnement .env)
     const transporter = nodemailer.createTransport({
       host: "smtp-relay.brevo.com",
-      /*port: 587,
-      secure: false,*/// Doit rester false pour le port 587...
       port: 465,
       secure: true,
       tls: {
@@ -213,8 +209,6 @@ const forgotPassword = async (req, res) => {
       }
     });
 
-    // L'URL de ton application Angular (qui contiendra le token dans la route)
-    //const resetUrl = `http://localhost:4200/auth/reset-password/${token}`;
 
     // 6. Préparation du contenu de l'email en HTML
     const mailOptions = {
@@ -237,7 +231,6 @@ const forgotPassword = async (req, res) => {
     return res.status(200).json({ message: "Un email de réinitialisation vous a été envoyé." });
 
   } catch (error) {
-    //console.error("Erreur dans forgotPassword:", error);
     return res.status(500).json({ message: "Une erreur interne est survenue lors de la demande." });
   }
 };
