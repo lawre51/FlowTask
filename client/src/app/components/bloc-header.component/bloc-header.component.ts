@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 
 @Component({
   selector: 'app-bloc-header',
-  imports: [],
+  imports: [NgOptimizedImage],
   templateUrl: './bloc-header.component.html',
   styleUrl: './bloc-header.component.css',
 })

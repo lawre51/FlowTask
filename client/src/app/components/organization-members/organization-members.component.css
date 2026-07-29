@@ -24,11 +24,13 @@ th {
   padding: 0 10px;
 }
 
-.btn-primary,
 .btn-send {
   width: 100%;
 }
 
+.btn-primary{
+  width: 100px;
+}
 
 /*Modale*/
 .btn-danger {

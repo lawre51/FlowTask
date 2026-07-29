@@ -33,6 +33,8 @@ export class OrganizationMembersComponent implements OnInit {
 
   selectedMember = signal<Membership | null>(null);
 
+  public modeView = "Card";
+
   // Vrai uniquement si je suis admin de CETTE organisation précise —
   // sert à masquer le formulaire d'invitation et le bouton "Révoquer" pour un simple membre.
   isAdmin = computed(() => {
@@ -116,6 +118,13 @@ export class OrganizationMembersComponent implements OnInit {
     }
   }
 
+  toggleView() {
+    if (this.modeView === "Card") {
+      this.modeView = "list"
+    } else {
+      this.modeView = "Card"
+    }
+  }
 
 }
 

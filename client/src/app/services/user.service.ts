@@ -11,6 +11,7 @@ import { User } from '../models/user.model';
 export class UserService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:3000/api/users';
+  //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms'
 
   // ─── FILTRE PRIVÉ (SIGNAL) ────────────────────────────────────────────
   private activeUserId = signal<string | null>(null);
