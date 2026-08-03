@@ -1,0 +1,117 @@
+// guards/taskGuards.js
+const mongoose = require('mongoose');
+const Task = require('../models/Task');
+const ProjectMember = require('../models/ProjectMember');
+
+/**
+ * Charge la tâche depuis taskId (params). Lève 400 si l'id est invalide,
+ * 404 si la tâche n'existe pas. Factorisé car réutilisé par les 3 guards.
+ */
+async function loadTask(taskId) {
+  if (!mongoose.Types.ObjectId.isValid(taskId)) {
+    const err = new Error('Identifiant de tâche invalide.');
+    err.status = 400;
+    throw err;
+  }
+
+  const task = await Task.findById(taskId);
+  if (!task) {
+    const err = new Error('Tâche introuvable.');
+    err.status = 404;
+    throw err;
+  }
+
+  return task;
+}
+
+/**
+ * updateTask, deleteTask : autorisé si assigné OU créateur.
+ * Vérifie aussi que l'user est toujours membre actif du projet (couvre le cas
+ * d'un assigné/créateur ayant quitté le projet depuis la création de la tâche).
+ * Attache req.task et req.projectMembership pour éviter un second fetch dans le controller.
+ */
+exports.isTaskParticipant = async (req, res, next) => {
+  try {
+    const task = await loadTask(req.params.taskId);
+    const userId = req.user._id;
+
+    const isAssigned = task.assigned.toString() === userId.toString();
+    const isCreator = task.createdBy.toString() === userId.toString();
+
+    if (!isAssigned && !isCreator) {
+      const err = new Error('Vous n\'êtes pas autorisé à agir sur cette tâche.');
+      err.status = 403;
+      throw err;
+    }
+
+    const membership = await ProjectMember.findOne({ userId, projectId: task.project, isRemoved: false });
+    if (!membership) {
+      const err = new Error('Vous n\'êtes plus membre de ce projet.');
+      err.status = 403;
+      throw err;
+    }
+
+    req.task = task;
+    req.projectMembership = membership;
+    next();
+
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * moveTask : autorisé uniquement si assigné. Ni créateur, ni manager —
+ * le flux Kanban appartient exclusivement à celui qui exécute le travail.
+ */
+exports.isTaskAssignee = async (req, res, next) => {
+  try {
+    const task = await loadTask(req.params.taskId);
+    const userId = req.user._id;
+
+    if (task.assigned.toString() !== userId.toString()) {
+      const err = new Error('Seul l\'utilisateur assigné peut déplacer cette tâche.');
+      err.status = 403;
+      throw err;
+    }
+
+    const membership = await ProjectMember.findOne({ userId, projectId: task.project, isRemoved: false });
+    if (!membership) {
+      const err = new Error('Vous n\'êtes plus membre de ce projet.');
+      err.status = 403;
+      throw err;
+    }
+
+    req.task = task;
+    req.projectMembership = membership;
+    next();
+
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * approveTask : autorisé si manager actif du projet auquel appartient la tâche,
+ * sans autre condition (même en tant que créateur ou assigné de cette tâche).
+ */
+exports.isTaskProjectManager = async (req, res, next) => {
+  try {
+    const task = await loadTask(req.params.taskId);
+    const userId = req.user._id;
+
+    const membership = await ProjectMember.findOne({ userId, projectId: task.project, role: 'manager', isRemoved: false });
+    if (!membership) {
+      const err = new Error('Seul un manager du projet peut approuver une tâche.');
+      err.status = 403;
+      throw err;
+    }
+
+    req.task = task;
+    req.projectMembership = membership;
+    next();
+
+  } catch (err) {
+    next(err);
+  }
+};
