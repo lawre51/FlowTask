@@ -1,7 +1,7 @@
 // controllers/taskController.js
 const mongoose = require('mongoose');
-const Task = require('../models/Task');
-const ProjectMember = require('../models/ProjectMember');
+const Task = require('../models/task.model');
+const ProjectMember = require('../models/projectMember.model');
 
 // ---------------------------------------------------------------------------
 // Helpers internes (non exportés)
@@ -11,24 +11,24 @@ const ProjectMember = require('../models/ProjectMember');
 Récupère le ProjectMember de l'utilisateur pour un projet donné.
 Retourne null si l'utilisateur n'est pas membre du projet.
 */
-async function getProjectMember(userId, projectId) {
-    return ProjectMember.findOne({ user: userId, project: projectId });
-}
+//async function getProjectMember(userId, projectId) {
+    //return ProjectMember.findOne({ userId: userId, projectId: projectId });
+//}
 
 /**
 
 Vérifie que l'utilisateur est bien membre du projet, peu importe le rôle.
 Lève une erreur 403 sinon.
 */
-async function requireProjectMember(userId, projectId) {
-    const member = await getProjectMember(userId, projectId);
-    if (!member) {
-        const err = new Error('Vous n\'êtes pas membre de ce projet.');
-        err.status = 403;
-        throw err;
-    }
-    return member;
-}
+//async function requireProjectMember(userId, projectId) {
+    //const member = await getProjectMember(userId, projectId);
+    //if (!member) {
+        //const err = new Error('Vous n\'êtes pas membre de ce projet.');
+       // err.status = 403;
+       // throw err;
+    //}
+    //return member;
+//}
 
 /**
 
@@ -132,7 +132,8 @@ Vérifie qu'un user assigné est bien membre du projet (a un ProjectMember valid
 Retourne le ProjectMember correspondant.
 */
 async function validateAssignedUser(userId, projectId) {
-    const member = await ProjectMember.findOne({ user: userId, project: projectId });
+    //console.log('validateAssignedUser : userId =', userId, 'projectId =', projectId);
+    const member = await ProjectMember.findOne({ userId: userId, projectId: projectId });
     if (!member) {
         const err = new Error('L\'utilisateur assigné n\'est pas membre de ce projet.');
         err.status = 400;
@@ -193,23 +194,30 @@ Dans tous les cas, assigned doit être un ProjectMember valide du projet
 */
 exports.createTask = async (req, res) => {
     try {
-        const { projectId } = req.params;
+        const  projectId  = req.params.id;
         const userId = req.user._id;
+        const requesterMember = req.projectMembership;
+
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
             return res.status(400).json({ message: 'Identifiant de projet invalide.' });
         }
-        const requesterMember = await requireProjectMember(userId, projectId);
+        //const requesterMember = await requireProjectMember(userId, projectId);
         const {
             name,
             type,
             priority,
-            status,
             startAt,
             dueAt,
             duration,
             notes,
             dependencies
         } = req.body;
+
+        // Toute tâche est créée dans la colonne 'to do' : le status n'est
+        // jamais accepté depuis req.body, il ne change que via moveTask.
+        const status = 'to do';
+
+        //console.log('createTask :', projectId, userId, name, type, priority, startAt, dueAt, duration, notes, dependencies);
         let { assigned } = req.body; // Un contributeur ne peut créer que pour lui-même : toute valeur
         // d'assigned envoyée par un contributeur est écrasée.
         if (requesterMember.role === 'contributeur') {
@@ -227,7 +235,9 @@ exports.createTask = async (req, res) => {
 
         if (!mongoose.Types.ObjectId.isValid(assigned)) {
             return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
-        } // Vérifie que l'assigné est bien membre du projet
+        } 
+        //console.log('createTask : assigned =', assigned, 'projectId =', projectId);
+        // Vérifie que l'assigné est bien membre du projet
         await validateAssignedUser(assigned, projectId); // Validation des dates
         validateDates(startAt, dueAt);
         // Validation des dépendances (aucune auto-référence possible à la création, puisque l'id de la tâche n'existe pas encore)
@@ -508,14 +518,14 @@ exports.deleteTask = async (req, res) => {
  */
 exports.getTasksByProjectAndUser = async (req, res) => {
     try {
-        const { projectId } = req.params;
+        const  projectId  = req.params.id;
         const userId = req.user._id;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
             return res.status(400).json({ message: 'Identifiant de projet invalide.' });
         }
 
-        await requireProjectMember(userId, projectId);
+        //await requireProjectMember(userId, projectId);
 
         const tasks = await Task.find({
             project: projectId,
@@ -526,6 +536,7 @@ exports.getTasksByProjectAndUser = async (req, res) => {
             .populate('createdBy', 'firstName lastName email')
             .populate('approvedBy', 'firstName lastName email');
 
+        //console.log('getTasksByProjectAndUser :', tasks.length, 'tâches trouvées pour le projet', projectId, 'et l\'utilisateur', userId);    
         return res.status(200).json(tasks);
 
     } catch (error) {
@@ -558,7 +569,7 @@ exports.getTasksByProjectAndByAssigne = async (req, res) => {
             return res.status(400).json({ message: 'Identifiant de projet invalide.' });
         }
 
-        const requesterMember = await requireProjectMember(userId, projectId);
+        //const requesterMember = await requireProjectMember(userId, projectId);
 
         if (requesterMember.role !== 'manager') {
             return res.status(403).json({ message: 'Réservé aux managers du projet.' });

@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { OrganizationListComponent } from './components/organization-list/organization-list.component';
 import { OrganizationMembersComponent } from './components/organization-members/organization-members.component';
 import { SignupFormComponent } from './components/signup/signup-form.component';
-import { DragDropComponent } from './components/drag-drop/drag-drop';
+import { KanbanComponent } from './components/kanban/kanban';
 import { HomeComponent } from './components/home/home.component';
 import { SigninFormComponent } from './components/signin/signin-form.component';
 import { ProjectFormComponent } from './components/project/project-form.component/project-form.component';
@@ -26,7 +26,7 @@ export const routes: Routes = [
 
   {path: 'project_list', component: ProjectListComponent},
 
-  { path: 'kanban', canActivate: [authGuard], component: DragDropComponent },
+  { path: 'kanban/:projectId', canActivate: [authGuard], component: KanbanComponent },
 
   {
     path: 'users/forgot-password',

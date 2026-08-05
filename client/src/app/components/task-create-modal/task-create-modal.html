@@ -1,0 +1,87 @@
+<div class="container-main">
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h2>Nouvelle tâche</h2>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="row">
+          <div class="form-group">
+            <label>Titre</label>
+            <input type="text" formControlName="name" />
+          </div>
+
+          <!-- Visible uniquement si le membre connecté a le rôle manager sur le projet -->
+          @if (isManager()) {
+          <div class="form-group">
+            <label>Assigné à</label>
+            <select formControlName="assigned">
+              <option value="">Auto-assigné (moi-même par défaut)</option>
+              @for (m of members(); track m._id) {
+              <option [value]="m.userId._id">{{ m.userId.firstname }} {{ m.userId.lastname }}</option>
+              }
+            </select>
+          </div>
+          }
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>Type</label>
+            <select formControlName="type">
+              @for (t of types; track t) {
+              <option [value]="t">{{ t }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priorité</label>
+            <select formControlName="priority">
+              @for (p of priorities; track p) {
+              <option [value]="p">{{ p }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>Date de début</label>
+            <input type="datetime-local" formControlName="startAt" />
+          </div>
+
+          <div class="form-group">
+            <label>Date d'échéance</label>
+            <input type="datetime-local" formControlName="dueAt" />
+          </div>
+
+          <div class="form-group">
+            <label>Durée (heures)</label>
+            <input type="number" formControlName="duration" />
+          </div>
+        </div>
+
+        <!-- Liste des tâches existantes du projet pour dépendances -->
+        <div class="form-group">
+          <label>Dépendances</label>
+          <select formControlName="dependencies" multiple>
+            @for (task of existingTasks(); track task._id) {
+            <option [value]="task._id">{{ task.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea formControlName="notes"></textarea>
+        </div>
+
+        <div class="actions btn-group">
+          <button type="button" (click)="close()">Annuler</button>
+          <button type="submit" [disabled]="form.invalid">Créer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

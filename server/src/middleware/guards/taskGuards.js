@@ -1,7 +1,7 @@
 // guards/taskGuards.js
 const mongoose = require('mongoose');
-const Task = require('../models/Task');
-const ProjectMember = require('../models/ProjectMember');
+const Task = require('../../models/task.model');
+const ProjectMember = require('../../models/projectMember.model');
 
 /**
  * Charge la tâche depuis taskId (params). Lève 400 si l'id est invalide,

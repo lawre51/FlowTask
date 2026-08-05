@@ -12,6 +12,7 @@
   height: auto;
   padding: 0 20px;
   padding-bottom: 20px;
+  /*backdrop-filter: blur(4px);
   /*background-color: #426E86;*/
 }
 
@@ -53,6 +54,13 @@ textarea {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid #ccc;
+}
+
+.row{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
 }
 
 button {
@@ -151,9 +159,27 @@ footer {
   }
 }
 
-@media screen and (max-width:768px) {
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
   .container-main{
     width: 90vh;
   }
-}
+  .row{
+    flex-direction: column;
+  }
+ }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+
+
 

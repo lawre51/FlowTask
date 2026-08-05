@@ -152,4 +152,6 @@ export class ProjectListComponent {
       this.modeView = "Card"
     }
   }
+
+
 }

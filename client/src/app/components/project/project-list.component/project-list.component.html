@@ -48,7 +48,10 @@
           <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
           <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
           <td>
-            <a (click)="viewProject(project._id)" class="detail">Détails</a>
+            <div class="btn-group">
+              <a (click)="viewProject(project._id)" class="detail">Détails</a>
+              <a [routerLink]="['/kanban', project._id]" class="detail">Charger</a>
+            </div>
           </td>
         </tr>
         }
@@ -65,7 +68,10 @@
       <p> Organisation: {{ project.orgId?.name }}</p>
       <p>Crée le: {{ project.createdAt | date:'dd/MM/yyyy' }}</p>
       <p>Modifié le: {{ project.updatedAt | date:'dd/MM/yyyy' }}</p>
-      <a (click)="viewProject(project._id)" class="detail">Détails</a>
+      <div class="btn-group">
+        <a (click)="viewProject(project._id)" class="detail">Détails</a>
+        <a [routerLink]="['/kanban', project._id]" class="detail">Charger</a>
+      </div>
     </div>
     }
   </div>

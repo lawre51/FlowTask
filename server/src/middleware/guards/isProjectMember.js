@@ -5,7 +5,9 @@ const ProjectMember = require('../../models/projectMember.model');
 
 const isProjectMember = async (req, res, next) => {
   try {
-    const projectId = req.params.id || req.params.projectId;
+    
+    const projectId = req.params.id;
+    //console.log('TEST2', projectId, typeof projectId)
 
     if (!projectId) {
       return res.status(400).json({ message: "projectId manquant." });

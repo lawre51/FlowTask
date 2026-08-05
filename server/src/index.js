@@ -49,7 +49,7 @@ app.use(cors({
   origin: 'http://localhost:4200',
   //origin: 'https://0dxztn3r-4200.uks1.devtunnels.ms',
   credentials: true,// INDISPENSABLE pour que Express reçoive le cookie de session
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
@@ -80,7 +80,8 @@ const organizationRoutes = require('./routes/organization.route');
 app.use('/api/organizations', organizationRoutes);
 const invitationRoutes = require('./routes/invitation.route');
 app.use('/api/invitations', invitationRoutes);
-
+const taskRoutes = require('./routes/task.route');
+app.use('/api/tasks', taskRoutes);
 
 
 app.listen(3000, () => console.log('Serveur démarré sur port 3000'));

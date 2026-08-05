@@ -26,7 +26,8 @@ export class ProjectService {
   private currentProjectResource = rxResource({
     params: () => this.activeProjectId(),
     stream: ({ params: id }) => {
-      if (!id) return of(null);
+    //console.log('TEST', id, typeof id)
+      if (!id || id === 'null' || id === 'undefined') return of(null);
       return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
     }
   });
@@ -35,7 +36,7 @@ export class ProjectService {
   private projectMembersResource = rxResource({
     params: () => this.activeProjectId(),
     stream: ({ params: id }) => {
-      if (!id) return of([] as ProjectMember[]);
+      if (!id || id === 'null' || id === 'undefined') return of([] as ProjectMember[]);
       return this.http.get<ProjectMember[]>(`${this.apiUrl}/${id}/members`, { withCredentials: true })
     }
   });

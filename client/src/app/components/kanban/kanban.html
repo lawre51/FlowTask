@@ -4,57 +4,57 @@
 (cdkDropListDropped) - Écoute l'événement de dépôt
 -->
 
-
 <div class="container-main" cdkDropListGroup>
   <div>
     <h1>Gestion de tâche</h1>
   </div>
-  <div class="container-bis">
-    <div cdkDropList id="list-one" [cdkDropListData]="listOne" (cdkDropListDropped)="drop($event)" class="drop-list">
+  <div class="container-kanban">
+    <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
       <div class="list-header">
         <h3>A faire</h3>
       </div>
-      @for (item of listOne; track item) {
+      @for (task of toDoTasks(); track task._id) {
       <div cdkDrag class="drag-item border-yellow">
-        {{ item }}
+        {{ task.name }}
       </div>
       }
+      <button class="add-button" (click)="addItem()">Ajouter une tâche</button>
     </div>
 
-    <div cdkDropList id="list-two" [cdkDropListData]="listTwo" (cdkDropListDropped)="drop($event)" class="drop-list">
+    <div cdkDropList id="in progress" [cdkDropListData]="inProgressTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
       <div class="list-header">
         <h3>En cours</h3>
       </div>
-      @for (item of listTwo; track item) {
+      @for (task of inProgressTasks(); track task._id) {
       <div cdkDrag class="drag-item border-orange">
-        {{ item }}
+        {{ task.name }}
       </div>
       }
     </div>
 
-    <div cdkDropList id="list-three" [cdkDropListData]="listThree" (cdkDropListDropped)="drop($event)"
+    <div cdkDropList id="completed" [cdkDropListData]="completedTasks()" (cdkDropListDropped)="drop($event)"
       class="drop-list">
 
       <div class="list-header">
         <h3>Terminé</h3>
       </div>
-      @for (item of listThree; track item) {
+      @for (task of completedTasks(); track task._id) {
       <div cdkDrag class="drag-item border-green">
-        {{ item }}
+        {{ task.name }}
       </div>
       }
     </div>
 
-    <div cdkDropList id="list-Four" [cdkDropListData]="listFour" (cdkDropListDropped)="drop($event)" class="drop-list">
+    <div cdkDropList id="on hold" [cdkDropListData]="onHoldTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
       <div class="list-header">
         <h3>En attente</h3>
       </div>
-      @for (item of listFour; track item) {
+      @for (task of onHoldTasks(); track task._id) {
       <div cdkDrag class="drag-item border-blueViolet">
-        {{ item }}
+        {{ task.name }}
       </div>
       }
     </div>
