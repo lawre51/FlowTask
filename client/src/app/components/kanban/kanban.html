@@ -5,9 +5,11 @@
 -->
 
 <div class="container-main" cdkDropListGroup>
-  <div>
-    <h1>Gestion de tâche</h1>
-  </div>
+  <app-bloc-header [items]="taskService.myTasks()"
+    [title]="'Gestion de tâche'"
+    [subtitle]="'Gérez vos tâches (celles que vous avez créées ou celles qu\'on vous a assignées) en toute simplicité'">
+  </app-bloc-header>
+
   <div class="container-kanban">
     <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
@@ -16,20 +18,49 @@
       </div>
       @for (task of toDoTasks(); track task._id) {
       <div cdkDrag class="drag-item border-yellow">
-        {{ task.name }}
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+        <div class="task-group">
+          <p class="label">Créée: </p>{{ task.createdAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Terme: </p>{{ task.dueAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Durée: </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ task.type }}</div>
+          <div class="task-badge-two">{{ task.priority }}</div>
+        </div>
       </div>
       }
-      <button class="add-button" (click)="addItem()">Ajouter une tâche</button>
+      <button class="add-button" (click)="addItem()">+</button>
     </div>
 
-    <div cdkDropList id="in progress" [cdkDropListData]="inProgressTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
+    <div cdkDropList id="in progress" [cdkDropListData]="inProgressTasks()" (cdkDropListDropped)="drop($event)"
+      class="drop-list">
 
       <div class="list-header">
         <h3>En cours</h3>
       </div>
       @for (task of inProgressTasks(); track task._id) {
       <div cdkDrag class="drag-item border-orange">
-        {{ task.name }}
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+        <div class="task-group">
+          <p class="label">Créée: </p>{{ task.createdAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Terme: </p>{{ task.dueAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Durée: </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ task.type }}</div>
+          <div class="task-badge-two">{{ task.priority }}</div>
+        </div>
       </div>
       }
     </div>
@@ -42,19 +73,48 @@
       </div>
       @for (task of completedTasks(); track task._id) {
       <div cdkDrag class="drag-item border-green">
-        {{ task.name }}
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+        <div class="task-group">
+          <p class="label">Créée: </p>{{ task.createdAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Terme: </p>{{ task.dueAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Durée: </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ task.type }}</div>
+          <div class="task-badge-two">{{ task.priority }}</div>
+        </div>
       </div>
       }
     </div>
 
-    <div cdkDropList id="on hold" [cdkDropListData]="onHoldTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
+    <div cdkDropList id="on hold" [cdkDropListData]="onHoldTasks()" (cdkDropListDropped)="drop($event)"
+      class="drop-list">
 
       <div class="list-header">
         <h3>En attente</h3>
       </div>
       @for (task of onHoldTasks(); track task._id) {
       <div cdkDrag class="drag-item border-blueViolet">
-        {{ task.name }}
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+        <div class="task-group">
+          <p class="label">Créée: </p>{{ task.createdAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Terme: </p>{{ task.dueAt | date:'dd/MM/yyyy' }}
+        </div>
+        <div class="task-group">
+          <p class="label">Durée: </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ task.type }}</div>
+          <div class="task-badge-two">{{ task.priority }}</div>
+        </div>
       </div>
       }
     </div>

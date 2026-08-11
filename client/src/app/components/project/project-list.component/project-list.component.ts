@@ -8,11 +8,13 @@ import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
 import { NotificationService } from '../../../services/NotificationService';
 import { BlocHeaderComponent } from '../../bloc-header.component/bloc-header.component';
+import { BlocHeaderMainComponent} from '../../bloc-header-main.component/bloc-header-main.component';
+
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [DatePipe, RouterLink, BlocHeaderComponent],
+  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })

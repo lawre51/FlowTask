@@ -1,22 +1,24 @@
 // kanban.component.ts
 import { Component, OnInit, computed, effect, inject, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
+import { moveItemInArray, transferArrayItem,CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TaskService } from '../../services/task.service';
 import { Task, TaskStatus } from '../../models/task.model';
 import { Dialog } from '@angular/cdk/dialog';
-import { TaskCreateModalComponent } from '../task-create-modal/task-create-modal';
+import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create-modal';
 import { ProjectService } from '../../services/project.service';
+import { DatePipe } from '@angular/common';
+import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
 
 @Component({
   selector: 'app-kanban',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, DatePipe,BlocHeaderComponent],
   templateUrl: './kanban.html',
   styleUrl: './kanban.css',
 })
 export class KanbanComponent {
   private projectService = inject(ProjectService);
-  private taskService = inject(TaskService);
+  public taskService = inject(TaskService);
   private route = inject(ActivatedRoute);
   private dialog = inject(Dialog);
 
@@ -64,35 +66,35 @@ onHoldTasks = computed(() =>
     .sort((a, b) => a.order - b.order)
 );
 
-  /*ngOnInit(): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
-    if (!projectId) {
-      console.error('projectId absent de l\'URL.');
-      return;
-    }
-    this.taskService.getTasksByProject(projectId);
-    console.log("KanbanComponent initialized with projectId:", projectId);
-  }*/
-
-  // Méthode appelée quand une tâche est déposée dans une colonne
-  async drop(event: CdkDragDrop<Task[]>) {
+// Méthode appelée quand une tâche est déposée dans une colonne
+/*
+Le CDK gère le visuel pendant le glissé, et déclenche drop au relâchement.
+Les utilitaires (moveItemInArray/transferArrayItem) réordonnent le tableau local (toDoTasks() affiché) à cette nouvelle position
+— mais les objets tâches dedans gardent encore leur ancien order/status, rien n'a été recalculé à cet instant.
+Le service envoie la requête, le back calcule le vrai nouvel order, répond, puis update() remplace l'objet tâche dans myTasks()
+avec ces nouvelles valeurs.
+Le recalcul des computed() se déclenche à cause de update() — toDoTasks() se reconstruit à partir de myTasks()
+(donc avec le nouvel order), retrie, et retombe exactement sur la position où les utilitaires l'avaient déjà mise à l'étape 2.
+D'où l'absence de saut.
+*/
+async drop(event: CdkDragDrop<Task[]>) {
   const targetStatus = event.container.id as TaskStatus;
+
+  // Déplacement dans la même colonne ou entre colonnes
+  if (event.previousContainer === event.container) {
+    moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+  } else {
+    transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
+  }
+
   const targetList = event.container.data;
-  const task = event.previousContainer.data[event.previousIndex];
-
-  // La liste cible affichée par le CDK au moment du drop ne contient pas
-  // encore la tâche déplacée (elle vient de la liste précédente) :
-  // currentIndex désigne donc directement la position d'insertion.
+  const task = targetList[event.currentIndex];
   const prevTask = targetList[event.currentIndex - 1] ?? null;
-  const nextTask = targetList[event.currentIndex] ?? null;
+  const nextTask = targetList[event.currentIndex + 1] ?? null;
 
-  await this.taskService.moveTask(
-    task._id,
-    targetStatus,
-    prevTask ? prevTask._id : null,
-    nextTask ? nextTask._id : null
-  );
+  await this.taskService.moveTask(task._id, targetStatus, prevTask ? prevTask._id : null, nextTask ? nextTask._id : null);
 }
+
 
 addItem() {
   // Ouvre la modale de création

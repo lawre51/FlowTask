@@ -48,8 +48,8 @@ h3{
   margin-top: 30px;
   background-color: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(6px);
-  padding: 30px 20px;
-  background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
+  padding: 0px 20px;
+  /*background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);*/
 }
 
 .section-cards {
@@ -71,8 +71,8 @@ h3{
 p {
   font-size: 1.4rem;
   text-align: center;
-  margin-bottom: 30px;
-  color: white;
+  margin-bottom: 20px;
+  color: var(--ink);
   letter-spacing: 4px;
 }
 
@@ -81,17 +81,15 @@ span.section-card-text {
   text-align: center;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 1.2rem;
-  color: indianred;
-  color: #fff;
+  color: var(--ink);
   word-wrap: break-word;
   overflow-wrap: break-word;
-  font-weight: 600;
 }
 
 .section-card img {
   width: 200px;
   height: 200px;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   object-fit: contain; /* <-- GARANTIT QUE L'IMAGE GARDE SES PROPORTIONS */
 }
 

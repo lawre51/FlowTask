@@ -2,10 +2,10 @@ import { Component, inject, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { TaskService } from '../../services/task.service';
-import { ProjectService } from '../../services/project.service';
-import { AuthService } from '../../services/auth.service';
-import { CreateTaskPayload, TaskPriority, TaskType } from '../../models/task.model';
+import { TaskService } from '../../../services/task.service';
+import { ProjectService } from '../../../services/project.service';
+import { AuthService } from '../../../services/auth.service';
+import { CreateTaskPayload, TaskPriority, TaskType } from '../../../models/task.model';
 
 @Component({
   selector: 'app-task-create-modal',

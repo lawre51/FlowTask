@@ -1,8 +1,13 @@
 <a routerLink="/" class="go_back">Accueil</a>
 
-<app-bloc-header class="bloc" image="images/projet.png" subtitle="Mes projets"
-  title="Gérez vos projets et les membres attachés au projet" content="Le ou les manager(s) a (ont) le pouvoir de gérer les projets et les collaborateurs à condition que ces
-    derniers soient invités dans l'organisation ">
+<app-bloc-header-main class="bloc" image="images/projet.jpg" subtitle="Mes projets"
+  title="Créer vos projets et assignez vos collaborateurs selon vos besoins "
+  content="Seul, les managers ont le pouvoir de gérer les membres attachés au projet ">
+</app-bloc-header-main>
+
+<app-bloc-header [items]="projects()"
+  [title]="'Liste de projet'"
+  [subtitle]= "user()?.firstname + ' ' + user()?.lastname ">
 </app-bloc-header>
 
 <div class="button-project">

@@ -1,159 +1,33 @@
-.container{
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.photo-text-section {
-  display: flex;
-  flex-direction: row;
-  min-height: 350px;
-  max-width: 1200px;
-  width: 100%;
-  background-color: var(--panel);
-  background-color: white;
-  width: 90%;
-}
-
-.content-main {
-  display: flex;
-  flex-direction: row;
-  min-height: 300px;
-  max-width: 1200px;
-  width: 100%;
-}
-
-.photo-frame {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 30%;
-  flex-shrink: 0;
-  overflow: hidden;
-  position: relative; /*pour les images*/
-  border: 5px solid #113158;
-}
-
-.photo-frame img {
-  width: 100%;
-  max-width: 400px;
-  /*height: 100%;
-  /*object-fit:cover;*/
-  /*display: block;*/
-  transition: transform 0.3s ease;
-  object-fit: contain;
-}
-
-.photo-frame:hover img {
-  transform: scale(1.05);
-}
-
-.content-panel {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  background-color: var(--panel);
-  background-color: var(--blue-soft);
-  background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
-  padding: 20px;
-  width: 70%;
-  box-sizing: border-box;
-}
-
-.content-inner {
+.title-header {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  font-family: "Roboto", serif;
-  padding: 20px;
-  border: 1px solid var(--accent);
-  border: 1px solid rgb(255,255,255,0.3);
+  justify-content: left;
+  width:auto;
+  margin: 0 20px;
+  margin-bottom: 80px;
+}
+
+.title-header h1{
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.title-header hr{
+  position: absolute;
+  border: 1px solid #999;
   width: 100%;
-  box-sizing: border-box;
+  top: 30px
 }
 
-.content-subtitle {
-  color: var(--accent);
+.badge-header{
+  position: absolute;
+  right: 0;
+  top: 60px;
+  background-color: #007bff;
+  background-color: var(--sunshine);
   color: white;
-  font-weight: 400;
-  text-transform: uppercase;
-}
-
-.content-title {
-  color: var(--ink);
-  color: white;
-  font-size: 1.4rem;
-}
-
-.content-description {
-  color: var(--ink);
-  color: white;
-  font-size: 0.875rem;
-  line-height: 1.25rem
-}
-
-hr {
-  border: none;
-  border-top: 1px solid var(--accent);
-  border-top: 1px solid rgb(255,255,255,0.3);
-  width: 30%;
-  margin: 15px 0;
-}
-
-
-/* 1. Grand écran */
-@media screen and (max-width: 1200px) {}
-
-/* 2. Ordinateur portable / Petite résolution */
-@media screen and (max-width: 992px) {
-  .content-main {
-    min-height: 250px;
-    width: 100%;
-  }
-
-}
-
-/* 3. Tablette */
-@media screen and (max-width: 768px) {
-  .content-main {
-    min-height: 150px;
-    width: 100%;
-  }
-
-  .main-title h1 {
-    font-size: 0.9rem;
-    font-weight: 800;
-  }
-
-  .content-title {
-    font-size: 1.2rem;
-  }
-
-  .content-description {
-    font-size: 0.675rem;
-    line-height: 1.25rem
-  }
-
-}
-
-/* 4. Mobile */
-@media screen and (max-width: 576px) {
-  .content-main {
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-  }
-
-
-  .content-panel {
-    width: 100%;
-  }
-
-  .photo-frame{
-    width: 98% ;
-  }
-
-
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
 }

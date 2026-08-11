@@ -1,17 +1,18 @@
-import { Component, input } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
+import { Project } from '../../models/project.model';
+import { Component, inject, input } from '@angular/core';
+import { Task } from '../../models/task.model';
 
 @Component({
   selector: 'app-bloc-header',
-  imports: [NgOptimizedImage],
+  standalone:true,
+  imports: [],
   templateUrl: './bloc-header.component.html',
   styleUrl: './bloc-header.component.css',
 })
 export class BlocHeaderComponent {
 
-  image = input<string>('');
-  subtitle = input<string>('');
-  title = input<string>('');
-  content = input<string>('');
+  title= input<string>('');
+  subtitle=input<any>('');
+  items = input<Task[] | Project[] | undefined>([]);
 
 }

@@ -61,11 +61,15 @@ export class TaskService {
   }
 
   async moveTask(taskId: string, status: string, prevTaskId: string | null, nextTaskId: string | null): Promise<Task> {
-    console.log('moveTask : taskId =', taskId, 'status =', status, 'prevTaskId =', prevTaskId, 'nextTaskId =', nextTaskId);
     const result = await firstValueFrom(
       this.http.patch<Task>(`${this.apiUrl}/tasks/${taskId}/move`, { status, prevTaskId, nextTaskId }, { withCredentials: true })
     );
-    this.myTasksResource.reload();
+    //this.myTasksResource.reload();
+    // Mise à jour optimiste : on remplace juste la tâche modifiée dans le
+    // tableau déjà en mémoire, pas de re-fetch complet (évite le clignotement).
+    this.myTasksResource.update(tasks =>
+      (tasks ?? []).map(t => t._id === result._id ? result : t)
+    );
     return result;
   }
 
@@ -83,5 +87,9 @@ export class TaskService {
 
   public refreshAllResources(): void {
     this.myTasksResource.reload();
+  }
+
+  public resetOnLogout(): void {
+    this.activeProjectId.set(null);
   }
 }

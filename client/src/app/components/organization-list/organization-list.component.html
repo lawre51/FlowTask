@@ -5,14 +5,14 @@
 
 <div class="container-header">
 
-  <app-bloc-header
-    image="images/organisation2.jpg"
+  <app-bloc-header-main
+    image="images/organisation-1.jpg"
     subtitle="Mes organisations"
     title="Gérez vos organisations et ses membres"
     content="L'administrateur est le seul à pouvoir gérer l'organisation. Vous pouvez
             rétrocéder vos droits à un autre membre ou même révoquer un collaborateur.
             Si vous n'êtes pas administrateur, vous pouvez consulter les membres de votre équipe.">
-  </app-bloc-header>
+  </app-bloc-header-main>
 
   <button (click)="toggleCreateForm()" class="btn btn-create">
     {{ isCreating() ? 'Annuler' : '+ Nouvelle organisation' }}

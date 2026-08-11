@@ -1,0 +1,13 @@
+  <section class="photo-text-section">
+      <div class="photo-frame">
+        <img [ngSrc]="image()" alt="Organisation" priority width="200" height="200">
+      </div>
+      <div class="content-panel">
+        <div class="content-inner">
+          <p class="content-subtitle">{{ subtitle() }}</p>
+          <h1 class="content-title">{{ title() }}</h1>
+          <hr>
+          <p class="content-description">{{ content() }}</p>
+        </div>
+      </div>
+  </section>

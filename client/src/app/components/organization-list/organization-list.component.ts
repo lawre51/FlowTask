@@ -6,12 +6,13 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { OrganizationService } from '../../services/organization.service';
 import { NotificationService } from '../../services/NotificationService';
 import { Organization } from '../../models/organization.model';
-import { BlocHeaderComponent} from '../bloc-header.component/bloc-header.component';
+import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
+
 
 @Component({
   selector: 'app-organization-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.css',
 })

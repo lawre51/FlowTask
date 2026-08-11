@@ -7,12 +7,12 @@ import { OrganizationService } from '../../services/organization.service';
 import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
 import { Membership } from '../../models/organization.model';
-import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
+import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
 
 @Component({
   selector: 'app-organization-members',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent],
   templateUrl: './organization-members.component.html',
   styleUrl: './organization-members.component.css',
 })
