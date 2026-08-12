@@ -105,4 +105,13 @@ addItem() {
   });
 }
 
+editItem(task: Task) {
+  // Ouvre la même modale, en mode édition (taskId fourni via DIALOG_DATA)
+  if (!this.projectId) return;
+
+  this.dialog.open(TaskCreateModalComponent, {
+    data: { projectId: this.projectId, taskId: task._id }
+  });
+}
+
 }

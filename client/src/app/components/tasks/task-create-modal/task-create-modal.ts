@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, computed } from '@angular/core';
+import { Component, inject, OnInit, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
@@ -20,7 +20,10 @@ export class TaskCreateModalComponent implements OnInit {
   public projectService = inject(ProjectService);
   private authService = inject(AuthService);
   private dialogRef = inject(DialogRef<boolean>);
-  public data = inject<{ projectId: string }>(DIALOG_DATA);
+  public data = inject<{ projectId: string; taskId?: string }>(DIALOG_DATA); // taskId optionnel : présent uniquement en mode édition
+
+  // Mode édition si un taskId a été fourni via DIALOG_DATA (même pattern que project-form)
+  isEditMode = !!this.data.taskId;
 
   types: TaskType[] = ['tâche', 'bug', 'amélioration', 'depoiement', 'relance', 'facturation', 'suivi commande'];
   priorities: TaskPriority[] = ['low', 'medium', 'high'];
@@ -28,6 +31,9 @@ export class TaskCreateModalComponent implements OnInit {
   //ON utilise un signal calculé, car projectMembers() peut être null avant le premier chargement
   members = computed(() => this.projectService.projectMembers() ?? []);
   existingTasks = computed(() => this.taskService.myTasks() ?? []);
+
+  // Tâche à éditer, retrouvée dans myTasks() déjà chargé par le Kanban — undefined en mode création
+  taskToEdit = computed(() => this.existingTasks().find(t => t._id === this.data.taskId));
 
   isManager = computed(() => {
     const currentUserId = this.authService.currentUser()?._id;
@@ -48,6 +54,26 @@ export class TaskCreateModalComponent implements OnInit {
     assigned: [''],
     dependencies: [[] as string[]]
   });
+
+  constructor() {
+    // Quand la tâche à éditer arrive (déjà chargée par le Kanban), on préremplit le formulaire — même pattern que project-form
+    effect(() => {
+      const task = this.taskToEdit();
+      if (!task || !this.isEditMode) return;
+
+      this.form.patchValue({
+        name: task.name,
+        type: task.type,
+        priority: task.priority,
+        startAt: task.startAt.substring(0, 16), // format yyyy-MM-ddTHH:mm attendu par <input type="datetime-local">
+        dueAt: task.dueAt.substring(0, 16),
+        duration: task.duration ?? null,
+        notes: task.notes ?? '',
+        assigned: task.assigned?.userId ?? '',
+        dependencies: task.dependencies ?? []
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.projectService.getProjectById(this.data.projectId);
@@ -71,10 +97,16 @@ export class TaskCreateModalComponent implements OnInit {
     };
 
     try {
-      await this.taskService.createTask(this.data.projectId, payload);
+      if (this.isEditMode) {
+        // ─── ÉDITION ─────────────────────────────────────────────
+        await this.taskService.updateTask(this.data.taskId!, payload);
+      } else {
+        // ─── CRÉATION ────────────────────────────────────────────
+        await this.taskService.createTask(this.data.projectId, payload);
+      }
       this.dialogRef.close(true);
     } catch (err) {
-      console.error('Erreur création tâche:', err);
+      console.error(`Erreur ${this.isEditMode ? 'modification' : 'création'} tâche:`, err);
     }
   }
 

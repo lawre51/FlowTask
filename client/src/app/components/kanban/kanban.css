@@ -174,7 +174,14 @@
 }
 
 .add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto;
+  width: 80%;
+  height: 30px;
   background: linear-gradient(to right, #ffffff, #ffffff);
+  border-radius: 50px;
   color: black;
   cursor: pointer;
 }

@@ -1,7 +1,7 @@
 <div class="container-main">
   <div class="modal-backdrop" (click)="close()">
     <div class="modal-content" (click)="$event.stopPropagation()">
-      <h2>Nouvelle tâche</h2>
+      <h2>{{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h2>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
@@ -65,7 +65,7 @@
         <!-- Liste des tâches existantes du projet pour dépendances -->
         <div class="form-group">
           <label>Dépendances</label>
-          <select formControlName="dependencies" multiple>
+          <select class="dependencies" formControlName="dependencies" multiple>
             @for (task of existingTasks(); track task._id) {
             <option [value]="task._id">{{ task.name }}</option>
             }
@@ -79,7 +79,7 @@
 
         <div class="actions btn-group">
           <button type="button" (click)="close()">Annuler</button>
-          <button type="submit" [disabled]="form.invalid">Créer</button>
+          <button type="submit" [disabled]="form.invalid">{{ isEditMode ? 'Modifier' : 'Créer' }}</button>
         </div>
       </form>
     </div>
