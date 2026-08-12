@@ -78,6 +78,9 @@
         </div>
 
         <div class="actions btn-group">
+          @if (isEditMode) {
+          <button type="button" (click)="onDelete()">Supprimer</button>
+          }
           <button type="button" (click)="close()">Annuler</button>
           <button type="submit" [disabled]="form.invalid">{{ isEditMode ? 'Modifier' : 'Créer' }}</button>
         </div>

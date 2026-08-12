@@ -3,7 +3,10 @@
 [cdkDropListData] - Lie un tableau à la drop list afin que event.container.data puisse accéder au tableau
 (cdkDropListDropped) - Écoute l'événement de dépôt
 -->
-
+<div class="go_back">
+  <a routerLink="/project_list" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour à mes
+    projets</a>
+</div>
 <div class="container-main" cdkDropListGroup>
   <app-bloc-header [items]="taskService.myTasks()"
     [title]="'Gestion de tâche'"

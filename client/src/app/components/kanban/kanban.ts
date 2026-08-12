@@ -1,6 +1,6 @@
 // kanban.component.ts
 import { Component, OnInit, computed, effect, inject, input } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { moveItemInArray, transferArrayItem,CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TaskService } from '../../services/task.service';
 import { Task, TaskStatus } from '../../models/task.model';
@@ -12,7 +12,7 @@ import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.compon
 
 @Component({
   selector: 'app-kanban',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup, DatePipe,BlocHeaderComponent],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, DatePipe, BlocHeaderComponent, RouterLink],
   templateUrl: './kanban.html',
   styleUrl: './kanban.css',
 })

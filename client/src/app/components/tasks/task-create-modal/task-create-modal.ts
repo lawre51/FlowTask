@@ -110,6 +110,19 @@ export class TaskCreateModalComponent implements OnInit {
     }
   }
 
+  // Suppression directe de la tâche (cas simple, hors cascade compte/projet)
+  async onDelete(): Promise<void> {
+    if (!this.data.taskId) return;
+    if (!confirm('Supprimer cette tâche ?')) return;
+
+    try {
+      await this.taskService.deleteTask(this.data.taskId);
+      this.dialogRef.close(true);
+    } catch (err) {
+      console.error('Erreur suppression tâche:', err);
+    }
+  }
+
   close(): void {
     this.dialogRef.close(false);
   }
