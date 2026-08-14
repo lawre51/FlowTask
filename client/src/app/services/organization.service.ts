@@ -4,12 +4,15 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of, catchError } from 'rxjs';
 import { Organization, Membership } from '../models/organization.model';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class OrganizationService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private apiUrl = 'http://localhost:3000/api/organizations';
+  //private apiUrl = 'http://localhost:3000/api/organizations';
+  //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/organizations';
+  private apiUrl = `${environment.apiUrl}/api/organizations`;
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
   private triggerMine = signal<number>(0);

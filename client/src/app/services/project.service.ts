@@ -4,11 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of, catchError } from 'rxjs';
 import { Project, ProjectMember } from '../models/project.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/projects';
+  //private apiUrl = 'http://localhost:3000/api/projects';
+  //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/projects';
+  private apiUrl = `${environment.apiUrl}/api/projects`;
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
   private triggerMine = signal<number>(0);

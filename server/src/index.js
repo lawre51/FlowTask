@@ -22,7 +22,9 @@ Le serveur stocke les infos dans la session du client côté serveur, comme les 
 Le navigateur ne reçoit qu'un cookie (connect.sid) contenant un ID qui permet au serveur de retrouver la bonne session.
 Installer le package express-session
 */
-//app.enable('trust proxy'); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour valider le cookie secure
+app.set('trust proxy',1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour valider le cookie secure
+
+const isTunnel = process.env.IS_TUNNEL ;//true si on est en https via le tunnel
 
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité
@@ -30,10 +32,10 @@ const sessionMiddleware = session({
   saveUninitialized: false,//sauvegarde des infos du client non initialisées pas le serveur
   cookie: {
     httpOnly: true, // Protège contre les attaques XSS (vole de connect.sid)
-    //secure: true,      // 👈 Forcer true car le tunnel VS Code utilise le HTTPS
-    //sameSite: 'none'   // 👈 Obligatoire pour autoriser le cookie entre le port 4200 et 3000
-    secure: process.env.NODE_ENV === 'production', // true en prod si HTTPS
-    sameSite: 'Lax' // Évite les problèmes de CSRF sans empêcher les navigations normales 
+    secure: isTunnel,      // 👈 Forcer true car le tunnel VS Code utilise le HTTPS, false en local
+    sameSite: isTunnel ? 'none' : 'lax'// 👈 Obligatoire pour autoriser le cookie entre le port 4200 et 3000, 'none' avec le tunnel, 'lax' en local pur
+    //secure: process.env.NODE_ENV === 'production', // true en prod si HTTPS
+    //sameSite: 'Lax' // Évite les problèmes de CSRF sans empêcher les navigations normales 
   }
 });
 app.use(sessionMiddleware);//Sert les requêtes HTTP. 
@@ -46,7 +48,8 @@ mongoose.connect(process.env.MONGODB_URI)
 
 // Middlewares
 app.use(cors({
-  origin: 'http://localhost:4200',
+  origin: process.env.CLIENT_URL,
+  //origin: 'http://localhost:4200',
   //origin: 'https://0dxztn3r-4200.uks1.devtunnels.ms',
   credentials: true,// INDISPENSABLE pour que Express reçoive le cookie de session
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

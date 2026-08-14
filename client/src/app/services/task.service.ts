@@ -4,11 +4,14 @@ import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of } from 'rxjs';
 import { Task, CreateTaskPayload } from '../models/task.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/tasks';
+  //private apiUrl = 'http://localhost:3000/api/tasks';
+  //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/tasks';
+  private apiUrl = `${environment.apiUrl}/api/tasks`;
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
   private activeProjectId = signal<string | null>(null);

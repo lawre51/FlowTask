@@ -12,6 +12,7 @@
   height: auto;
   padding: 0 20px;
   padding-bottom: 20px;
+  margin-bottom: 40px;
   /*backdrop-filter: blur(4px);
   /*background-color: #426E86;*/
 }
@@ -66,9 +67,11 @@ textarea {
 button {
   padding: 10px 20px;
   /*background: linear-gradient(19deg, #354e72, dodgerblue, #354e72);*/
-  background: linear-gradient(80deg, rgb(1, 49, 88), rgb(134, 153, 167), rgb(1, 49, 88));
-  color: white;
-  border: none;
+  /*background: linear-gradient(80deg, rgb(1, 49, 88), rgb(134, 153, 167), rgb(1, 49, 88));*/
+  background-color: white;
+  /*color: white;*/
+  color: black;
+  border: 1px solid black;
   border-radius: 50px;
   box-shadow: 0px 4px 8px rgb(91, 91, 91);
   cursor: pointer;
@@ -76,6 +79,8 @@ button {
 
 button:hover{
   transform: scale(1.03);
+  /*box-shadow: 0px 4px 8px  rgb(251, 251, 0);*/
+  border-color: rgb(251, 180, 0);
 }
 
 .form-group label {

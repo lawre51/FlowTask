@@ -4,6 +4,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 15px;
   margin-top: 10px;
   margin-bottom: 10px;
 }
@@ -118,6 +119,6 @@
 /* 4. Mobile */
 @media screen and (max-width: 576px) {
   .section_promotion{
-    flex-direction: column;
+    flex-direction:column-reverse;
   }
  }

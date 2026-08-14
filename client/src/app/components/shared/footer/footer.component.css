@@ -1,65 +1,102 @@
-.container-main{
+.container {
   display: flex;
   flex-direction: row;
-  gap: 60px;
-  justify-content: space-around;
+  justify-content: space-between;
+  align-items: center;
   background-color: #333;
   max-height: 300px;
   color: white;
+  padding: 10px 40px;
 }
 
-.row1 {
+
+.col1  {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  flex:1;
   gap: 10px;
-  flex: 2;
-  justify-content: space-around;
 }
 
-.row2{
+.col2{
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  align-items: center;
+  flex:1;
   gap: 10px;
-  flex: 1;
-  justify-content: flex-end;
-  padding-right: 20px;
 }
 
-.logos{
+.col3{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex:1;
+  gap: 10px;
+}
+
+.col1{
+    line-height: 0.8;
+  }
+  .col2, .col3{
+    line-height: 0.2;
+  }
+
+.logos {
   display: flex;
   flex-direction: row;
   gap: 5px;
   margin-left: 134px;
 }
 
-.row2 img {
+.logos img {
   width: 40px;
   height: 40px;
 }
 
-@media  screen and (max-width: 768px){
-.container-main{
-  flex-direction: column;
-  gap: 1px;
-  margin-bottom: 1px;
+a {
+  cursor: pointer;
 }
 
-  .row1, .row2 {
-    font-size: 0.7rem;
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    margin-bottom: 1px;
+    width: 100vw;
+    max-height:none ;
+    padding:  4px 2px;
   }
 
-  .row2{
-    margin-left:20px ;
+  .col1, .col3{
+    align-items: center;
+  }
+
+  .col1{
+    line-height: 0.5;
+  }
+  .col2, .col3{
+    line-height: 0.05;
   }
 
   .logos{
-    margin-left: 100px;
+    margin: 0 auto;
   }
 
-  .logos img{
+  .logos img {
     height: 30px;
     width: 30px;
   }
+
+
+
 }
 
-
+/* 4. Mobile */
+@media screen and (max-width: 576px) {}

@@ -4,14 +4,16 @@ import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of, catchError } from 'rxjs';
 import { User } from '../models/user.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/users';
-  //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms'
+  //private apiUrl = 'http://localhost:3000/api/users';
+  //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/users'
+  private apiUrl = `${environment.apiUrl}/api/users`;
 
   // ─── FILTRE PRIVÉ (SIGNAL) ────────────────────────────────────────────
   private activeUserId = signal<string | null>(null);

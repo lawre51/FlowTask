@@ -2,7 +2,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of, catchError } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Invitation {
   _id: string;
@@ -16,8 +17,12 @@ export interface Invitation {
 @Injectable({ providedIn: 'root' })
 export class InvitationService {
   private http = inject(HttpClient);
-  private orgApiUrl = 'http://localhost:3000/api/organizations';
-  private inviteApiUrl = 'http://localhost:3000/api/invitations';
+  //private orgApiUrl = 'http://localhost:3000/api/organizations';
+  //private inviteApiUrl = 'http://localhost:3000/api/invitations';
+  //private orgApiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/organizations';
+  //private inviteApiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/invitations';
+  private orgApiUrl = `${environment.apiUrl}/api/organizations`;
+  private inviteApiUrl = `${environment.apiUrl}/api/invitations`;
 
   // ─── FILTRE PRIVÉ (SIGNAL) ────────────────────────────────────────────
   private activeToken = signal<string | null>(null);

@@ -21,7 +21,7 @@
   /*overflow-y: auto;*/
 }
 
-.intro{
+.intro {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -32,9 +32,9 @@ h1 {
   margin-bottom: 0px;
 }
 
-h4{
-  color:dimgray;
-  margin-top:  10px;
+h4 {
+  color: dimgray;
+  margin-top: 10px;
 }
 
 .section_head {
@@ -65,11 +65,15 @@ h4{
   align-items: center;
   justify-content: center;
   flex: 1;
-  position: relative; /* <-- AJOUTÉ : Nécessaire pour l'attribut 'fill' de NgOptimizedImage */
+  position: relative;
+  /* <-- AJOUTÉ : Nécessaire pour l'attribut 'fill' de NgOptimizedImage */
+  box-shadow: 4px 4px 8px grey;
+  border-radius: 18px;
+  padding: 15px 8px;
 }
 
 p {
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   text-align: center;
   margin-bottom: 20px;
   color: var(--ink);
@@ -80,7 +84,7 @@ span.section-card-text {
   margin-top: 10px;
   text-align: center;
   font-family: "Geist", Helvetica, sans-serif;
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: var(--ink);
   word-wrap: break-word;
   overflow-wrap: break-word;
@@ -90,7 +94,8 @@ span.section-card-text {
   width: 200px;
   height: 200px;
   margin-bottom: 20px;
-  object-fit: contain; /* <-- GARANTIT QUE L'IMAGE GARDE SES PROPORTIONS */
+  object-fit: contain;
+  /* <-- GARANTIT QUE L'IMAGE GARDE SES PROPORTIONS */
 }
 
 
@@ -200,21 +205,22 @@ button:hover {
 }
 
 /*****************Contact********************************/
-.contact{
-  position: relative; ;
+.contact {
+  position: relative;
 }
 
-.contact img{
+.contact img {
   max-width: 800px;
   width: 80vw;
   height: auto;
-  object-fit: contain; /* <-- GARANTIT QUE L'IMAGE GARDE SES PROPORTIONS */
+  object-fit: contain;
+  /* <-- GARANTIT QUE L'IMAGE GARDE SES PROPORTIONS */
 }
 
-.contact button{
+.contact button {
   position: absolute;
   top: 62%;
-  left:15%;
+  left: 15%;
 }
 
 
@@ -267,11 +273,15 @@ button:hover {
   .text_promotion_bis {
     max-width: 80%;
   }
-
 }
 
 /* 3. Tablette */
 @media screen and (max-width: 768px) {
+
+  .intro{
+    margin-top: 20px;
+  }
+
   h1 {
     font-size: 1.2rem;
   }
@@ -289,17 +299,17 @@ button:hover {
     font-size: 0.9rem;
   }
 
+  .section-card{
+    width: 80vw;
+  }
+
   .section-card img {
     width: 140px;
     height: 140px;
   }
 
   span.section-card-text {
-    font-size: 0.9rem;
-  }
-
-  .infos {
-    /*width: 65vw;*/
+    font-size: 0.8rem !important;
   }
 
   .infos h1 {}
@@ -309,6 +319,7 @@ button:hover {
   .promotion_bis {}
 
   .text_promotion_bis {}
+
   .promotion_bis p {
     color: #2b2b2b;
     font-size: 1rem;
@@ -319,8 +330,8 @@ button:hover {
     font-size: 0.8rem;
   }
 
-
 }
+
 
 /* 4. Mobile */
 @media screen and (max-width: 576px) {
@@ -348,6 +359,14 @@ button:hover {
   .text_promotion_bis p {
     color: #515151;
     font-size: 0.8rem;
+  }
+
+  .contact button {
+    position: absolute;
+    top: 60%;
+    left: 8%;
+    font-size: 0.5rem;
+
   }
 
 }
@@ -391,12 +410,9 @@ button:hover {
 
   .infos h1 {}
 
-  .section_promotion_bis {
+  .section_promotion_bis {}
 
-  }
-
-  .promotion_bis {
-  }
+  .promotion_bis {}
 
   .promotion_bis p {
     color: #2b2b2b;
