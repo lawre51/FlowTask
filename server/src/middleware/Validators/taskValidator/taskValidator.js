@@ -1,0 +1,100 @@
+// server/src/middleware/Validators/taskValidator/taskValidator.js
+const { Validator } = require('node-input-validator');
+const sanitizeInput = require('../sanitizeHtml.validator');
+
+const TASK_TYPES = ['tâche', 'bug', 'amélioration', 'depoiement', 'relance', 'facturation', 'suivi commande'];
+const TASK_PRIORITIES = ['high', 'medium', 'low'];
+const TASK_STATUSES = ['to do', 'in progress', 'completed', 'on hold'];
+
+const createTaskValidator = (req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    req.body = sanitizeInput(req.body);
+  }
+
+  // Champs jamais acceptés depuis le body client à la création
+  delete req.body.project;      // vient de req.params (:id de la route)
+  delete req.body.createdBy;    // vient de req.user (session)
+  delete req.body.order;        // calculé côté serveur (computeOrder)
+  delete req.body.approvedBy;
+  delete req.body.approvedAt;
+  delete req.body.completedAt;
+
+  const formIsValid = new Validator(req.body, {
+  name: 'required|string|minLength:2|maxLength:200',
+  type: `required|in:${TASK_TYPES.join(',')}`,
+  priority: `required|in:${TASK_PRIORITIES.join(',')}`,
+  // status retiré : jamais lu depuis req.body côté controller
+  assigned: 'sometimes|string',   // plus 'required|array'
+  startAt: 'required',
+  dueAt: 'required',
+  duration: 'sometimes|numeric',
+  notes: 'sometimes|string|maxLength:5000',
+  dependencies: 'sometimes|array',
+  'dependencies.*': 'string',
+});
+
+  formIsValid.check().then((matched) => {
+    if (!matched) {
+      return res.status(422).json({ errors: formIsValid.errors });
+    }
+    next();
+  });
+};
+
+const updateTaskValidator = (req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    req.body = sanitizeInput(req.body);
+  }
+
+  // Idem : jamais modifiables via ce endpoint
+  delete req.body.project;
+  delete req.body.createdBy;
+  delete req.body.order;
+  delete req.body.approvedBy;
+  delete req.body.approvedAt;
+  delete req.body.completedAt;
+
+  const formIsValid = new Validator(req.body, {
+    name: 'sometimes|string|minLength:2|maxLength:200',
+    type: `sometimes|in:${TASK_TYPES.join(',')}`,
+    priority: `sometimes|in:${TASK_PRIORITIES.join(',')}`,
+    status: `sometimes|in:${TASK_STATUSES.join(',')}`,
+    assigned: 'sometimes|string',
+    startAt: 'required',
+    dueAt: 'required',
+    duration: 'sometimes|numeric',
+    progress: 'sometimes|integer|between:0,100',
+    notes: 'sometimes|string|maxLength:5000',
+    dependencies: 'sometimes|array',
+    'dependencies.*': 'string',
+  });
+
+  formIsValid.check().then((matched) => {
+    if (!matched) {
+      return res.status(422).json({ errors: formIsValid.errors });
+    }
+    next();
+  });
+};
+
+// Validateur dédié pour PATCH /tasks/:taskId/move (payload différent : status, prevTaskId, nextTaskId)
+const moveTaskValidator = (req, res, next) => {
+  if (req.body && typeof req.body === 'object') {
+    req.body = sanitizeInput(req.body);
+  }
+
+  const formIsValid = new Validator(req.body, {
+    status: `required|in:${TASK_STATUSES.join(',')}`,
+    prevTaskId: 'sometimes|string',
+    nextTaskId: 'sometimes|string',
+  });
+
+  formIsValid.check().then((matched) => {
+    if (!matched) {
+      return res.status(422).json({ errors: formIsValid.errors });
+    }
+    next();
+  });
+};
+
+module.exports = { createTaskValidator, updateTaskValidator, moveTaskValidator };

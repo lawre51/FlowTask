@@ -4,6 +4,28 @@
       <h2>{{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h2>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="errors">
+          @if (errorMessage()) {
+          <small class="error">{{ errorMessage() }}</small>
+          }
+
+          @if (form.get('name')?.invalid && form.get('name')?.touched) {
+          @if (form.get('name')?.errors?.['required']) {
+          <small class="error">Le titre est requis</small>
+          }
+          @if (form.get('name')?.errors?.['minlength']) {
+          <small class="error">Le titre doit comporter plus de 2 caractères</small>
+          }
+          }
+
+          @if (form.errors?.['dueBeforeStart'] && form.get('dueAt')?.touched) {
+          <small class="error">La date d'échéance doit être postérieure à la date de début</small>
+          }
+
+          @if (form.get('notes')?.errors?.['maxlength']) {
+          <small class="error">5000 caractères maximum</small>
+          }
+        </div>
 
         <div class="row">
           <div class="form-group">
@@ -56,6 +78,8 @@
             <input type="datetime-local" formControlName="dueAt" />
           </div>
 
+
+
           <div class="form-group">
             <label>Durée (heures)</label>
             <input type="number" formControlName="duration" />
@@ -75,6 +99,7 @@
         <div class="form-group">
           <label>Notes</label>
           <textarea formControlName="notes"></textarea>
+
         </div>
 
         <div class="actions btn-group">

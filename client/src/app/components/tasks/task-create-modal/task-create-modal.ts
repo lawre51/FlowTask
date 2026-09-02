@@ -1,6 +1,6 @@
-import { Component, inject, OnInit, computed, effect } from '@angular/core';
+import { Component, inject, OnInit, computed, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TaskService } from '../../../services/task.service';
 import { ProjectService } from '../../../services/project.service';
@@ -35,6 +35,8 @@ export class TaskCreateModalComponent implements OnInit {
   // Tâche à éditer, retrouvée dans myTasks() déjà chargé par le Kanban — undefined en mode création
   taskToEdit = computed(() => this.existingTasks().find(t => t._id === this.data.taskId));
 
+  errorMessage = signal<string | null>(null);
+
   isManager = computed(() => {
     const currentUserId = this.authService.currentUser()?._id;
     if (!currentUserId) return false;
@@ -44,16 +46,24 @@ export class TaskCreateModalComponent implements OnInit {
   });
 
   form = this.fb.group({
-    name: ['', [Validators.required, Validators.maxLength(200)]],
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
     type: ['tâche' as TaskType, Validators.required],
     priority: ['medium' as TaskPriority, Validators.required],
     startAt: ['', Validators.required],
     dueAt: ['', Validators.required],
     duration: [null as number | null],
-    notes: [''],
+    notes: ['', Validators.maxLength(5000)],
     assigned: [''],
     dependencies: [[] as string[]]
-  });
+  }, { validators: this.dueAfterStartValidator });
+
+  // Validateur de groupe : dueAt strictement postérieur à startAt (même règle que validateDates)
+  private dueAfterStartValidator(group: AbstractControl) {
+    const start = group.get('startAt')?.value;
+    const due = group.get('dueAt')?.value;
+    if (!start || !due) return null;
+    return new Date(due) > new Date(start) ? null : { dueBeforeStart: true };
+  }
 
   constructor() {
     // Quand la tâche à éditer arrive (déjà chargée par le Kanban), on préremplit le formulaire — même pattern que project-form
@@ -83,6 +93,8 @@ export class TaskCreateModalComponent implements OnInit {
   async onSubmit(): Promise<void> {
     if (this.form.invalid) return;
 
+    this.errorMessage.set(null);
+
     const rawValue = this.form.value;
     const payload: CreateTaskPayload = {
       name: rawValue.name!,
@@ -105,8 +117,9 @@ export class TaskCreateModalComponent implements OnInit {
         await this.taskService.createTask(this.data.projectId, payload);
       }
       this.dialogRef.close(true);
-    } catch (err) {
+    } catch (err:any) {
       console.error(`Erreur ${this.isEditMode ? 'modification' : 'création'} tâche:`, err);
+      this.errorMessage.set(err?.error?.message ?? 'Une erreur est survenue.');
     }
   }
 
