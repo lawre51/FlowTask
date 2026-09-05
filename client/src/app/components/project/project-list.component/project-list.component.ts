@@ -121,6 +121,9 @@ export class ProjectListComponent {
 
   // 3. Passage en asynchrone pour attendre la confirmation de suppression de l'API
   async deleteProject(id: string) {
+    if (!confirm('Vous allez supprimer un projet dont vous êtes seul manager. Toutes vos tâches seront également supprimées. Voulez-vous vraiment supprimer ce projet ?')) {
+    return;
+    }
     try {
       await this.projectService.deleteProject(id);
       this.closeModal(); // Ferme la modale uniquement après la réussite de la suppression

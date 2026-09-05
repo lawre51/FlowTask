@@ -14,6 +14,15 @@
     }
   }
 
+  @if (projectForm.get('notes')?.invalid && projectForm.get('notes')?.touched) {
+    @if(projectForm.get('notes')?.errors?.['required']) {
+    <small class="error">Les notes sont requises</small>
+    }
+    @if (projectForm.get('notes')?.errors?.['maxlength']) {
+    <small class="error">Les notes ne peuvent pas dépasser 500 caractères</small>
+    }
+  }
+
   <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
 
     <div class="form-group">

@@ -30,6 +30,19 @@ export class TaskService {
     }
   });
 
+  // ───Tâches que le manager crée pour quelqu'un d'autre ────────────────────────────────
+  private tasksAssignedByManagerSignal = signal<Task[]>([]);
+  public readonly tasksAssignedByManager = this.tasksAssignedByManagerSignal.asReadonly();
+
+  async getTasksAssignedByManager(projectId: string): Promise<Task[]> {
+    const result = await firstValueFrom(
+      this.http.get<Task[]>(`${this.apiUrl}/projects/${projectId}/tasks/assigned-by-manager`, { withCredentials: true })
+    );
+    this.tasksAssignedByManagerSignal.set(result);
+    return result;
+  }
+
+
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
   public readonly myTasks = this.myTasksResource.value;
   public readonly myTasksStatus = this.myTasksResource.status;

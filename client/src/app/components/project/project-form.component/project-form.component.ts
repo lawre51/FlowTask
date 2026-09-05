@@ -47,7 +47,7 @@ export class ProjectFormComponent implements OnInit {
   projectForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     orgId: ['', Validators.required],
-    notes: [''],
+    notes: ['', [Validators.required, Validators.maxLength(500)]],
     assigned: this.fb.array([], this.atLeastOneManager)
   });
 
@@ -192,6 +192,8 @@ export class ProjectFormComponent implements OnInit {
 
   async onSubmit(): Promise<void> {
     this.submitted.set(true);
+    //Force le champ notes à être touché pour déclencher l'affichage du message d'erreur si nécessaire.
+    this.projectForm.get('notes')?.markAsTouched();
     if (this.projectForm.invalid) return;
 
     const id = this.projectId();

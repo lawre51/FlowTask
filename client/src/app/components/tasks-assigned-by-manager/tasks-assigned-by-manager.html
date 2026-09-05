@@ -1,0 +1,20 @@
+<div class="go_back">
+  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour au kanban</a>
+</div>
+
+<div class="container-main">
+  <div class="cards">
+  @for (task of taskService.tasksAssignedByManager(); track task._id) {
+  <div class="card">
+    <p class="task-title">{{ task.name }}</p>
+    <p>Assignée à : {{ task.assigned[0]?.firstname }} {{ task.assigned[0]?.lastname }}</p>
+    <p>Statut : {{ task.status }}</p>
+    <p>Échéance : {{ task.dueAt | date:'dd/MM/yyyy' }}</p>
+    <p>Priorité : {{ task.priority }}</p>
+  </div>
+  } @empty {
+  <p>Aucune tâche assignée à quelqu'un d'autre pour ce projet.</p>
+  }
+</div>
+</div>
+

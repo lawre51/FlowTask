@@ -4,6 +4,7 @@ const Organization = require('../models/organization.model');
 const User = require('../models/user.model');
 const ProjectMember = require('../models/projectMember.model');
 const Project = require('../models/project.model');
+const Task = require('../models/task.model');
 
 /**
  On évalue si l'user n'est pas le seul admin dans une organisation multi membres  et s'il n'est pas 
@@ -122,7 +123,7 @@ async function deleteUserAccount(userId) {
         }    
         //S'il existe au moins un projet où l'user est seul
         if (projectIdsToDelete.length > 0) {
-            //await Task.deleteMany({ projectId: { $in: orphanedProjectIds } }).session(session);
+            await Task.deleteMany({ project: { $in: projectIdsToDelete } }).session(session);
             await Project.deleteMany({ _id: { $in: projectIdsToDelete } }).session(session);
         }
 

@@ -24,7 +24,7 @@ Installer le package express-session
 */
 app.set('trust proxy',1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour valider le cookie secure
 
-const isTunnel = process.env.IS_TUNNEL ;//true si on est en https via le tunnel
+const isTunnel = process.env.IS_TUNNEL  ;//true si on est en https via le tunnel
 
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité

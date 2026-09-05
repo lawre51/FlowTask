@@ -85,8 +85,8 @@ const moveTaskValidator = (req, res, next) => {
 
   const formIsValid = new Validator(req.body, {
     status: `required|in:${TASK_STATUSES.join(',')}`,
-    prevTaskId: 'sometimes|string',
-    nextTaskId: 'sometimes|string',
+    prevTaskId: 'nullable|string',
+    nextTaskId: 'nullable|string',
   });
 
   formIsValid.check().then((matched) => {

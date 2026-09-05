@@ -17,8 +17,8 @@ export type TaskType =
 // jamais un id brut une fois la tâche renvoyée par l'API.
 export interface TaskUserRef {
   userId: string;
-  firstName: string;
-  lastName: string;
+  firstname: string;
+  lastname: string;
   email: string;
 }
 
@@ -28,7 +28,7 @@ export interface Task {
   type: TaskType;
   priority: TaskPriority;
   status: TaskStatus;
-  assigned: TaskUserRef;
+  assigned: TaskUserRef[];
   project: string;
   order: number;
   createdBy: TaskUserRef;

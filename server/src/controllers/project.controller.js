@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Project = require('../models/project.model');
 const ProjectMember = require('../models/projectMember.model');
 const Membership = require('../models/membership.model');
+const Task = require('../models/task.model');
 
 // CREATE — n'importe quel membre de l'organisation peut créer un projet.
 // orgId vient de req.membership (posé par le guard isOrgMember), jamais du body client.
@@ -121,9 +122,8 @@ const deleteProject = async (req, res) => {
       });
     }
 
-    // TODO (étape Task) : supprimer également les Task liées à ce projet
-    // une fois cette collection créée.
-
+    // supprimer également les Task liées à ce projet, les projets membres et le projet lui-même.
+    await Task.deleteMany({ project: req.params.id }).session(session);
     await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
     await Project.findByIdAndDelete(req.params.id).session(session);
 
@@ -190,9 +190,9 @@ const addMember = async (req, res) => {
       projectMember = await ProjectMember.updateOne(
         { _id: projectMember.id },
         {
-          $set: { 
-            isRemoved: false, 
-            role: req.body.role || 'contributeur' 
+          $set: {
+            isRemoved: false,
+            role: req.body.role || 'contributeur'
           },
           $unset: { removedAt: "" }
         }
@@ -201,7 +201,7 @@ const addMember = async (req, res) => {
       // Cas 3 : Déjà membre actif
       return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
     }
-    
+
     res.status(201).json({ message: 'Membre ajouté ou actualisé au projet', projectMember });
   } catch (error) {
     if (error.code === 11000) {

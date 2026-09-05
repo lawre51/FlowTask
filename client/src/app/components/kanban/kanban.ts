@@ -22,7 +22,7 @@ export class KanbanComponent {
   private route = inject(ActivatedRoute);
   private dialog = inject(Dialog);
 
-  private projectId: string | null = null;
+  public projectId: string | null = null;
 
   // Fourni par la route /kanban/:projectId
   //projectId = input.required<string>();

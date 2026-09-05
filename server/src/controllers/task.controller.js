@@ -12,7 +12,7 @@ Récupère le ProjectMember de l'utilisateur pour un projet donné.
 Retourne null si l'utilisateur n'est pas membre du projet.
 */
 //async function getProjectMember(userId, projectId) {
-    //return ProjectMember.findOne({ userId: userId, projectId: projectId });
+//return ProjectMember.findOne({ userId: userId, projectId: projectId });
 //}
 
 /**
@@ -21,13 +21,13 @@ Vérifie que l'utilisateur est bien membre du projet, peu importe le rôle.
 Lève une erreur 403 sinon.
 */
 //async function requireProjectMember(userId, projectId) {
-    //const member = await getProjectMember(userId, projectId);
-    //if (!member) {
-        //const err = new Error('Vous n\'êtes pas membre de ce projet.');
-       // err.status = 403;
-       // throw err;
-    //}
-    //return member;
+//const member = await getProjectMember(userId, projectId);
+//if (!member) {
+//const err = new Error('Vous n\'êtes pas membre de ce projet.');
+// err.status = 403;
+// throw err;
+//}
+//return member;
 //}
 
 /**
@@ -194,7 +194,7 @@ Dans tous les cas, assigned doit être un ProjectMember valide du projet
 */
 exports.createTask = async (req, res) => {
     try {
-        const  projectId  = req.params.id;
+        const projectId = req.params.id;
         const userId = req.user._id;
         const requesterMember = req.projectMembership;
 
@@ -235,7 +235,7 @@ exports.createTask = async (req, res) => {
 
         if (!mongoose.Types.ObjectId.isValid(assigned)) {
             return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
-        } 
+        }
         //console.log('createTask : assigned =', assigned, 'projectId =', projectId);
         // Vérifie que l'assigné est bien membre du projet
         await validateAssignedUser(assigned, projectId); // Validation des dates
@@ -261,8 +261,8 @@ exports.createTask = async (req, res) => {
         });
         await task.save();
         const populatedTask = await Task.findById(task._id)
-            .populate('assigned', 'firstName lastName email')
-            .populate('createdBy', 'firstName lastName email');
+            .populate('assigned', 'firstname lastname email')
+            .populate('createdBy', 'firstname lastname email');
         return res.status(201).json(populatedTask);
 
     } catch (error) {
@@ -346,9 +346,9 @@ exports.updateTask = async (req, res) => {
             { $set: updateData },
             { new: true, runValidators: true }
         )
-            .populate('assigned', 'firstName lastName email')
-            .populate('createdBy', 'firstName lastName email')
-            .populate('approvedBy', 'firstName lastName email');
+            .populate('assigned', 'firstName lastname email')
+            .populate('createdBy', 'firstName lastname email')
+            .populate('approvedBy', 'firstName lastname email');
 
         return res.status(200).json(updatedTask);
 
@@ -409,9 +409,9 @@ exports.moveTask = async (req, res) => {
             { $set: updateData },
             { new: true, runValidators: true }
         )
-            .populate('assigned', 'firstName lastName email')
-            .populate('createdBy', 'firstName lastName email')
-            .populate('approvedBy', 'firstName lastName email');
+            .populate('assigned', 'firstname lastname email')
+            .populate('createdBy', 'firstname lastname email')
+            .populate('approvedBy', 'firstname lastname email');
 
         return res.status(200).json(updatedTask);
 
@@ -449,9 +449,9 @@ exports.approveTask = async (req, res) => {
         await task.save();
 
         const populatedTask = await Task.findById(task._id)
-            .populate('assigned', 'firstName lastName email')
-            .populate('createdBy', 'firstName lastName email')
-            .populate('approvedBy', 'firstName lastName email');
+            .populate('assigned', 'firstname lastname email')
+            .populate('createdBy', 'firstname lastname email')
+            .populate('approvedBy', 'firstname lastname email');
 
         return res.status(200).json(populatedTask);
 
@@ -518,7 +518,7 @@ exports.deleteTask = async (req, res) => {
  */
 exports.getTasksByProjectAndUser = async (req, res) => {
     try {
-        const  projectId  = req.params.id;
+        const projectId = req.params.id;
         const userId = req.user._id;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
@@ -532,9 +532,9 @@ exports.getTasksByProjectAndUser = async (req, res) => {
             assigned: userId
         })
             .sort({ status: 1, order: 1 })
-            .populate('assigned', 'firstName lastName email')
-            .populate('createdBy', 'firstName lastName email')
-            .populate('approvedBy', 'firstName lastName email');
+            .populate('assigned', 'firstname lastname email')
+            .populate('createdBy', 'firstname lastname email')
+            .populate('approvedBy', 'firstname lastname email');
 
         //console.log('getTasksByProjectAndUser :', tasks.length, 'tâches trouvées pour le projet', projectId, 'et l\'utilisateur', userId);    
         return res.status(200).json(tasks);
@@ -560,37 +560,28 @@ exports.getTasksByProjectAndUser = async (req, res) => {
  *
  * Accès réservé aux managers du projet.
  */
+
+
 exports.getTasksByProjectAndByAssigne = async (req, res) => {
     try {
-        const { projectId } = req.params;
-        const userId = req.user._id;
+        const { id: projectId } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
             return res.status(400).json({ message: 'Identifiant de projet invalide.' });
         }
 
-        //const requesterMember = await requireProjectMember(userId, projectId);
-
-        if (requesterMember.role !== 'manager') {
-            return res.status(403).json({ message: 'Réservé aux managers du projet.' });
-        }
-
-        // Comparaison de deux champs du même document : nécessite $expr
-        // (assigned: { $ne: ... } ne compare qu'à une valeur littérale, pas à un autre champ)
-        // Le $ est donc un marqueur syntaxique qui signifie "ceci est une référence à un champ", pas une chaîne à comparer telle quelle.
-        // Pour chaque document, compare la VALEUR du champ assigned à la VALEUR du champ createdBy, document par document.
-        // Si les valeurs sont différentes, le document est retenu dans le résultat.
+        // isProjectManager a déjà vérifié que req.user est manager actif de ce projet.
         const tasks = await Task.find({
             project: projectId,
-            $expr: { $ne: ['$assigned', '$createdBy'] }
+            createdBy: req.user._id,
+            assigned: { $ne: req.user._id }
         })
             .sort({ dueAt: 1 })
-            .populate('assigned', 'firstName lastName email')
-            .populate('createdBy', 'firstName lastName email')
-            .populate('approvedBy', 'firstName lastName email');
+            .populate('assigned', 'firstname lastname email')
+            .populate('createdBy', 'firstname lastname email')
+            .populate('approvedBy', 'firstname lastname email');
 
         return res.status(200).json(tasks);
-
     } catch (error) {
         console.error('Erreur getTasksByProjectAndByAssigne:', error);
         if (error.status) {
@@ -599,3 +590,6 @@ exports.getTasksByProjectAndByAssigne = async (req, res) => {
         return res.status(500).json({ message: 'Erreur serveur lors de la récupération des tâches.' });
     }
 };
+
+
+

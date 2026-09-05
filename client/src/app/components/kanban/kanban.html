@@ -13,6 +13,8 @@
     [subtitle]="'Gérez vos tâches (celles que vous avez créées ou celles qu\'on vous a assignées) en toute simplicité'">
   </app-bloc-header>
 
+   <a [routerLink]="['/tasks-assigned-by-manager', projectId]">Tâches assignées </a>
+
   <div class="container-kanban">
     <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 

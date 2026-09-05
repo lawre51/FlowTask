@@ -79,7 +79,7 @@ export class TaskCreateModalComponent implements OnInit {
         dueAt: task.dueAt.substring(0, 16),
         duration: task.duration ?? null,
         notes: task.notes ?? '',
-        assigned: task.assigned?.userId ?? '',
+        assigned: task.assigned[0]?.userId ?? '',
         dependencies: task.dependencies ?? []
       });
     });
