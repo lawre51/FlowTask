@@ -219,7 +219,7 @@ const forgotPassword = async (req, res) => {
         <h3>Demande de réinitialisation de mot de passe</h3>
         <p>Vous recevez cet email car vous (ou quelqu'un d'autre) avez demandé la réinitialisation du mot de passe de votre compte.</p>
         <p>Veuillez cliquer sur le lien ci-dessous pour finaliser le processus. Ce lien est valide pendant 1 heure :</p>
-        <p><a href="http://localhost:4200/change-password/${token}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
+        <p><a href="${process.env.CLIENT_URL}/change-password/${token}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
         <p>Si vous n'avez pas demandé cela, veuillez ignorer cet email et votre mot de passe restera inchangé.</p>
       `
     };

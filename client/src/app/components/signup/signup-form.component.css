@@ -106,7 +106,7 @@ select {
 /* Mobile */
 @media screen and (max-width: 576px) {
   .container-main {
-    max-width: 250px;
+    max-width: 350px;
   }
 }
 

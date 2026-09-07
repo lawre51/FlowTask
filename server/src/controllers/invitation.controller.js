@@ -40,7 +40,7 @@ const createInvitation = async (req, res) => {
       expiresAt: new Date(Date.now() + EXPIRATION_MS)
     });
 
-    const inviteUrl = `http://localhost:4200/users/accept-invitation/${token}`;
+    const inviteUrl = `${process.env.CLIENT_URL}/users/accept-invitation/${token}`;
 
     // 2. Envoi de l'email
     try {
