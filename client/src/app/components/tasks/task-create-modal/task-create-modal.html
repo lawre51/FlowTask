@@ -86,16 +86,6 @@
           </div>
         </div>
 
-        <!-- Liste des tâches existantes du projet pour dépendances -->
-        <div class="form-group">
-          <label>Dépendances</label>
-          <select class="dependencies" formControlName="dependencies" multiple>
-            @for (task of existingTasks(); track task._id) {
-            <option [value]="task._id">{{ task.name }}</option>
-            }
-          </select>
-        </div>
-
         <div class="form-group">
           <label>Notes</label>
           <textarea formControlName="notes"></textarea>

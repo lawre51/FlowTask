@@ -54,7 +54,6 @@ export class TaskCreateModalComponent implements OnInit {
     duration: [null as number | null],
     notes: ['', Validators.maxLength(5000)],
     assigned: [''],
-    dependencies: [[] as string[]]
   }, { validators: this.dueAfterStartValidator });
 
   // Validateur de groupe : dueAt strictement postérieur à startAt (même règle que validateDates)
@@ -80,7 +79,6 @@ export class TaskCreateModalComponent implements OnInit {
         duration: task.duration ?? null,
         notes: task.notes ?? '',
         assigned: task.assigned[0]?.userId ?? '',
-        dependencies: task.dependencies ?? []
       });
     });
   }
@@ -105,7 +103,6 @@ export class TaskCreateModalComponent implements OnInit {
       duration: rawValue.duration ?? undefined,
       notes: rawValue.notes || undefined,
       assigned: this.isManager() && rawValue.assigned ? rawValue.assigned : undefined,
-      dependencies: rawValue.dependencies?.length ? rawValue.dependencies : undefined
     };
 
     try {

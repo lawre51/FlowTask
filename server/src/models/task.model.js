@@ -78,11 +78,7 @@ const taskSchema = new mongoose.Schema({
     maxlength: 5000
   },
 
-  dependencies: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Task'
-  }],
-
+  
 }, {
   timestamps: true
 });

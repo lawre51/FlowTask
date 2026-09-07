@@ -142,40 +142,6 @@ async function validateAssignedUser(userId, projectId) {
     return member;
 }
 
-/************************************************************************************************ */
-/**
-Vérifie que toutes les dépendances existent, appartiennent au même projet,
-et qu'aucune ne référence la tâche elle-même.
-*/
-async function validateDependencies(dependencyIds, projectId, selfTaskId = null) {
-    if (!dependencyIds || dependencyIds.length === 0) return [];
-
-    // Dédoublonnage
-    // 1. dependencyIds.map(id => id.toString()):array de strings (avec doublons possibles)
-    // 2. new Set() = mêmes valeurs, doublons éliminés (évite de fausser la comparaison de longueur) 
-    // Set n'est pas un array ({...,...,...}), donc on le convertit en array avec spread operator
-    const uniqueIds = [...new Set(dependencyIds.map(id => id.toString()))];
-
-    // Auto-référence interdite
-    if (selfTaskId && uniqueIds.includes(selfTaskId.toString())) {
-        const err = new Error('Une tâche ne peut pas dépendre d\'elle-même.');
-        err.status = 400;
-        throw err;
-    }
-
-    const foundTasks = await Task.find({
-        _id: { $in: uniqueIds },
-        project: projectId
-    }).select('_id');
-
-    if (foundTasks.length !== uniqueIds.length) {
-        const err = new Error('Une ou plusieurs dépendances sont invalides ou n\'appartiennent pas à ce projet.');
-        err.status = 400;
-        throw err;
-    }
-
-    return uniqueIds;
-}
 
 // ---------------------------------------------------------------------------
 // CREATE
@@ -201,7 +167,6 @@ exports.createTask = async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
             return res.status(400).json({ message: 'Identifiant de projet invalide.' });
         }
-        //const requesterMember = await requireProjectMember(userId, projectId);
         const {
             name,
             type,
@@ -209,15 +174,13 @@ exports.createTask = async (req, res) => {
             startAt,
             dueAt,
             duration,
-            notes,
-            dependencies
+            notes
         } = req.body;
 
         // Toute tâche est créée dans la colonne 'to do' : le status n'est
         // jamais accepté depuis req.body, il ne change que via moveTask.
         const status = 'to do';
 
-        //console.log('createTask :', projectId, userId, name, type, priority, startAt, dueAt, duration, notes, dependencies);
         let { assigned } = req.body; // Un contributeur ne peut créer que pour lui-même : toute valeur
         // d'assigned envoyée par un contributeur est écrasée.
         if (requesterMember.role === 'contributeur') {
@@ -236,12 +199,9 @@ exports.createTask = async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(assigned)) {
             return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
         }
-        //console.log('createTask : assigned =', assigned, 'projectId =', projectId);
         // Vérifie que l'assigné est bien membre du projet
         await validateAssignedUser(assigned, projectId); // Validation des dates
         validateDates(startAt, dueAt);
-        // Validation des dépendances (aucune auto-référence possible à la création, puisque l'id de la tâche n'existe pas encore)
-        const validDependencies = await validateDependencies(dependencies, projectId);
         // Calcul de l'order : nouvelle tâche placée en fin de colonne par défaut
         const order = await computeOrder(projectId, status, null, null, null);
         const task = new Task({
@@ -256,8 +216,7 @@ exports.createTask = async (req, res) => {
             startAt,
             dueAt,
             duration,
-            notes,
-            dependencies: validDependencies
+            notes
         });
         await task.save();
         const populatedTask = await Task.findById(task._id)
@@ -305,8 +264,7 @@ exports.updateTask = async (req, res) => {
             dueAt,
             duration,
             progress,
-            notes,
-            dependencies
+            notes
         } = req.body;
 
         const updateData = {};
@@ -335,10 +293,6 @@ exports.updateTask = async (req, res) => {
             validateDates(nextStartAt, nextDueAt);
             updateData.startAt = nextStartAt;
             updateData.dueAt = nextDueAt;
-        }
-
-        if (dependencies !== undefined) {
-            updateData.dependencies = await validateDependencies(dependencies, task.project, task._id);
         }
 
         const updatedTask = await Task.findByIdAndUpdate(
@@ -473,8 +427,6 @@ exports.approveTask = async (req, res) => {
  * Supprime une tâche.
  * Guard isTaskParticipant : req.task déjà chargé.
  *
- * Nettoyage des références orphelines dans les tâches qui dépendaient de celle-ci (updateMany + $pull), dans une transaction 
- * pour garantir la cohérence.
  */
 exports.deleteTask = async (req, res) => {
     const session = await mongoose.startSession();
@@ -482,12 +434,6 @@ exports.deleteTask = async (req, res) => {
         const task = req.task;
 
         await session.withTransaction(async () => {
-            await Task.updateMany(
-                { project: task.project, dependencies: task._id },
-                { $pull: { dependencies: task._id } },
-                { session }
-            );
-
             await Task.deleteOne({ _id: task._id }, { session });
         });
 

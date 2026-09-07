@@ -40,7 +40,6 @@ export interface Task {
   approvedBy: TaskUserRef | null;
   approvedAt: string | null;
   notes?: string;
-  dependencies: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -57,5 +56,4 @@ export interface CreateTaskPayload {
   dueAt: string;
   duration?: number;
   notes?: string;
-  dependencies?: string[];
 }
