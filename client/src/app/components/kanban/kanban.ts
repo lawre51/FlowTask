@@ -9,10 +9,11 @@ import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create
 import { ProjectService } from '../../services/project.service';
 import { DatePipe } from '@angular/common';
 import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
+import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 
 @Component({
   selector: 'app-kanban',
-  imports: [CdkDrag, CdkDropList, CdkDropListGroup, DatePipe, BlocHeaderComponent, RouterLink],
+  imports: [CdkDrag, CdkDropList, CdkDropListGroup, DatePipe, BlocHeaderComponent, BlocHeaderMainComponent, RouterLink],
   templateUrl: './kanban.html',
   styleUrl: './kanban.css',
 })

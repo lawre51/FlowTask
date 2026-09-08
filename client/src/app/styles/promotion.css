@@ -24,7 +24,6 @@
   align-items: center;
   text-align: center;
   padding: 20px;
-  margin-top: 10px;
  /* background-color: #013158;
   background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
   */
@@ -41,10 +40,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/images/organisation management.jpg');
+  /*background-image: url('/images/organisation management.jpg');*/
+  background-image: url('/images/people-working-as-team-company.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.3;
+  opacity: 0.5;
   z-index: -1;
 }
 
@@ -57,7 +57,6 @@
   align-items: center;
   text-align: center;
   padding: 20px;
-  margin-top: 10px;
  /* background-color: #013158;
   background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
   */
@@ -99,10 +98,9 @@
 
 .text_promotion p {
   border: 1px solid rgba(108, 140, 203, 0.4) ;
-  font-size: 0.8rem;
+  font-size: 0.8rem !important;
   color: rgb(1, 49, 88, 1) !important;
   padding: 40px;
-  font-family: 'Roboto', 'Open Sans', sans-serif;
 }
 
 

@@ -1,20 +1,26 @@
 <div class="go_back">
-  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour au kanban</a>
+  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour au
+    kanban</a>
 </div>
-
+<app-bloc-header-main class="bloc" image="images/task assigned.png" subtitle="TASKS ASSIGNÉES"
+  title="Suivi du status des tâches que j'ai assignées à mes collaborateurs "
+  content="">
+</app-bloc-header-main>
 <div class="container-main">
+  <app-bloc-header [items]="tasksAssignedByManager" [title]="'Tâches assignées'"
+    [subtitle]="'Supervisez les tâches que vous avez déléguées à vos collaborateurs et suivez leur avancement'">
+  </app-bloc-header>
   <div class="cards">
-  @for (task of taskService.tasksAssignedByManager(); track task._id) {
-  <div class="card">
-    <p class="task-title">{{ task.name }}</p>
-    <p>Assignée à : {{ task.assigned[0]?.firstname }} {{ task.assigned[0]?.lastname }}</p>
-    <p>Statut : {{ task.status }}</p>
-    <p>Échéance : {{ task.dueAt | date:'dd/MM/yyyy' }}</p>
-    <p>Priorité : {{ task.priority }}</p>
+    @for (task of taskService.tasksAssignedByManager(); track task._id) {
+    <div class="card" [class.completed]="task.status === 'completed'">
+      <p class="task-title">{{ task.name }}</p>
+      <p>Assignée à : {{ task.assigned[0]?.firstname }} {{ task.assigned[0]?.lastname }}</p>
+      <p>Statut : {{ task.status }}</p>
+      <p>Échéance : {{ task.dueAt | date:'dd/MM/yyyy' }}</p>
+      <p>Priorité : {{ task.priority }}</p>
+    </div>
+    } @empty {
+    <p>Aucune tâche assignée à quelqu'un d'autre pour ce projet.</p>
+    }
   </div>
-  } @empty {
-  <p>Aucune tâche assignée à quelqu'un d'autre pour ce projet.</p>
-  }
 </div>
-</div>
-
