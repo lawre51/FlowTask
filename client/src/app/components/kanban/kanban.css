@@ -2,6 +2,11 @@
   cursor: pointer;
 }
 
+.bloc{
+  display: flex;
+  justify-content: center;
+}
+
 .container-main {
   margin-top: 10px;
   position: relative;

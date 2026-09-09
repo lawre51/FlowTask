@@ -10,6 +10,7 @@ import { ProjectFormComponent } from './components/project/project-form.componen
 import { authGuard } from './guards/auth.guard';
 import { ProjectListComponent } from './components/project/project-list.component/project-list.component';
 import { TasksAssignedByManagerComponent } from './components/tasks-assigned-by-manager/tasks-assigned-by-manager';
+import { CalendarComponent } from './components/calendar/calendar';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -29,6 +30,8 @@ export const routes: Routes = [
 
   { path: 'kanban/:projectId', canActivate: [authGuard], component: KanbanComponent },
   { path: 'tasks-assigned-by-manager/:projectId', canActivate: [authGuard], component: TasksAssignedByManagerComponent },
+
+  { path: 'calendar', component: CalendarComponent },
 
   {
     path: 'users/forgot-password',
