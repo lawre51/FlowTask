@@ -1,6 +1,10 @@
 .container-main{
   margin-top: 40px;
-  width: 90vw;
+  width: 80vw;
+}
+.bloc{
+  display: flex;
+  justify-content: center;
 }
 
 .task-title{

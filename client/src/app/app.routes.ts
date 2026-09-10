@@ -26,12 +26,12 @@ export const routes: Routes = [
   { path: 'project', component: ProjectFormComponent },
   { path: 'project/:id/edit', canActivate: [authGuard], component: ProjectFormComponent },
 
-  {path: 'project_list', component: ProjectListComponent},
+  { path: 'project_list', component: ProjectListComponent},
 
   { path: 'kanban/:projectId', canActivate: [authGuard], component: KanbanComponent },
   { path: 'tasks-assigned-by-manager/:projectId', canActivate: [authGuard], component: TasksAssignedByManagerComponent },
 
-  { path: 'calendar', component: CalendarComponent },
+  { path: 'calendar/:projectId', component: CalendarComponent },
 
   {
     path: 'users/forgot-password',

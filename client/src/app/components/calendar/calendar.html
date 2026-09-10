@@ -1,9 +1,25 @@
-<div class="container-main">
-  <full-calendar class="calendar" [options]="calendarOptions" >
-  <ng-template #eventContent let-arg>
-    <b>{{ arg.timeText }}</b>
-    <i>{{ arg.event.title }}</i>
-  </ng-template>
-</full-calendar>
+<div class="go_back">
+  <a routerLink="/project_list" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour à mes
+    projets</a>
 </div>
 
+<app-bloc-header-main class="bloc" image="images/planning.jpg" subtitle="PLANNING"
+  title="Suivi du status de mes tâches "
+  content="Une vue d'ensemble sur votre planning interactif. Modifier vos tâches en un clin d'oeil.">
+</app-bloc-header-main>
+
+
+<div class="container-main">
+  <div class="btn-group">
+    <button [routerLink]="['/kanban', projectId]">Vue kanban</button>
+  </div>
+  <full-calendar class="calendar" [options]="calendarOptions()">
+    <ng-template #eventContent let-arg>
+      <div class="fc-custom-event-content" [style.background-color]="arg.event.extendedProps.bgColor"
+        [style.border-color]="arg.event.extendedProps.borderColor" [style.color]="arg.event.extendedProps.textColor">
+        <b class="event-time">{{ arg.timeText }}</b>
+        <b><i>{{ arg.event.title | uppercase}}</i></b>
+      </div>
+    </ng-template>
+  </full-calendar>
+</div>
