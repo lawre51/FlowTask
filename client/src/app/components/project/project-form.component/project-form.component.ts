@@ -86,7 +86,6 @@ export class ProjectFormComponent implements OnInit {
 
       //renvoie orgMember()->candidateMembers(): tous les membres de l'organization
       this.organizationService.getOrgMembers(project.orgId._id);
-      console.log('RESULT', project)
     });
 
     // Quand les membres du projet arrivent, on préremplit le FormArray (moi inclus)
@@ -137,7 +136,7 @@ export class ProjectFormComponent implements OnInit {
     } else {
       // Lors de la création, on reset le signal activeProjectId, les membres de l'organisation et le formulaire.
       this.projectService.resetActiveProject();//=>this.activeProjectId.set(null);
-      this.organizationService.resetActiveOrg();//=>this.activeOrgId.set(null);
+      this.organizationService.resetActiveOrg();//=>this.activeOrgId.set(null);=>renvoie Org[]
       this.projectForm.reset();
 
       this.projectForm.get('orgId')?.valueChanges.subscribe((orgId) => {

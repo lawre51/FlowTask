@@ -10,6 +10,8 @@ const getOrgMembers = async (req, res) => {
       .populate('userId', 'firstname lastname email function')
       .lean();
 
+    //Pas de mise en cache cette liste de membres par le client, car elle peut changer à tout moment (révocation, changement de rôle, etc.)    
+    res.set('Cache-Control', 'no-store');
     res.status(200).json(members);
   } catch (error) {
     res.status(500).json({ error: error.message });

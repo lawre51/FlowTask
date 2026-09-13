@@ -11,6 +11,12 @@
   </div>
   }
 
+  @if (isLoading() === 'loading') {
+  <button disabled>Chargement...</button>
+  } @else {
+  <button (click)="viewProject()" [style.opacity]="user() ? 1 : 0.4">{{ btnName() }}</button>
+  }
+
   <section>
     <div class="section_head">
       <p class="section_title">Une manière <span class="animated">simple</span> de gérer vos projets seul ou en équipe
@@ -25,12 +31,14 @@
           <span class="section-card-text">PLANIFIEZ SIMPLEMENT VOS TRAVAUX </span>
         </div>
         <div class="section-card">
-          <img id="collaborate" ngSrc="images/collaborate.webp" alt="Travaille en équipe" width="200" height="200" priority>
+          <img id="collaborate" ngSrc="images/collaborate.webp" alt="Travaille en équipe" width="200" height="200"
+            priority>
           <span class="section-card-text">COLLABOREZ AVEC VOTRE ÉQUIPE EFFICACEMENT</span>
         </div>
       </div>
     </div>
   </section>
+
 
   <section class="promotion_main">
     <div class="section_promotion">
@@ -41,13 +49,12 @@
       </div>
       <div class="promotion">
         FLOWTASK, un outil souple pour s'adapter à vos besoins
-        <button>Créez votre compte</button>
+        <button routerLink="/users/signup">Créez votre compte</button>
       </div>
     </div>
     <div class="section_promotion">
       <div class="promotion_left">
         Gagnez en performance dans vos projets avec FLOWTASK
-        <button (click)="viewProject()" [style.opacity]="user() ? 1 : 0.4">Mes projets</button>
       </div>
       <div class="text_promotion">
         <p>Kanban et planning intéractifs. Visualisez, plannifiez toutes vos tâches d'un coup.</p>
@@ -110,6 +117,3 @@
   </div>
 
 </div>
-
-
-

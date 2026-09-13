@@ -20,10 +20,6 @@ export class SidebarComponent {
     this.isOpen.set(!this.isOpen());
   }
 
-  signout() {
-    this.authService.clearUser();
-  }
-
   createProject() {
     this.router.navigate(['/project']);
   }
@@ -42,6 +38,11 @@ export class SidebarComponent {
     if (!target.closest('.sidebar') || target.closest('li')) {
       this.isOpen.set(false);
     }
+  }
+
+  signout() {
+    this.authService.clearUser();
+    this.router.navigate(['/'])
   }
 }
 

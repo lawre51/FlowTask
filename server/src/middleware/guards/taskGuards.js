@@ -1,12 +1,17 @@
 // guards/taskGuards.js
+/* 
+  Fonction loadTask()
+  1. vérifie que l'id est valid sinon err 400
+  2. appelle findById 
+  3. vérifie que le résultat n'est pas vide, sinon err 404
+  Factorisé car réutilisé par les 3 guards.
+*/
+
+
 const mongoose = require('mongoose');
 const Task = require('../../models/task.model');
 const ProjectMember = require('../../models/projectMember.model');
 
-/**
- * Charge la tâche depuis taskId (params). Lève 400 si l'id est invalide,
- * 404 si la tâche n'existe pas. Factorisé car réutilisé par les 3 guards.
- */
 async function loadTask(taskId) {
   if (!mongoose.Types.ObjectId.isValid(taskId)) {
     const err = new Error('Identifiant de tâche invalide.');
