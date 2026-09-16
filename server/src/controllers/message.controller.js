@@ -62,11 +62,13 @@ exports.createMessage = async (req, res) => {
     try {
         const projectId = req.params.id;
         const senderId = req.user._id;
-        const { content, receivers } = req.body;
+        const { content, receivers, parentMessage } = req.body;
 
         if (!content || !content.trim()) {
             return res.status(400).json({ message: 'Le contenu du message est requis.' });
         }
+
+        
 
         const validReceivers = await validateReceivers(receivers, projectId, senderId);
 
@@ -74,7 +76,8 @@ exports.createMessage = async (req, res) => {
             sender: senderId,
             receivers: validReceivers.map(userId => ({ userId })),
             content: content.trim(),
-            project: projectId
+            project: projectId,
+            parentMessage: parentMessage || null
         });
 
         await message.save();
@@ -169,13 +172,15 @@ exports.markMessageAsRead = async (req, res) => {
 
 /**
  * GET /messages/received
+ * Alimente la liste globale et les badges par projet (ne liste que les messages racine pour éviter les doublons).
  */
 exports.getReceivedMessages = async (req, res) => {
     try {
         const userId = req.user._id;
 
         const messages = await Message.find({
-            'receivers.userId': userId
+            'receivers.userId': userId,
+            parentMessage: null
         })
             .sort({ createdAt: -1 })
             .populate('sender', 'firstname lastname email')
@@ -214,6 +219,38 @@ exports.getSentMessages = async (req, res) => {
     } catch (error) {
         console.error('Erreur getSentMessages:', error);
         return res.status(500).json({ message: 'Erreur serveur lors de la récupération des messages envoyés.' });
+    }
+};
+
+//Charge les messages racines et ses réponses.
+/*S'exécute quand l'utilisateur clique sur un message (reçu ou envoyé) pour afficher la discussion 
+complète avec toutes ses réponses chronologiques.*/
+exports.getMessageThread = async (req, res) => {
+    try {
+        const { messageId } = req.params;
+
+        // Récupération du message initial
+        const parent = await Message.findById(messageId)
+            .populate('sender', 'firstname lastname email')
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name');
+
+        if (!parent) {
+            return res.status(404).json({ message: 'Message introuvable.' });
+        }
+
+        // Récupération de toutes les réponses liées à ce message
+        const replies = await Message.find({ parentMessage: messageId })
+            .populate('sender', 'firstname lastname email')
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name')
+            .sort({ createdAt: 1 });
+
+        return res.status(200).json({ parent, replies });
+
+    } catch (error) {
+        console.error('Erreur getMessageThread:', error);
+        return res.status(500).json({ message: 'Erreur serveur lors du chargement de la discussion.' });
     }
 };
 

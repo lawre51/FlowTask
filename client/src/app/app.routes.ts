@@ -12,6 +12,7 @@ import { ProjectListComponent } from './components/project/project-list.componen
 import { TasksAssignedByManagerComponent } from './components/tasks-assigned-by-manager/tasks-assigned-by-manager';
 import { CalendarComponent } from './components/calendar/calendar';
 import { MessageForm } from './components/message/message-form';
+import { MessagesListComponent } from './components/message/messages-list';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -44,5 +45,7 @@ export const routes: Routes = [
   {
     path: 'change-password/:token',
     loadComponent: () => import('./components/reset-password/reset-password').then(m => m.ChangePasswordComponent)
-  }
+  },
+
+  { path: 'messages', component: MessagesListComponent }
 ];

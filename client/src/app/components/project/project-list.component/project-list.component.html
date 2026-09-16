@@ -9,6 +9,12 @@
   [subtitle]="user()?.firstname + ' ' + user()?.lastname ">
 </app-bloc-header>
 
+@if (totalUnread() > 0) {
+  <a [routerLink]="['/messages']" class="global-unread-badge">
+    <span class="badge-unread">{{ totalUnread() }} message(s) non lu(s) au total</span>
+  </a>
+}
+
 <div class="button-project">
   <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
     <div class="inner">
@@ -48,8 +54,10 @@
         <tr>
           <td>{{ project.name }}
             @if ((unreadCounts()[project._id] ) > 0) {
-            <span class="badge-unread">{{ unreadCounts()[project._id] }}</span>
-            }
+            <!--<a [routerLink]="['/messages']" [queryParams]="{ projectId: project._id }">-->
+              <span class="badge-unread">{{ unreadCounts()[project._id] }}</span>
+            <!--</a>-->
+          }
           </td>
           <td>{{ project.myRole }}</td>
           <td> {{ project.orgId?.name }}</td>
@@ -72,9 +80,11 @@
     @for (project of projects(); track project._id) {
     <div class="card">
       @if ((unreadCounts()[project._id] ) > 0) {
-        <div class="notification">
+      <div class="notification">
+        <!--<a [routerLink]="['/messages']" [queryParams]="{ projectId: project._id }">-->
           <span class="badge-unread">{{ unreadCounts()[project._id] }} message(s) reçu(s)</span>
-        </div>
+        <!--</a>-->
+      </div>
       }
       <p><strong>{{ project.name }}</strong></p>
       <p class="italic">Rôle: {{ project.myRole }}</p>

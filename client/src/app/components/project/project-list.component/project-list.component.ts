@@ -40,6 +40,11 @@ export class ProjectListComponent {
 
   //lecture du signal du service: les messages non lus.
   public unreadCounts = this.messageService.unreadReceivedCountByProject;
+  //Totalise
+  totalUnread = computed(() => {
+    const counts = this.unreadCounts();
+    return Object.values(counts).reduce((acc, count) => acc + count, 0);
+  });
 
   // Index calculé automatiquement dès que le projet sélectionné ou la liste change
   selectedIndex = computed(() => {
@@ -59,7 +64,6 @@ export class ProjectListComponent {
 
 
   constructor() {
-
     // Gestion automatique des erreurs HTTP remontées par rxResource
 
     //Erreur de rxRessource en cas de recherche des projets de l'user

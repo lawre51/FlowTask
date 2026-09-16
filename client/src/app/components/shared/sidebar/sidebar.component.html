@@ -9,13 +9,13 @@
           <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Gérer mes organisations</a></li>
           <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">Mon profil</a></li>
           <li>
-            <img src="/icones/message reçu.png"><a [routerLink]="">Voir mes messages reçus</a>
+            <img src="/icones/message reçu.png"><a routerLink="/messages" [queryParams]="{ folder: 'received' }">Voir mes messages reçus</a>
             @if (totalUnreadReceived() > 0) {
             <span class="badge-unread">{{ totalUnreadReceived() }}</span>
             }
           </li>
           <li>
-            <img src="/icones/message sender.png"><a [routerLink]="">Voir mes messages envoyés</a>
+            <img src="/icones/message sender.png"><a routerLink="/messages">Voir mes messages envoyés</a>
             @if (totalSent() > 0) {
             <span class="badge-sent">{{ totalSent() }}</span>
             }
