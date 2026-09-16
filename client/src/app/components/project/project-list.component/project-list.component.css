@@ -1,3 +1,4 @@
+
 .go_back{
   margin: 0 auto;
   text-decoration: none;
@@ -38,4 +39,28 @@
 
 .italic{
   font-style: italic;
+}
+
+.notification{
+  margin: 0 auto;
+  position: relative;
+  top: -20px;
+}
+
+.badge-unread {
+  background-color: #c04141 ;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 2px 7px;
+  border-radius: 50px;
+  display: inline-block;
+  vertical-align: middle;
+  transition: 0.3s ease-in;
+}
+
+.badge-unread:hover {
+  background-color: white;
+  color: #c04141;
+  border: 1px solid #c04141;
 }

@@ -1,7 +1,8 @@
-import { Component, signal, inject, HostListener } from '@angular/core';
+import { Component, signal, inject, HostListener, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
+import { MessageService } from '../../../services/message.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,6 +14,8 @@ import { AuthService } from '../../../services/auth.service';
 export class SidebarComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private messageService = inject(MessageService);
+
   user = this.authService.currentUser;
   isOpen = signal(false);
 
@@ -43,6 +46,32 @@ export class SidebarComponent {
   signout() {
     this.authService.clearUser();
     this.router.navigate(['/'])
+  }
+
+  // Total global des messages reçus NON LUS (tous projets confondus)
+  totalUnreadReceived = computed(() => {
+    const counts = this.messageService.unreadReceivedCountByProject();
+    /*
+    Object.values(counts), counts est un objet qui contient le nombre de messages par projet { "projet_A": 2, "projet_B": 3 }.
+    reduce: parcours le tableau (2,3]) pour add les nombres
+    3 params: acc: accumulateur, count et 0 valeur de départ.
+    */
+    return Object.values(counts).reduce((acc, count) => acc + count, 0);
+  });
+
+  // Total global des messages ENVOYÉS (tous projets confondus)
+  totalSent = computed(() => {
+    const counts = this.messageService.sentCountByProject();
+    return Object.values(counts).reduce((acc, count) => acc + count, 0);
+  });
+
+  constructor() {
+    // Rafraîchit les messages quand l'utilisateur est connecté
+    effect(() => {
+      if (this.user()) {
+        this.messageService.reloadAll();
+      }
+    });
   }
 }
 

@@ -17,7 +17,7 @@ async function validateReceivers(receiverIds, projectId, senderId) {
         throw err;
     }
 
-    //set: élimine les doublons.
+    //set: élimine les doublons et le sender.
     const uniqueIds = [...new Set(receiverIds.map(id => id.toString()))]
         .filter(id => id !== senderId.toString());
 
@@ -81,7 +81,8 @@ exports.createMessage = async (req, res) => {
 
         const populatedMessage = await Message.findById(message._id)
             .populate('sender', 'firstname lastname email')
-            .populate('receivers.userId', 'firstname lastname email');
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name');
 
         return res.status(201).json(populatedMessage);
 
@@ -97,69 +98,6 @@ exports.createMessage = async (req, res) => {
     }
 };
 
-// ---------------------------------------------------------------------------
-// UPDATE
-// ---------------------------------------------------------------------------
-
-/**
- * PUT /messages/:messageId
- * Guard isMessageSender : req.message déjà chargé, auteur déjà vérifié.
- * Whitelist stricte : sender, receivers, project ne sont JAMAIS acceptés depuis req.body.
- */
-exports.updateMessage = async (req, res) => {
-    try {
-        const message = req.message;//fournit par le guard.
-        const { content } = req.body;
-
-        if (!content || !content.trim()) {
-            return res.status(400).json({ message: 'Le contenu du message est requis.' });
-        }
-
-        message.content = content.trim();
-        await message.save();
-
-        const populatedMessage = await Message.findById(message._id)
-            .populate('sender', 'firstname lastname email')
-            .populate('receivers.userId', 'firstname lastname email');
-
-        return res.status(200).json(populatedMessage);
-
-    } catch (error) {
-        console.error('Erreur updateMessage:', error);
-        if (error.status) {
-            return res.status(error.status).json({ message: error.message });
-        }
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({ message: error.message });
-        }
-        return res.status(500).json({ message: 'Erreur serveur lors de la modification du message.' });
-    }
-};
-
-// ---------------------------------------------------------------------------
-// DELETE
-// ---------------------------------------------------------------------------
-
-/**
- * DELETE /messages/:messageId
- * Guard isMessageSender : req.message déjà chargé.
- */
-exports.deleteMessage = async (req, res) => {
-    try {
-        const message = req.message;
-        await Message.deleteOne({ _id: message._id });
-        return res.status(200).json({ message: 'Message supprimé avec succès.' });
-
-    } catch (error) {
-        console.error('Erreur deleteMessage:', error);
-        if (error.status) {
-            return res.status(error.status).json({ message: error.message });
-        }
-        return res.status(500).json({ message: 'Erreur serveur lors de la suppression du message.' });
-    }
-
-};
-    
 
 /**
  * GET /projects/:id/messages/mine
@@ -177,7 +115,8 @@ exports.getMyMessagesByProject = async (req, res) => {
         })
             .sort({ createdAt: -1 })
             .populate('sender', 'firstname lastname email')
-            .populate('receivers.userId', 'firstname lastname email');
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name');
 
         return res.status(200).json(messages);
 
@@ -207,7 +146,12 @@ exports.markMessageAsRead = async (req, res) => {
             await message.save();
         }
 
-        return res.status(200).json(message);
+        const populatedMessage = await Message.findById(message._id)
+            .populate('sender', 'firstname lastname email')
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name');
+
+        return res.status(200).json(populatedMessage);
 
     } catch (error) {
         console.error('Erreur markMessageAsRead:', error);
@@ -216,4 +160,61 @@ exports.markMessageAsRead = async (req, res) => {
         }
         return res.status(500).json({ message: 'Erreur serveur lors du marquage du message.' });
     }
+
 };
+
+// ---------------------------------------------------------------------------
+// Obtenir tous les messages reçus tout projets confondus
+// ---------------------------------------------------------------------------
+
+/**
+ * GET /messages/received
+ */
+exports.getReceivedMessages = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        const messages = await Message.find({
+            'receivers.userId': userId
+        })
+            .sort({ createdAt: -1 })
+            .populate('sender', 'firstname lastname email')
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name');
+
+        return res.status(200).json(messages);
+
+    } catch (error) {
+        console.error('Erreur getReceivedMessages:', error);
+        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des messages reçus.' });
+    }
+};
+
+// ---------------------------------------------------------------------------
+// Obtenir tous les messages envoyés tout projets confondus
+// ---------------------------------------------------------------------------
+
+/**
+ * GET /messages/sent
+ */
+exports.getSentMessages = async (req, res) => {
+    try {
+        const userId = req.user._id;
+
+        const messages = await Message.find({
+            sender: userId
+        })
+            .sort({ createdAt: -1 })
+            .populate('sender', 'firstname lastname email')
+            .populate('receivers.userId', 'firstname lastname email')
+            .populate('project', 'name');
+
+        return res.status(200).json(messages);
+
+    } catch (error) {
+        console.error('Erreur getSentMessages:', error);
+        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des messages envoyés.' });
+    }
+};
+
+

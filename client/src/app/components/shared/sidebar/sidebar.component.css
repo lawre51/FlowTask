@@ -96,6 +96,22 @@
   border-radius: 8px;
 }
 
+.badge-unread, .badge-sent {
+  background-color:#c04141;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 2px 7px;
+  border-radius: 50px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.badge-unread:hover, .badge-sent:hover{
+  background-color: white;
+  color: #c04141;
+  border: 1px solid #c04141;
+}
 
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) { }

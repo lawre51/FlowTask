@@ -1,14 +1,15 @@
 import { AuthService } from './../../../services/auth.service';
-import { Component, inject, input, signal, computed, effect } from '@angular/core';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../../services/project.service';
+import { MessageService } from '../../../services/message.service';
 import { Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
 import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
 import { NotificationService } from '../../../services/NotificationService';
 import { BlocHeaderComponent } from '../../bloc-header.component/bloc-header.component';
-import { BlocHeaderMainComponent} from '../../bloc-header-main.component/bloc-header-main.component';
+import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-header-main.component';
 
 
 @Component({
@@ -20,6 +21,7 @@ import { BlocHeaderMainComponent} from '../../bloc-header-main.component/bloc-he
 })
 export class ProjectListComponent {
   public projectService = inject(ProjectService);
+  public messageService = inject(MessageService);
   private notificationService = inject(NotificationService);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -36,6 +38,9 @@ export class ProjectListComponent {
   // État interne pour la gestion de la modale
   selectedProject = signal<Project | null>(null);
 
+  //lecture du signal du service: les messages non lus.
+  public unreadCounts = this.messageService.unreadReceivedCountByProject;
+
   // Index calculé automatiquement dès que le projet sélectionné ou la liste change
   selectedIndex = computed(() => {
     const current = this.selectedProject();
@@ -51,7 +56,10 @@ export class ProjectListComponent {
   // Les membres du projet actuellement ouvert dans la modale (chargés à la demande) ou l'erreur
   projectMembers = this.projectService.projectMembers;//Utilisé dans le html
 
+
+
   constructor() {
+
     // Gestion automatique des erreurs HTTP remontées par rxResource
 
     //Erreur de rxRessource en cas de recherche des projets de l'user
@@ -83,6 +91,7 @@ export class ProjectListComponent {
       const currentUser = this.authService.currentUser();;
       if (currentUser && currentUser._id) {
         this.projectService.getMyProjects();
+        this.messageService.reloadAll();
       }
     });
 
@@ -122,7 +131,7 @@ export class ProjectListComponent {
   // 3. Passage en asynchrone pour attendre la confirmation de suppression de l'API
   async deleteProject(id: string) {
     if (!confirm('Vous allez supprimer un projet dont vous êtes seul manager. Toutes vos tâches seront également supprimées. Voulez-vous vraiment supprimer ce projet ?')) {
-    return;
+      return;
     }
     try {
       await this.projectService.deleteProject(id);

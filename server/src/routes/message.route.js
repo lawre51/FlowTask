@@ -2,15 +2,19 @@
 const router = require('express').Router();
 const messageController = require('../controllers/message.controller');
 const isProjectMember = require('../middleware/guards/isProjectMember');
-const { isMessageSender, isMessageReceiver } = require('../middleware/guards/messageGuards');
+const { isMessageReceiver } = require('../middleware/guards/messageGuards');
 const { requireAuth } = require('../middleware/guards/auth.middleware');
-const { createMessageValidator, updateMessageValidator } = require('../middleware/Validators/messageValidator');
+const { createMessageValidator} = require('../middleware/Validators/messageValidator');
 
-router.post('/projects/:id/messages', requireAuth, isProjectMember, createMessageValidator, messageController.createMessage);
+
+// ─── ROUTES GLOBALES (rxResource) ─────────────────────────
+router.get('/messages/received', requireAuth, messageController.getReceivedMessages);
+router.get('/messages/sent', requireAuth, messageController.getSentMessages);
+
+// ─── ROUTES PAR PROJET ET ACTIONS ──────────────────────────
 router.get('/projects/:id/messages/mine', requireAuth, isProjectMember, messageController.getMyMessagesByProject);
+router.post('/projects/:id/messages', requireAuth, isProjectMember, createMessageValidator, messageController.createMessage);
 
-router.put('/messages/:messageId', requireAuth, isMessageSender, updateMessageValidator, messageController.updateMessage);
-router.delete('/messages/:messageId', requireAuth, isMessageSender, messageController.deleteMessage);
 router.patch('/messages/:messageId/read', requireAuth, isMessageReceiver, messageController.markMessageAsRead);
 
 module.exports = router;

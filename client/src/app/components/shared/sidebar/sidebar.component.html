@@ -6,8 +6,20 @@
         <ul>
           <br><br>
           <p>MES INFORMATIONS PERSONNELLES</p>
-            <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Gérer mes organisations</a></li>
-            <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">Mon profil</a></li>
+          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Gérer mes organisations</a></li>
+          <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">Mon profil</a></li>
+          <li>
+            <img src="/icones/message reçu.png"><a [routerLink]="">Voir mes messages reçus</a>
+            @if (totalUnreadReceived() > 0) {
+            <span class="badge-unread">{{ totalUnreadReceived() }}</span>
+            }
+          </li>
+          <li>
+            <img src="/icones/message sender.png"><a [routerLink]="">Voir mes messages envoyés</a>
+            @if (totalSent() > 0) {
+            <span class="badge-sent">{{ totalSent() }}</span>
+            }
+          </li>
           <hr>
           <p>MES PROJETS </p>
           <li><img src="/icones/projet.png"><a routerLink="/project_list">Projets</a></li>
@@ -17,7 +29,7 @@
           <hr>
           <p>ECHANGER ENTRE MEMBRES</p>
           <li><img src="/icones/alerte.png"><a routerLink=''>Créer une alerte</a></li>
-          <li><img src="/icones/email.png"><a routerLink=''>Envoyer un message</a></li>
+          <li><img src="/icones/email.png"><a routerLink='/message'>Envoyer un message</a></li>
           <hr>
           <!--<p>AFFICHAGE</p>
           <li><img src="/icones/kanban.png"><a routerLink="/kanban">Vue Kanban</a></li>

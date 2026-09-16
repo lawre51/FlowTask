@@ -11,6 +11,7 @@ import { authGuard } from './guards/auth.guard';
 import { ProjectListComponent } from './components/project/project-list.component/project-list.component';
 import { TasksAssignedByManagerComponent } from './components/tasks-assigned-by-manager/tasks-assigned-by-manager';
 import { CalendarComponent } from './components/calendar/calendar';
+import { MessageForm } from './components/message/message-form';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -27,6 +28,9 @@ export const routes: Routes = [
   { path: 'project/:id/edit', canActivate: [authGuard], component: ProjectFormComponent },
 
   { path: 'project_list', component: ProjectListComponent},
+
+  { path: 'message', canActivate: [authGuard], component: MessageForm },
+  { path: 'message/:id/edit', canActivate: [authGuard], component: MessageForm },
 
   { path: 'kanban/:projectId', canActivate: [authGuard], component: KanbanComponent },
   { path: 'tasks-assigned-by-manager/:projectId', canActivate: [authGuard], component: TasksAssignedByManagerComponent },
