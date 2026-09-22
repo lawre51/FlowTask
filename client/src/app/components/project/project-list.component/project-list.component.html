@@ -10,9 +10,16 @@
 </app-bloc-header>
 
 @if (totalUnread() > 0) {
-  <a [routerLink]="['/messages']" class="global-unread-badge">
-    <span class="badge-unread">{{ totalUnread() }} message(s) non lu(s) au total</span>
+  <div class="global-unread-badge-container">
+    <a [routerLink]="['/messages']" class="global-unread-badge">
+    @if(totalUnread()=== 1) {
+    <span class="badge-unread">{{ totalUnread() }} message non lu</span>
+    } @else {
+      <span class="badge-unread">{{ totalUnread() }} messages non lus</span>
+    }
   </a>
+  </div>
+
 }
 
 <div class="button-project">
@@ -82,7 +89,7 @@
       @if ((unreadCounts()[project._id] ) > 0) {
       <div class="notification">
         <!--<a [routerLink]="['/messages']" [queryParams]="{ projectId: project._id }">-->
-          <span class="badge-unread">{{ unreadCounts()[project._id] }} message(s) reçu(s)</span>
+          <span class="badge-unread-project">{{ unreadCounts()[project._id] }} <i class="fa-regular fa-envelope"></i></span>
         <!--</a>-->
       </div>
       }

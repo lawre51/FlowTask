@@ -1,6 +1,7 @@
 <div class="container-main">
   <h2>Mes messages reçus</h2>
 
+   @if (!isModalOpen()) {
   <!-- LISTE DES MESSAGES -->
   <div class="messages-list">
     @for (msg of messages(); track msg._id) {
@@ -26,7 +27,7 @@
     <p class="empty-state">Aucun message reçu pour le moment.</p>
     }
   </div>
-
+  }
   <!-- MODALE LECTURE SEULE (FIL DE DISCUSSION) -->
   @if (isModalOpen()) {
   <div class="modal-overlay" (click)="closeModal()">
@@ -83,7 +84,6 @@
           Répondre
         </button>
       </div>
-
     </div>
   </div>
   }

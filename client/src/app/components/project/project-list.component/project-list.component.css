@@ -13,6 +13,12 @@
   padding: 20px;
 }
 
+.global-unread-badge-container{
+  margin-bottom: 20px;
+  margin-top: -62px;
+  margin-left: 30px;
+}
+
 .button-project{
   display: flex;
   justify-content: center;
@@ -47,7 +53,7 @@
   top: -20px;
 }
 
-.badge-unread {
+.badge-unread, .badge-unread-project {
   background-color: #c04141 ;
   color: #ffffff;
   font-size: 0.75rem;

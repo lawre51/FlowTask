@@ -48,15 +48,16 @@
 /* Modale */
 .modal-overlay {
   position: fixed;
-  top: 400px;
+  top: 468px;
   left: 50%;
   width: 100vw;
-  height: 50vh;
+  height: auto;
   background: white;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  padding: 20px 0;
 }
 
 .modal-content {
@@ -81,6 +82,11 @@
 .modal-body {
   padding: 1rem;
   overflow-y: auto;
+}
+
+.modal-footer{
+  display: flex;
+  justify-content: space-around;
 }
 
 .thread-message {
@@ -147,6 +153,10 @@
   .container-main{
     width: 90vw;
   }
+
+  .modal-overlay {
+  top: 300px;
+}
  }
 
 /* 4. Mobile */
