@@ -3,6 +3,8 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MessageService, Message, MessageThread } from '../../services/message.service';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-messages-list',
@@ -14,6 +16,7 @@ import { FormsModule } from '@angular/forms';
 export class MessagesListComponent {
   public messageService = inject(MessageService);
   public authService = inject(AuthService);
+  private router = inject(Router);
 
   // Signal pour alimenter la liste (messages reçus du rxResource)
   readonly messages = this.messageService.receivedMessages;
@@ -53,6 +56,15 @@ export class MessagesListComponent {
     this.activeThread.set(null);
   }
 
+  // Répondre : calcule les infos du fil, ferme la modale, ouvre le formulaire d'envoi
+  replyToThread(thread: MessageThread | null): void {
+    if (!thread) return;
+
+    this.messageService.prepareReply(thread);
+    this.closeModal();
+    this.router.navigate(['/message']);
+  }
+
   // Helper pour extraire le nom du projet (objet ou string)
   getProjectName(project: any): string {
     return typeof project === 'object' ? project?.name || 'Projet' : 'Projet';
@@ -60,6 +72,9 @@ export class MessagesListComponent {
 
   //Badge sur la liste des messages
   isCurrentReceiverRead(message: Message): boolean {
-  return message.receivers[0]?.isRead ?? false;
-}
+    const currentUserId = this.authService.currentUser()?._id;
+    return message.receivers.find(r => r.userId._id === currentUserId)?.isRead ?? false;
+  }
+
+
 }

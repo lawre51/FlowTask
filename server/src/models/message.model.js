@@ -35,6 +35,14 @@ const messageSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Message',
         default: null
+    },
+    // Toujours le premier message du fil (copié depuis le parent à la création).
+    // Permet de retrouver toute la discussion en une seule requête même si
+    // parentMessage forme une chaîne à plusieurs niveaux (fil imbriqué).
+    rootMessage: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Message',
+        default: null
     }
 }, {
     timestamps: true

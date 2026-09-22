@@ -16,6 +16,7 @@ const createMessageValidator = (req, res, next) => {
     content: 'required|string|minLength:1|maxLength:5000',
     receivers: 'required|array|minLength:1',
     'receivers.*': 'string',
+    parentMessage: 'string', // optionnel : présent seulement pour une réponse
   });
 
   formIsValid.check().then((matched) => {

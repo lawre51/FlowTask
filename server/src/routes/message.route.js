@@ -2,7 +2,7 @@
 const router = require('express').Router();
 const messageController = require('../controllers/message.controller');
 const isProjectMember = require('../middleware/guards/isProjectMember');
-const { isMessageReceiver } = require('../middleware/guards/messageGuards');
+const { isMessageReceiver, isMessageParticipant } = require('../middleware/guards/messageGuards');
 const { requireAuth } = require('../middleware/guards/auth.middleware');
 const { createMessageValidator} = require('../middleware/Validators/messageValidator');
 
@@ -10,7 +10,7 @@ const { createMessageValidator} = require('../middleware/Validators/messageValid
 // ─── ROUTES GLOBALES (rxResource) ─────────────────────────
 router.get('/messages/received', requireAuth, messageController.getReceivedMessages);
 router.get('/messages/sent', requireAuth, messageController.getSentMessages);
-router.get('/:messageId/thread',requireAuth, messageController.getMessageThread);
+router.get('/:messageId/thread',requireAuth, isMessageParticipant, messageController.getMessageThread);
 
 // ─── ROUTES PAR PROJET ET ACTIONS ──────────────────────────
 router.get('/projects/:id/messages/mine', requireAuth, isProjectMember, messageController.getMyMessagesByProject);

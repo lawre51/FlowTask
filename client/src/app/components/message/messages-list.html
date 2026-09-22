@@ -74,12 +74,14 @@
           <p class="no-replies">Aucune réponse dans ce fil pour l'instant.</p>
           }
         </div>
-
         }
       </div>
 
       <div class="modal-footer">
         <button class="btn-secondary" (click)="closeModal()">Fermer</button>
+        <button class="btn-primary" [disabled]="!activeThread()" (click)="replyToThread(activeThread())">
+          Répondre
+        </button>
       </div>
 
     </div>

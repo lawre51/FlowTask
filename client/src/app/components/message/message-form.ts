@@ -11,7 +11,7 @@ import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ProjectService } from '../../services/project.service';
-import { MessageService } from '../../services/message.service';
+import { MessageService, ReplyPrefill } from '../../services/message.service';
 import { NotificationService } from '../../services/NotificationService';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 
@@ -36,6 +36,10 @@ export class MessageForm implements OnInit {
   submitted = signal(false);
   //messageId = signal<string | null>(null);
   myId = this.authService.currentUser()?._id;
+
+  // Mode réponse : renseigné si on arrive depuis "Répondre" dans messages-list
+  parentMessageId: string | null = null;
+  private pendingReceiverIds: string[] | null = null;
 
   // Mes projets (select, création uniquement)
   myProjects = this.projectService.myProjects;
@@ -64,6 +68,21 @@ export class MessageForm implements OnInit {
         this.notificationService.error(message);
       }
     });
+
+
+    // Pré-coche les destinataires suggérés (mode réponse) dès que la liste des
+    // membres du projet est disponible. Ne s'exécute qu'une fois : pendingReceiverIds
+    // est vidé juste après, pour ne pas re-cocher si l'utilisateur décoche ensuite.
+    effect(() => {
+      const members = this.candidateMembers();
+      if (members && this.pendingReceiverIds) {
+        const idsToCheck = this.pendingReceiverIds;
+        this.pendingReceiverIds = null;
+        idsToCheck
+          .filter(id => members.some(m => m.userId._id === id))
+          .forEach(id => this.toggleReceiver(id));
+      }
+    });
   }
 
 
@@ -80,6 +99,17 @@ export class MessageForm implements OnInit {
         this.projectService.getProjectById(projectId);//Définit candidateMembers
       }
     });
+
+
+    const reply: ReplyPrefill | null = this.messageService.consumeReplyPrefill();
+    if (reply) {
+      this.parentMessageId = reply.parentMessageId;
+      this.pendingReceiverIds = reply.suggestedReceiverIds;
+      // setValue déclenche le subscribe ci-dessus : charge les membres du bon projet.
+      this.messageForm.get('project')?.setValue(reply.projectId);
+      // Une réponse reste dans le projet du fil d'origine : projet non modifiable.
+      this.messageForm.get('project')?.disable();
+    }
   }
 
   get receivers(): FormArray {
@@ -106,9 +136,14 @@ export class MessageForm implements OnInit {
     const { project, content, receivers } = this.messageForm.getRawValue();
 
     try {
-      await this.messageService.createMessage(project, { content, receivers });
+      await this.messageService.createMessage(project, {
+        content,
+        receivers,
+        ...(this.parentMessageId ? { parentMessage: this.parentMessageId } : {}) });
       this.notificationService.success('Message envoyé avec succès !');
-      this.router.navigate(['/messages/mine']);
+      // Une réponse ramène vers la liste des messages reçus (contexte de départ) ;
+      // un nouveau message garde le comportement existant.
+      this.router.navigate([this.parentMessageId ? '/messages' : '/messages/mine']);
     } catch (err: any) {
       this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!");
     }

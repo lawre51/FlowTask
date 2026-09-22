@@ -50,6 +50,52 @@ async function validateReceivers(receiverIds, projectId, senderId) {
     return uniqueIds;
 }
 
+/**
+ * Les destinataires sont fixés par le message racine. Appelée uniquement quand parentMessageId est fourni : 
+ * vérifie que ce parent existe et appartient au MÊME projet, calcule rootMessage (celui du parent, ou le parent lui-même 
+ * s'il est déjà la racine), puis va chercher les sender/receivers de la RACINE pour en déduire les destinataires 
+ * de cette réponse (tout le monde sauf l'auteur de la réponse).
+ */
+async function resolveReplyContext(parentMessageId, projectId, senderId) {
+    if (!mongoose.Types.ObjectId.isValid(parentMessageId)) {
+        const err = new Error('Identifiant de message parent invalide.');
+        err.status = 400;
+        throw err;
+    }
+
+    const parent = await Message.findById(parentMessageId).select('project rootMessage sender receivers');
+    if (!parent) {
+        const err = new Error('Message parent introuvable.');
+        err.status = 404;
+        throw err;
+    }
+    if (parent.project.toString() !== projectId.toString()) {
+        const err = new Error('Le message parent n\'appartient pas à ce projet.');
+        err.status = 400;
+        throw err;
+    }
+
+    const rootMessage = parent.rootMessage || parent._id;
+
+    // Le parent est déjà la racine (rootMessage null) : on a déjà son sender/receivers.
+    // Sinon (le parent est lui-même une réponse), il faut aller chercher la racine.
+    const root = parent.rootMessage
+        ? await Message.findById(rootMessage).select('sender receivers')
+        : parent;
+
+    const participantIds = new Set([
+        root.sender.toString(),
+        ...root.receivers.map(r => r.userId.toString())
+    ]);
+    participantIds.delete(senderId.toString());
+
+    return {
+        parentMessage: parent._id,
+        rootMessage,
+        receivers: Array.from(participantIds)
+    };
+}
+
 // ---------------------------------------------------------------------------
 // CREATE
 // ---------------------------------------------------------------------------
@@ -68,16 +114,19 @@ exports.createMessage = async (req, res) => {
             return res.status(400).json({ message: 'Le contenu du message est requis.' });
         }
 
-        
-
-        const validReceivers = await validateReceivers(receivers, projectId, senderId);
+        //une réponse hérite tout du fil (destinataires, racine); un nouveau message garde le choix manuel des destinataires 
+        // fait dans le formulaire.
+        const { parentMessage: resolvedParent, rootMessage, receivers: resolvedReceivers } = parentMessage
+            ? await resolveReplyContext(parentMessage, projectId, senderId)
+            : { parentMessage: null, rootMessage: null, receivers: await validateReceivers(receivers, projectId, senderId) };
 
         const message = new Message({
             sender: senderId,
-            receivers: validReceivers.map(userId => ({ userId })),
+            receivers: resolvedReceivers.map(userId => ({ userId })),
             content: content.trim(),
             project: projectId,
-            parentMessage: parentMessage || null
+            parentMessage: resolvedParent,
+            rootMessage
         });
 
         await message.save();
@@ -179,8 +228,7 @@ exports.getReceivedMessages = async (req, res) => {
         const userId = req.user._id;
 
         const messages = await Message.find({
-            'receivers.userId': userId,
-            parentMessage: null
+            'receivers.userId': userId
         })
             .sort({ createdAt: -1 })
             .populate('sender', 'firstname lastname email')
@@ -229,22 +277,27 @@ exports.getMessageThread = async (req, res) => {
     try {
         const { messageId } = req.params;
 
-        // Récupération du message initial
-        const parent = await Message.findById(messageId)
-            .populate('sender', 'firstname lastname email')
-            .populate('receivers.userId', 'firstname lastname email')
-            .populate('project', 'name');
+        if (!mongoose.Types.ObjectId.isValid(messageId)) {
+            return res.status(400).json({ message: 'Identifiant de message invalide.' });
+        }
 
-        if (!parent) {
+        const clicked = await Message.findById(messageId).select('rootMessage');
+        if (!clicked) {
             return res.status(404).json({ message: 'Message introuvable.' });
         }
 
-        // Récupération de toutes les réponses liées à ce message
-        const replies = await Message.find({ parentMessage: messageId })
+        const rootId = clicked.rootMessage || clicked._id;
+
+        const messages = await Message.find({
+            $or: [{ _id: rootId }, { rootMessage: rootId }]
+        })
             .populate('sender', 'firstname lastname email')
             .populate('receivers.userId', 'firstname lastname email')
             .populate('project', 'name')
             .sort({ createdAt: 1 });
+
+        const parent = messages.find(m => m._id.toString() === rootId.toString());
+        const replies = messages.filter(m => m._id.toString() !== rootId.toString());
 
         return res.status(200).json({ parent, replies });
 

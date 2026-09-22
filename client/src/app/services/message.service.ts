@@ -41,6 +41,13 @@ export interface MessageThread {
   replies: Message[];
 }
 
+// Infos calculées à partir d'un fil pour pré-remplir une réponse.
+export interface ReplyPrefill {
+  projectId: string;
+  parentMessageId: string;
+  suggestedReceiverIds: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class MessageService {
   private http = inject(HttpClient);
@@ -125,19 +132,63 @@ export class MessageService {
     return counts;
   });
 
-/************** Marquer un message comme lu ***************** */
-async markAsRead(messageId: string): Promise<Message> {
-  const res = await firstValueFrom(
-    this.http.patch<Message>(`${this.apiUrl}/messages/${messageId}/read`, {}, { withCredentials: true })
-  );
-  this.reloadAll();
-  return res;
-}
+  /************** Marquer un message comme lu ***************** */
+  async markAsRead(messageId: string): Promise<Message> {
+    const res = await firstValueFrom(
+      this.http.patch<Message>(`${this.apiUrl}/messages/${messageId}/read`, {}, { withCredentials: true })
+    );
+    this.reloadAll();
+    return res;
+  }
 
-/**** Méthode pour forcer le rafraîchissement des données (après envoi ou lecture)****/
-reloadAll(): void {
-  this.receivedResource.reload();
-  this.sentResource.reload();
-}
+  /**** Méthode pour forcer le rafraîchissement des données (après envoi ou lecture)****/
+  reloadAll(): void {
+    this.receivedResource.reload();
+    this.sentResource.reload();
+  }
+
+
+  /************** Pré-remplissage d'une réponse (boîte aux lettres vers message-form) ***************** */
+  private readonly _replyPrefill = signal<ReplyPrefill | null>(null);
+
+  /**
+   * Calcule project/parentMessage/destinataires suggérés à partir d'un fil, et les
+   * stocke pour que message-form les récupère au démarrage (consumeReplyPrefill).
+   * parentMessage vise TOUJOURS la racine du fil (thread.parent._id) : le fil est
+   * imbriqué côté modèle (chaque message garde son parent direct), mais on répond
+   * toujours "dans" la conversation entière, pas à un message précis.
+   */
+  prepareReply(thread: MessageThread): void {
+    const currentUserId = this.authService.currentUser()?._id;
+    if (!currentUserId) return;
+
+    const root = thread.parent;
+    const projectId = typeof root.project === 'object' ? root.project._id : root.project;
+
+    // Destinataires suggérés = tous les participants du fil (expéditeur + destinataires
+    // de chaque message), moi excepté. Ce sont des cases pré-cochées dans message-form,
+    // pas une liste figée : l'utilisateur pourra encore ajuster.
+    const participantIds = new Set<string>();
+    participantIds.add(root.sender._id);
+    root.receivers.forEach(r => participantIds.add(r.userId._id));
+    thread.replies.forEach(reply => {
+      participantIds.add(reply.sender._id);
+      reply.receivers.forEach(r => participantIds.add(r.userId._id));
+    });
+    participantIds.delete(currentUserId);
+
+    this._replyPrefill.set({
+      projectId,
+      parentMessageId: root._id,
+      suggestedReceiverIds: Array.from(participantIds)
+    });
+  }
+
+  /** À appeler par message-form au démarrage : récupère ET vide le pré-remplissage. */
+  consumeReplyPrefill(): ReplyPrefill | null {
+    const value = this._replyPrefill();
+    this._replyPrefill.set(null);
+    return value;
+  }
 
 }

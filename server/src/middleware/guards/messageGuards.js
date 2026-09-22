@@ -66,3 +66,29 @@ exports.isMessageReceiver = async (req, res, next) => {
     next(err);
   }
 };
+
+/**
+ * getMessageThread : autorisé pour l'auteur OU un destinataire du message cliqué
+ * (pas de vérif sur toute la discussion : si on a l'id du message, c'est qu'on l'a
+ * forcément reçu ou envoyé).
+ */
+exports.isMessageParticipant = async (req, res, next) => {
+  try {
+    const message = await loadMessage(req.params.messageId);
+    const userId = req.user._id;
+
+    const isSender = message.sender.toString() === userId.toString();
+    const isReceiver = message.receivers.some(r => r.userId.toString() === userId.toString());
+
+    if (!isSender && !isReceiver) {
+      const err = new Error('Vous n\'êtes pas autorisé à consulter cette discussion.');
+      err.status = 403;
+      throw err;
+    }
+
+    req.message = message;
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
