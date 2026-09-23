@@ -4,6 +4,7 @@ const Project = require('../models/project.model');
 const ProjectMember = require('../models/projectMember.model');
 const Membership = require('../models/membership.model');
 const Task = require('../models/task.model');
+const Message = require('../models/message.model');
 
 // CREATE — n'importe quel membre de l'organisation peut créer un projet.
 // orgId vient de req.membership (posé par le guard isOrgMember), jamais du body client.
@@ -122,8 +123,9 @@ const deleteProject = async (req, res) => {
       });
     }
 
-    // supprimer également les Task liées à ce projet, les projets membres et le projet lui-même.
+    // supprimer également les Task et messages liés à ce projet, les projets membres et le projet lui-même.
     await Task.deleteMany({ project: req.params.id }).session(session);
+    await Message.deleteMany({ project: req.params.id }).session(session);
     await ProjectMember.deleteMany({ projectId: req.params.id }).session(session);
     await Project.findByIdAndDelete(req.params.id).session(session);
 

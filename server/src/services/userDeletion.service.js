@@ -5,6 +5,7 @@ const User = require('../models/user.model');
 const ProjectMember = require('../models/projectMember.model');
 const Project = require('../models/project.model');
 const Task = require('../models/task.model');
+const Message = require('../models/message.model');
 
 /**
  On évalue si l'user n'est pas le seul admin dans une organisation multi membres  et s'il n'est pas 
@@ -95,12 +96,17 @@ async function deleteUserAccount(userId) {
             error.code = impact.reason;
             throw error;
         }
-
+        /******************************************************************************************* */
+        //On autorise la suppression soft-delete de l'user et en cascade Membership et ProjectMember. 
+        /******************************************************************************************* */
         await User.updateOne({ _id: userId }, { $set: { isDeleted: true } }).session(session);
         await Membership.deleteMany({ userId }).session(session);
         await ProjectMember.deleteMany({ userId }).session(session);
 
-         // Deux sources de projets à supprimer : ceux des orgs cascadées, et les projets
+        /******************************************************************************************* */
+        //On autorise la suppression des organisations et projets de l'user supprimé. 
+        /******************************************************************************************* */
+        // Deux sources de projets à supprimer : ceux des orgs cascadées, et les projets
         // isolés (org non concernée) où l'user était seul. Fusion avant le deleteMany.
 
         //Récupère les projets où l'user est seul (sans tenir compte de l'organisation)
@@ -124,6 +130,7 @@ async function deleteUserAccount(userId) {
         //S'il existe au moins un projet où l'user est seul
         if (projectIdsToDelete.length > 0) {
             await Task.deleteMany({ project: { $in: projectIdsToDelete } }).session(session);
+            await Message.deleteMany({ project: { $in: projectIdsToDelete } }).session(session);
             await Project.deleteMany({ _id: { $in: projectIdsToDelete } }).session(session);
         }
 

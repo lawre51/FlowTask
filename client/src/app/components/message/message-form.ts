@@ -34,7 +34,6 @@ export class MessageForm implements OnInit {
   private notificationService = inject(NotificationService);
 
   submitted = signal(false);
-  //messageId = signal<string | null>(null);
   myId = this.authService.currentUser()?._id;
 
   // Mode réponse : renseigné si on arrive depuis "Répondre" dans messages-list
@@ -59,7 +58,7 @@ export class MessageForm implements OnInit {
   });
 
   constructor() {
-    this.projectService.getMyProjects();//Permet d'avoir myProjects()
+    this.projectService.getMyProjects();//Déclenche la recherche de projet et permet d'avoir myProjects()
 
     effect(() => {
       const err = this.projectService.projectMembersError() as any;

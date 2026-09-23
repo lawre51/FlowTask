@@ -32,7 +32,12 @@
       @for (member of candidateMembers(); track member.userId._id) {
       @if (member.userId._id !== myId) {
       <div class="user-row">
-        <input type="checkbox" [checked]="isSelected(member.userId._id)" (change)="toggleReceiver(member.userId._id)">
+        <!--Pour chaque membre du projet, on appelle isSelected() pour précocher le membre
+        (isSelected s'appuie sur le formGroup receivers). Si on coche/décoche, on met à jour receivers via toggleReceiver().
+        Si on est en mode 'Répondre', le champ est désactivé (présence de parentMessageId)-->
+        <input type="checkbox" [checked]="isSelected(member.userId._id)"
+          (change)="toggleReceiver(member.userId._id)"
+          [disabled]="!!parentMessageId" >
         <span>{{ member.userId.firstname }} {{ member.userId.lastname }}</span>
       </div>
       }

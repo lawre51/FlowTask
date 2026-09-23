@@ -5,9 +5,11 @@
   margin: 80px auto;
 }
 
-.messages-list{
+.messages-list {
   margin: 0 auto;
   width: 90%;
+  max-height: 60vh;
+  overflow-y: scroll;
 }
 
 .message-card {
@@ -71,7 +73,8 @@
   overflow: hidden;
 }
 
-.modal-header, .modal-footer {
+.modal-header,
+.modal-footer {
   padding: 1rem;
   background: #f1f5f9;
   display: flex;
@@ -84,7 +87,7 @@
   overflow-y: auto;
 }
 
-.modal-footer{
+.modal-footer {
   display: flex;
   justify-content: space-around;
 }
@@ -120,7 +123,7 @@
   cursor: pointer;
 }
 
-.badge{
+.badge {
   margin-bottom: 10px;
 }
 
@@ -143,24 +146,21 @@
 }
 
 /* 1. Grand écran */
-@media screen and (max-width: 1200px) { }
+@media screen and (max-width: 1200px) {}
 
 /* 2. Ordinateur portable / Petite résolution */
-@media screen and (max-width: 992px) { }
+@media screen and (max-width: 992px) {}
 
 /* 3. Tablette */
 @media screen and (max-width: 768px) {
-  .container-main{
+  .container-main {
     width: 90vw;
   }
 
   .modal-overlay {
-  top: 300px;
+    top: 300px;
+  }
 }
- }
 
 /* 4. Mobile */
-@media screen and (max-width: 576px) { }
-
-
-
+@media screen and (max-width: 576px) {}

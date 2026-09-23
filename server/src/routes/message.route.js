@@ -18,4 +18,5 @@ router.post('/projects/:id/messages', requireAuth, isProjectMember, createMessag
 
 router.patch('/messages/:messageId/read', requireAuth, isMessageReceiver, messageController.markMessageAsRead);
 
+
 module.exports = router;

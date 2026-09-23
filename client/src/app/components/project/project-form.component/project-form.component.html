@@ -55,7 +55,9 @@
       <div class="user-row">
         @if (isMe(member.userId._id)) {
         <span>{{ member.userId.firstname }} {{ member.userId.lastname }} (moi)</span>
-        <select [value]="getRole(member.userId._id)" (change)="setRole(member.userId._id, $any($event.target).value)">
+        <select
+          [value]="getRole(member.userId._id)"
+          (change)="setRole(member.userId._id, $any($event.target).value)">
           <option value="contributeur">Contributeur</option>
           <option value="manager">Manager</option>
         </select>
