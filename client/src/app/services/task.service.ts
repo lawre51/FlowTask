@@ -1,10 +1,16 @@
 // src/app/services/task.service.ts
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, WritableSignal, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of } from 'rxjs';
 import { Task, CreateTaskPayload } from '../models/task.model';
 import { environment } from '../../environments/environment';
+
+export interface TaskProgress {
+  completed: number;
+  total: number;
+  percentage: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
@@ -34,12 +40,51 @@ export class TaskService {
   private tasksAssignedByManagerSignal = signal<Task[]>([]);
   public readonly tasksAssignedByManager = this.tasksAssignedByManagerSignal.asReadonly();
 
+  public readonly taskCompleted = signal<number>(0);
+
   async getTasksAssignedByManager(projectId: string): Promise<Task[]> {
     const result = await firstValueFrom(
       this.http.get<Task[]>(`${this.apiUrl}/projects/${projectId}/tasks/assigned-by-manager`, { withCredentials: true })
     );
     this.tasksAssignedByManagerSignal.set(result);
     return result;
+  }
+
+  /************************Comptage pour progress barre****************** */
+  // Une Map de Signals stockant les progrès par ID de projet. Car lors de chaque appel pour chaque projet on recalcule
+  // le signal qui pourrait être unique pour tous.Afin d'éviter cela, on utilise une map qui associe le signal au projet.
+  private projectProgressMap = new Map<string, WritableSignal<TaskProgress>>();
+
+  getProjectProgressSignal(projectId: string): WritableSignal<TaskProgress> {
+    if (!this.projectProgressMap.has(projectId)) {
+      // 1. Initialisation par défaut
+      this.projectProgressMap.set(
+        projectId,
+        signal<TaskProgress>({ completed: 0, total: 0, percentage: 0 })
+      );
+      // 2. Appel asynchrone unique
+      this.fetchProjectProgress(projectId);
+    }
+    return this.projectProgressMap.get(projectId)!;
+  }
+
+  private async fetchProjectProgress(projectId: string): Promise<void> {
+    // Appel à votre endpoint (qui peut renvoyer { completed, total })
+    const data = await firstValueFrom(
+      this.http.get<{ completed: number; total: number }>(
+        `${this.apiUrl}/projects/${projectId}/tasks/stats`
+      )
+    );
+
+    // Calcul du pourcentage sécurisé (évite la division par zéro)
+    const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+
+    // Mise à jour du Signal spécifique à ce projet
+    this.projectProgressMap.get(projectId)?.set({
+      completed: data.completed,
+      total: data.total,
+      percentage
+    });
   }
 
 

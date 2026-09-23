@@ -70,3 +70,28 @@
   color: #c04141;
   border: 1px solid #c04141;
 }
+
+.progress-container {
+  width: 100%;
+  background-color: #e0e0e0;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 10px 0 5px 0;
+  display: block; /* S'assure que le conteneur prend toute la largeur */
+}
+
+.progress-bar {
+  background-color: #4caf50 !important; /* !important temporaire pour tester si une autre règle surcharge la couleur */
+  height: 100%;
+  display: block;
+  min-height: 12px;
+  transition: width 0.3s ease-in-out;
+}
+
+.progress-text {
+  font-size: 0.8rem;
+  color: #666;
+  display: block;
+  margin-bottom: 10px;
+}

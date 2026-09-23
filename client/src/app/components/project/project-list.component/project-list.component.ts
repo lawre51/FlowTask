@@ -1,10 +1,10 @@
 import { AuthService } from './../../../services/auth.service';
-import { Component, inject, signal, computed, effect } from '@angular/core';
+import { Component, inject, signal, computed, effect, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../../services/project.service';
 import { MessageService } from '../../../services/message.service';
-import { Router } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { TaskService } from './../../../services/task.service';
+import { Router, RouterLink } from '@angular/router';
 import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
 import { NotificationService } from '../../../services/NotificationService';
@@ -19,9 +19,10 @@ import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-h
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
-export class ProjectListComponent {
+export class ProjectListComponent  {
   public projectService = inject(ProjectService);
   public messageService = inject(MessageService);
+  public taskService = inject(TaskService);
   private notificationService = inject(NotificationService);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -101,6 +102,9 @@ export class ProjectListComponent {
 
   }
 
+
+
+
   viewProject(projectId: string) {
     const list = this.projects() || [];
     const project = list.find(p => p._id === projectId);
@@ -170,6 +174,8 @@ export class ProjectListComponent {
       this.modeView = "Card"
     }
   }
+
+
 
 
 }

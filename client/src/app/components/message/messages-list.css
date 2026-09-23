@@ -1,4 +1,5 @@
 .container-main {
+  position: relative;
   padding: 1.5rem;
   max-width: 900px;
   width: 40vw;
@@ -49,8 +50,8 @@
 
 /* Modale */
 .modal-overlay {
-  position: fixed;
-  top: 468px;
+  position:absolute ;
+  top:280px; /*468px;*/
   left: 50%;
   width: 100vw;
   height: auto;
@@ -66,7 +67,7 @@
   background: white;
   width: 90%;
   max-width: 650px;
-  max-height: 80vh;
+  max-height: 60vh;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -158,7 +159,7 @@
   }
 
   .modal-overlay {
-    top: 300px;
+    top: 200px;
   }
 }
 

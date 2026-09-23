@@ -8,7 +8,7 @@ pont manuel nécessaire). C'est le rôle de toggleReceiver()
 import { Component, inject, signal, OnInit, effect } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { CommonModule, Location } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ProjectService } from '../../services/project.service';
 import { MessageService, ReplyPrefill } from '../../services/message.service';
@@ -19,7 +19,7 @@ import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-head
 @Component({
   selector: 'app-message-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, BlocHeaderMainComponent],
+  imports: [CommonModule, ReactiveFormsModule, BlocHeaderMainComponent, RouterLink],
   templateUrl: './message-form.html',
   styleUrl: './message-form.css'
 })

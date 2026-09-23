@@ -2,6 +2,8 @@
 const Membership = require('../models/membership.model');
 const ProjectMember = require('../models/projectMember.model');
 const Project = require('../models/project.model');
+const User = require('../models/user.model');
+const Task = require('../models/task.model');
 
 // Liste des membres d'une organisation (accessible à tout membre actif)
 const getOrgMembers = async (req, res) => {
@@ -59,7 +61,6 @@ const revokeMember = async (req, res) => {
       _id: { $in: projectIds },
       orgId: req.params.orgId
     }, '_id name'); // On ne récupère que l'ID et le Name pour être léger
-
     // 3. On ne boucle QUE sur les projets validés de l'organisation
     for (const project of activeOrgProjects) {
       const otherActiveManagers = await ProjectMember.countDocuments({
@@ -75,13 +76,21 @@ const revokeMember = async (req, res) => {
       }
     }
 
+    /********************Suppression en cascade des tâches assignées ou tâches propre************************ */
+    //Recherche des projectmembers via l'userId à révoquer et enfin les projets
+    const memberProjects = await ProjectMember.find({ userId: target.userId }, 'projectId');
+    const memberProjects_projetId = memberProjects.map(mp => mp.projectId.toString());
+    const projectResult = await Project.find({_id:{ $in:memberProjects_projetId} });
+    const taskToDelete =  await Task.deleteMany({project:{$in:projectResult},assigned:target.userId});
+    console.log('TROUVÉS :', taskToDelete);
+
     await Membership.findByIdAndDelete(target._id);
     await deleteRelationProjectMember(target.userId, req.params.orgId);
     return res.status(200).json({ message: 'Membre révoqué', membership: target });
 
-  } catch (error) {
-    return res.status(400).json({ error: error.message });
-  }
+} catch (error) {
+  return res.status(400).json({ error: error.message });
+}
 };
 
 // Nettoie ProjectMember lors d'une révocation : retire le user de tous les
