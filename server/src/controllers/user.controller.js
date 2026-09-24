@@ -10,19 +10,19 @@ const nodemailer = require('nodemailer');
 const Invitation = require('../models/invitation.model');
 const { deleteUserAccount } = require('../services/userDeletion.service');
 
-const loginUser = async (req, res,next) => {
+const loginUser = async (req, res, next) => {
   try {
-    
+
     const user = await new Promise((resolve, reject) => {
       passport.authenticate('local', (err, user, info) => {
         if (err) reject(err);
-        if (!user) reject(new Error(info?.message ));
+        if (!user) reject(new Error(info?.message));
         resolve(user);
       })(req, res, next);
     });
 
-    if (user.isDeleted === true){
-      return res.status(400).json({message: "Ce compte a été supprimé"})
+    if (user.isDeleted === true) {
+      return res.status(400).json({ message: "Ce compte a été supprimé" })
     }
 
     await new Promise((resolve, reject) => {
@@ -34,7 +34,7 @@ const loginUser = async (req, res,next) => {
 
     const { hash, salt, ...userWithoutPassword } = user.toObject();
     //console.log('Utilisateur connecté:', userWithoutPassword);
-    res.status(200).json({message: 'Utilisateur connecté',...userWithoutPassword});
+    res.status(200).json({ message: 'Utilisateur connecté', ...userWithoutPassword });
 
   } catch (error) {
     res.status(401).json({ message: error.message });
@@ -42,12 +42,20 @@ const loginUser = async (req, res,next) => {
 };
 
 
- 
+
 // CREATE avec transaction
- const createUser = async (req, res) => {
+const createUser = async (req, res) => {
   try {
     const { password, invitationToken, ...userData } = req.body;
-
+    //userData = {...req.body};
+    
+    //userData récupère le chemin relatif de l'image uploadée par Multer
+    //Lors de l'exécution de const user = new User(userData);, 
+    // Mongoose enregistre automatiquement ce chemin dans la propriété avatar de ton modèle.
+    if (req.file) {
+      userData.avatar = `avatar/${req.file.filename}`;
+    }
+    console.log('DATA', userData)
     // Si un token est fourni, on valide l'invitation AVANT de créer le compte
     // (on ne veut jamais créer un User si l'invitation s'avère invalide)
     let invitation = null;
@@ -104,12 +112,63 @@ const loginUser = async (req, res,next) => {
         else resolve();
       });
     });
-    
+
     res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser, organization });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
+
+
+// UPDATE
+const updateUser = async (req, res) => {
+  try {
+
+    // 1. On copie req.body dans un objet modifiable
+    const updateData = { ...req.body };
+
+    // 2. Si Multer a réceptionné un fichier, on met à jour le champ avatar avec son chemin
+    if (req.file) {
+      updateData.avatar = `avatar/${req.file.filename}`;
+    }
+
+    //new:true renvoie le document modifié, runValidators:true éxécute le validator,.select(...) exclut les champs
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, isDeleted: false },
+      updateData,
+      { new: true, runValidators: true }
+    ).select('-hash -salt');
+
+    if (!user) {
+      return res.status(404).json({ message: 'Utilisateur non trouvé' });
+    }
+
+    res.status(200).json({ message: 'Utilisateur mis à jour', user });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+
+const deleteUser = async (req, res) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+  try {
+    const userId = req.user._id;
+    const result = await deleteUserAccount(userId);
+    await session.commitTransaction();
+    return res.status(200).json({ message: 'Compte supprimé.', ...result });
+  }
+  catch (err) {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message, code: err.code });
+    }
+    return res.status(500).json({ message: 'Erreur serveur.' });
+  }
+}
 
 const getUsers = async (req, res) => {
   console.log('Récupération de tous les utilisateurs');
@@ -131,46 +190,6 @@ const getUserById = async (req, res) => {
   }
 };
 
-// UPDATE
-const updateUser = async (req, res) => {
-  try {
-    const user = await User.findOneAndUpdate(
-      { _id: req.params.id, isDeleted: false },
-      req.body,
-      { new: true, runValidators: true }
-    ).select('-hash -salt');
-
-    if (!user) {
-      return res.status(404).json({ message: 'Utilisateur non trouvé' });
-    }
-
-    res.status(200).json({ message: 'Utilisateur mis à jour', user });
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-};
-
-
-const deleteUser= async (req, res)=> {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  try {
-    const userId = req.user._id;
-    const result = await deleteUserAccount(userId);
-    await session.commitTransaction();
-    return res.status(200).json({ message: 'Compte supprimé.', ...result });
-  } 
-  catch (err) {
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-    }
-    if (err.status) {
-      return res.status(err.status).json({ message: err.message, code: err.code });
-    }
-    return res.status(500).json({ message: 'Erreur serveur.' });
-  }
-}
-
 
 const forgotPassword = async (req, res) => {
   try {
@@ -178,7 +197,7 @@ const forgotPassword = async (req, res) => {
 
     // 1. Chercher si l'utilisateur existe
     const user = await User.findOne({ email });
-    
+
     // Logique de sécurité : Si l'utilisateur n'existe pas, on s'arrête ici
     // mais on renvoie TOUJOURS un statut 200 avec le même message pour éviter l'énumération d'emails.
     if (!user) {
@@ -201,7 +220,7 @@ const forgotPassword = async (req, res) => {
       port: 465,
       secure: true,
       tls: {
-        rejectUnauthorized:  process.env.NODE_ENV === 'production'//En dev, certificat non vérifé
+        rejectUnauthorized: process.env.NODE_ENV === 'production'//En dev, certificat non vérifé
       },
       auth: {
         user: process.env.BREVO_USER,
@@ -267,5 +286,7 @@ const resetPassword = async (req, res) => {
 };
 
 
- module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, 
-  deleteUser, forgotPassword, resetPassword };
+module.exports = {
+  loginUser, createUser, getUsers, getUserById, updateUser,
+  deleteUser, forgotPassword, resetPassword
+};

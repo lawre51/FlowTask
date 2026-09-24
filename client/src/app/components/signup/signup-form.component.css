@@ -70,6 +70,16 @@ select {
   margin-top: 12px;
 }
 
+input[type="file"]{
+  height: 40px;
+}
+
+.avatar img{
+  border-radius: 50px;
+  height: 90px;
+  width: 90px;
+}
+
 /* Grand écran */
 @media screen and (max-width: 1200px) {}
 

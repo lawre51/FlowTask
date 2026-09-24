@@ -97,6 +97,7 @@
 <div class="modal-overlay" (click)="closeModal()">
   <div class="modal" (click)="$event.stopPropagation()">
     <button class="modal-close" (click)="closeModal()">✕</button>
+
     <div class="content-modal">
       <h2>{{ selMember.userId.firstname }} {{ selMember.userId.lastname }}</h2>
       <p><strong>Email :</strong> {{ selMember.userId.email }}</p>

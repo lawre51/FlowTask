@@ -49,14 +49,14 @@ export class UserService {
   }
 
   // 3. Inscription (avec ou sans invitationToken)
-  async createUser(user: Partial<User>): Promise<{ user: User; organization: any }> {
+  async createUser(user: Partial<User> | FormData | { formData: FormData; invitationToken: string | null; }): Promise<{ user: User; organization: any }> {
     return firstValueFrom(
       this.http.post<{ user: User; organization: any }>(this.apiUrl, user, { withCredentials: true })
     );
   }
 
   // 4. Modifier son propre profil
-  async updateUser(id: string, user: Partial<User>): Promise<{ user: User }> {
+  async updateUser(id: string, user: Partial<User> | FormData): Promise<{ user: User }> {
     const result = await firstValueFrom(
       this.http.put<{ user: User }>(`${this.apiUrl}/${id}`, user, { withCredentials: true })
     );

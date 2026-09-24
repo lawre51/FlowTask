@@ -1,5 +1,5 @@
 // user-form.component.ts
-import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,7 +7,9 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
-import { HttpErrorResponse } from '@angular/common/http';
+import { allowedImageTypeValidator } from '../../Validators/signup.validator'
+import { User } from '../../models/user.model';
+import { environment } from '../../../environments/environment.development';
 
 @Component({
   selector: 'app-signup-form',
@@ -24,6 +26,7 @@ export class SignupFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private cdr = inject(ChangeDetectorRef);//Force le rechargement pour afficher l'avatar
 
   userForm: FormGroup;
   isEditMode = false;
@@ -31,9 +34,20 @@ export class SignupFormComponent implements OnInit {
   userId: string | null = null;
   invitationToken: string | null = null;
 
+
   invitedOrgName = signal<string | null>(null);
   emailAlreadyRegistered = signal<boolean>(false);
   invitationAlreadyAccepted = signal<boolean>(false);
+
+  //currentProfil = signal<User | null>(null);//pour l'avatar, définit dans l'effect dès qu'on récupère un user
+  currentProfil = computed(() => this.userService.viewedProfile());
+
+  avatarUrl = computed(() => {
+    const path = this.currentProfil()?.avatar;
+    const urlServer = `/${path}`
+    return path ? urlServer : null;
+  });
+
 
   //On affiche ce formulaire lors d'une invitation, si luser existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
@@ -53,6 +67,24 @@ export class SignupFormComponent implements OnInit {
     return !!current && !!invitation && current.email !== invitation.email;
   });
 
+  /************************************************************************************************* */
+  //Gestion de l'image avatar, la liaison bi-directionnelle sur un input type file ne fonctionne pas
+  selectedFile: File | null = null;
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      this.selectedFile = file;
+
+      // Met à jour la valeur et applique les validateurs
+      this.userForm.patchValue({ avatar: file });
+      this.userForm.get('avatar')?.markAsDirty();
+      this.userForm.get('avatar')?.updateValueAndValidity();
+    }
+  }
+  /************************************************************************************************* */
+
   constructor() {
     this.userForm = this.fb.group({
       firstname: ['', [Validators.required, Validators.minLength(3)]],
@@ -60,15 +92,22 @@ export class SignupFormComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       password: [''],
       confirmPassword: [''],
-      function: ['', Validators.required]
+      function: ['', Validators.required],
+      avatar: ['', [allowedImageTypeValidator()]]
     }, { validators: this.passwordMatch });
 
     effect(() => {
-      const profile = this.userService.viewedProfile();
+      //const profile = this.userService.viewedProfile();
+      const profile = this.currentProfil(); //currentProfil() émet user via this.userService.viewedProfile()
       if (profile && this.isEditMode) {
-        this.userForm.patchValue(profile);
+        //this.currentProfil.set(profile);
+        this.userForm.patchValue(profile, { emitEvent: false });
         this.userForm.get('password')?.clearValidators();
         this.userForm.get('confirmPassword')?.clearValidators();
+
+        // Forcer Angular à redessiner la vue immédiatement
+        this.cdr.markForCheck();
+
       }
     });
 
@@ -78,9 +117,9 @@ export class SignupFormComponent implements OnInit {
       //Elle évite d'afficher une fausse alerte si l'utilisateur est en mode création ou s'il quitte le composant
       // (quand activeUserId repasse à null).
       if (err && this.isEditMode) {
-      const message = err.error?.message || err.message || "Impossible de charger le profil de l'utilisateur.";
-      this.notificationService.error(message);
-  }
+        const message = err.error?.message || err.message || "Impossible de charger le profil de l'utilisateur.";
+        this.notificationService.error(message);
+      }
     });
 
     effect(() => {
@@ -145,39 +184,52 @@ export class SignupFormComponent implements OnInit {
 
   async onSubmit(): Promise<void> {
     if (this.userForm.invalid) return;
-    const { confirmPassword, ...userData } = this.userForm.getRawValue();
 
+    // Extraction propre des champs texte
+    const userData = this.userForm.getRawValue();
+
+    // Création du FormData pour le serveur
+    const formData = new FormData();
+
+    // Ajout de chaque champ texte dans le FormData, le fichier avatar est déjà ajouté à formData par la boucle ci-dessus
+    // (userData.avatar contient le File suite au patchValue de onFileSelected).
+    Object.keys(userData).forEach(key => {
+      if (userData[key] !== null && userData[key] !== undefined) {
+        formData.append(key, userData[key]);
+      }
+    });
+
+
+    // Ajout du token si mode invitation
+    if (this.isInvitationMode && this.invitationToken) {
+      formData.append('invitationToken', this.invitationToken);
+    }
+
+    //Envoi HTTP
     //Si on est en mode edition
     if (this.isEditMode && this.userId) {
-      //On enregistre les champs qui ont été touchés
-      const dirtyData: any = {};
-      Object.keys(this.userForm.controls).forEach(key => {
-        if (this.userForm.get(key)?.dirty) {
-          dirtyData[key] = this.userForm.get(key)?.value;
-        }
-      });
 
       //On met à jour le document user via le service et on déconnecte l'user courant.
       try {
-        await this.userService.updateUser(this.userId, dirtyData);
+        await this.userService.updateUser(this.userId, formData);//dirtyData);
         this.authService.clearUser();
         this.notificationService.success('Compte modifié avec succès ! Veuillez-vous reconnecter');
         this.router.navigate(['/']);
-      } catch (err:any) {
+      } catch (err: any) {
         this.notificationService.error(err?.error?.message ?? "Le compte n'a pu être mis à jour, une erreur interne a été détectée!");
       }
-    //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
+      //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
     } else {
       const payload = this.isInvitationMode
-        ? { ...userData, invitationToken: this.invitationToken }//this.invitationToken = param token  de la route.
-        : userData; //userData = données du formulaire.
+        ? { formData, invitationToken: this.invitationToken }//this.invitationToken = param token  de la route.
+        : formData; //formData = données du formulaire.
 
       try {
         const result = await this.userService.createUser(payload);
         this.authService.setUser(result.user);
         this.notificationService.success('Compte créé avec succès !');
         this.router.navigate(['/']);
-      } catch (err:any) {
+      } catch (err: any) {
         this.notificationService.error(err?.error?.message ?? "Le compte n'a pu être créé, une erreur interne a été détectée!");
       }
     }
@@ -192,7 +244,7 @@ export class SignupFormComponent implements OnInit {
       const user = await this.userService.signin({ email, password });
       this.authService.setUser(user);
       this.notificationService.success('Connecté avec succès');
-    } catch (err:any) {
+    } catch (err: any) {
       this.notificationService.error(err?.error?.message ?? 'Email ou mot de passe incorrect');
     }
   }
@@ -215,7 +267,7 @@ export class SignupFormComponent implements OnInit {
         this.authService.clearUser();
         this.notificationService.success('Compte supprimé avec succès');
         this.router.navigate(['/']);
-      } catch (err:any) {
+      } catch (err: any) {
         this.notificationService.error(
           err?.error?.message ?? "Le compte n'a pu être supprimé, une erreur interne a été détectée!"
         );

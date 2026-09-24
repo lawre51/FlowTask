@@ -17,7 +17,8 @@
   padding: 10px;
   border: 1px solid rgb(154, 154, 154);
   box-shadow: 4px 4px 8px rgb(157, 157, 157);
-  width: auto;
+  width: 200px;
+  height: 280px;
   min-width: 135px;
   box-sizing: border-box;
   background-color: white;

@@ -58,6 +58,12 @@
   <!-- CAS 2 : inscription classique (nouveau compte, avec ou sans invitation) -->
   <h2>{{ isEditMode ? 'Modifier' : 'Créer' }} mon compte</h2>
 
+  @if (currentProfil() && currentProfil()?.avatar) {
+  <div class="avatar">
+    <img [src]="avatarUrl()" alt="AVATAR">
+  </div>
+  }
+
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
     <div class="row1">
       <div class="form-group">
@@ -83,8 +89,6 @@
         <small class="error">Minimum 3 caractères</small>
         }
         }
-
-
       </div>
     </div>
 
@@ -128,6 +132,17 @@
       <div class="form-group">
         <label>Fonction</label>
         <input type="text" formControlName="function" class="form-control">
+      </div>
+    </div>
+
+    <div class="row1">
+      <div class="form-group">
+        <label>Avatar</label>
+        <input type="file" accept="image/jpeg, image/png" (change)="onFileSelected($event)" formControlName="avatar"
+          class="form-control">
+        @if (userForm.get('avatar')?.invalid && userForm.get('avatar')?.touched) {
+        <small class="error">Seuls les fichiers JPG et PNG sont autorisés.</small>
+        }
       </div>
     </div>
 

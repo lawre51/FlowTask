@@ -10,4 +10,5 @@ export interface User {
   invitationToken?: string; // présent uniquement lors d'une inscription via invitation
   createdAt?: Date;
   updatedAt?: Date;
+  avatar?: string;
 }
