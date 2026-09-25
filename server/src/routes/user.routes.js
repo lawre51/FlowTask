@@ -7,7 +7,7 @@ const registerValidator = require('../middleware/Validators/userValidator/regist
 const updateProfileValidator = require('../middleware/Validators/userValidator/updateProfileValidator');
 const forgotPasswordValidator = require('../middleware/Validators/userValidator/forgotPasswordValidator');
 const resetPasswordValidator = require('../middleware/Validators/userValidator/resetPasswordValidator');
-const upload = require('../middleware/upload.middleware'); // Import de Multer
+const upload = require('../middleware/Validators/upload.middleware'); // Import de Multer
 
 //Routes publiques
 //upload.single('avatar') DOIT être avant registerValidator afin d'extraire le fichier et remplisse le req.body

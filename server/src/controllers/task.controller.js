@@ -277,9 +277,9 @@ exports.updateTask = async (req, res) => {
         if (progress !== undefined) updateData.progress = progress;
 
         if (assigned !== undefined && assigned.toString() !== task.assigned.toString()) {
-            if (requesterMember.role !== 'manager') {
+            /*if (requesterMember.role !== 'manager') {
                 return res.status(403).json({ message: 'Seul un manager peut réassigner une tâche.' });
-            }
+            }*/
             if (!mongoose.Types.ObjectId.isValid(assigned)) {
                 return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
             }

@@ -1,5 +1,5 @@
 // user-form.component.ts
-import { Component, OnInit, inject, signal, computed, effect, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,9 +7,8 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
-import { allowedImageTypeValidator } from '../../Validators/signup.validator'
-import { User } from '../../models/user.model';
-import { environment } from '../../../environments/environment.development';
+import { allowedImageTypeValidator } from '../../Validators/signup.validator';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-signup-form',
@@ -26,7 +25,6 @@ export class SignupFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
-  private cdr = inject(ChangeDetectorRef);//Force le rechargement pour afficher l'avatar
 
   userForm: FormGroup;
   isEditMode = false;
@@ -45,11 +43,13 @@ export class SignupFormComponent implements OnInit {
   avatarUrl = computed(() => {
     const path = this.currentProfil()?.avatar;
     const urlServer = `/${path}`
-    return path ? urlServer : null;
+    //return path ? urlServer : null;
+    console.log('URL', environment.apiUrl)
+   return path ? `${environment.apiUrl}/${path}` : null;
   });
 
 
-  //On affiche ce formulaire lors d'une invitation, si luser existe déjà (pas de signup)
+  //On affiche ce formulaire lors d'une invitation, si l'user existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
     password: ['', Validators.required]
@@ -104,12 +104,10 @@ export class SignupFormComponent implements OnInit {
         this.userForm.patchValue(profile, { emitEvent: false });
         this.userForm.get('password')?.clearValidators();
         this.userForm.get('confirmPassword')?.clearValidators();
-
-        // Forcer Angular à redessiner la vue immédiatement
-        this.cdr.markForCheck();
-
       }
     });
+
+
 
     effect(() => {
       const err = this.userService.viewedProfileError() as any;

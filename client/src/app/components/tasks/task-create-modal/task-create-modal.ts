@@ -102,7 +102,8 @@ export class TaskCreateModalComponent implements OnInit {
       dueAt: new Date(rawValue.dueAt!).toISOString(),
       duration: rawValue.duration ?? undefined,
       notes: rawValue.notes || undefined,
-      assigned: this.isManager() && rawValue.assigned ? rawValue.assigned : undefined,
+      //assigned: this.isManager() && rawValue.assigned ? rawValue.assigned : undefined,
+      assigned: rawValue.assigned ? rawValue.assigned : undefined,
     };
 
     try {

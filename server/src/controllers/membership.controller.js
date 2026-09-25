@@ -33,6 +33,7 @@ const revokeMember = async (req, res) => {
       return res.status(404).json({ message: 'Membre non trouvé dans cette organisation' });
     }
 
+    /*Etape 1: On recherche s'il existe d'autres admins dans l'organisation de l'user qu'on révoque*/
     if (target.role === 'admin') {
       const adminCount = await Membership.countDocuments({
         orgId: req.params.orgId,
@@ -45,7 +46,7 @@ const revokeMember = async (req, res) => {
       }
     }
 
-    /* On bloque uniquement si le membre est L'UNIQUE manager actif d'au moins 
+    /* Etape2: On bloque uniquement si le membre est L'UNIQUE manager actif d'au moins 
     un projet de cette organisation (s'il y a un co-manager, pas de souci). */
 
     // 1. On récupère TOUS les projets où il est manager (1 seule requête)
@@ -61,6 +62,7 @@ const revokeMember = async (req, res) => {
       _id: { $in: projectIds },
       orgId: req.params.orgId
     }, '_id name'); // On ne récupère que l'ID et le Name pour être léger
+    
     // 3. On ne boucle QUE sur les projets validés de l'organisation
     for (const project of activeOrgProjects) {
       const otherActiveManagers = await ProjectMember.countDocuments({
