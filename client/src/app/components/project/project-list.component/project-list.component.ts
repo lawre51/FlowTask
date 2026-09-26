@@ -1,5 +1,5 @@
 import { AuthService } from './../../../services/auth.service';
-import { Component, inject, signal, computed, effect, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../../services/project.service';
 import { MessageService } from '../../../services/message.service';
@@ -19,7 +19,7 @@ import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-h
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
-export class ProjectListComponent  {
+export class ProjectListComponent   {
   public projectService = inject(ProjectService);
   public messageService = inject(MessageService);
   public taskService = inject(TaskService);
@@ -102,9 +102,6 @@ export class ProjectListComponent  {
 
   }
 
-
-
-
   viewProject(projectId: string) {
     const list = this.projects() || [];
     const project = list.find(p => p._id === projectId);
@@ -174,8 +171,6 @@ export class ProjectListComponent  {
       this.modeView = "Card"
     }
   }
-
-
 
 
 }

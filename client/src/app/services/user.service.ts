@@ -1,4 +1,11 @@
 // src/app/services/user.service.ts
+/*
+Notes:
+viewedProfile() via rxRessource est doublon de currentUser de authService : les deux sont à jour.
+Puisqu'il faut une déconnexion/reconnexion après un update du profil, donc currentUser (via authService appelé à la connexion)
+égale viewedProfile() lors de l'appel du form profil (requête via userRessource).
+*/
+
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';

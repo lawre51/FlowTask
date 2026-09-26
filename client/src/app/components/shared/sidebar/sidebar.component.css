@@ -113,6 +113,13 @@
   border: 1px solid #c04141;
 }
 
+.avatar img{
+  border-radius: 50px;
+  height: 40px;
+  width: 40px;
+  margin-left : 100px;
+}
+
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) { }
 

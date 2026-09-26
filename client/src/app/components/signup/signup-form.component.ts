@@ -42,9 +42,6 @@ export class SignupFormComponent implements OnInit {
 
   avatarUrl = computed(() => {
     const path = this.currentProfil()?.avatar;
-    const urlServer = `/${path}`
-    //return path ? urlServer : null;
-    console.log('URL', environment.apiUrl)
    return path ? `${environment.apiUrl}/${path}` : null;
   });
 
@@ -174,6 +171,7 @@ export class SignupFormComponent implements OnInit {
     }
   }
 
+
   passwordMatch(group: FormGroup) {
     const password = group.get('password')?.value;
     const confirm = group.get('confirmPassword')?.value;
@@ -198,11 +196,6 @@ export class SignupFormComponent implements OnInit {
     });
 
 
-    // Ajout du token si mode invitation
-    if (this.isInvitationMode && this.invitationToken) {
-      formData.append('invitationToken', this.invitationToken);
-    }
-
     //Envoi HTTP
     //Si on est en mode edition
     if (this.isEditMode && this.userId) {
@@ -218,12 +211,13 @@ export class SignupFormComponent implements OnInit {
       }
       //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
     } else {
-      const payload = this.isInvitationMode
-        ? { formData, invitationToken: this.invitationToken }//this.invitationToken = param token  de la route.
-        : formData; //formData = données du formulaire.
+      //Ajoute invitationToken dans les données à transmettre si on est en mode invitation.
+      if (this.isInvitationMode && this.invitationToken) {
+      formData.append('invitationToken', this.invitationToken);
+      }
 
       try {
-        const result = await this.userService.createUser(payload);
+        const result = await this.userService.createUser(formData);
         this.authService.setUser(result.user);
         this.notificationService.success('Compte créé avec succès !');
         this.router.navigate(['/']);
@@ -272,4 +266,6 @@ export class SignupFormComponent implements OnInit {
       }
     }
   }
+
+
 }

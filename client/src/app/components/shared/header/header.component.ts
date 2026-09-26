@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, Router } from "@angular/router";
 import { AuthService } from '../../../services/auth.service';
+import { environment } from '../../../../environments/environment.development';
 
 @Component({
   selector: 'app-header',
@@ -13,6 +14,10 @@ export class HeaderComponent {
   private route = inject(Router);
   user = this.authService.currentUser;
 
+  avatarUrl = computed(() => {
+    const path = this.user()?.avatar;
+    return path ? `${environment.apiUrl}/${path}` : null;
+  });
 
   signout() {
     this.authService.clearUser();

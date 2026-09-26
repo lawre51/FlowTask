@@ -9,7 +9,15 @@
     <button routerLink="/users/signup" class="btn btn-secondary">Signup</button>
     }
     @else{
-    <button class="btn" (click)="signout()">Signout</button>
+    <div class="avatar">
+      <img [src]=" avatarUrl()">
+      <div>
+        <p>{{user()?.firstname}} {{user()?.lastname}}</p>
+        <a (click)="signout()">Signout</a>
+      </div>
+
+    </div>
+    <!--<button class="btn" (click)="signout()">Signout</button>-->
     }
   </div>
 </div>

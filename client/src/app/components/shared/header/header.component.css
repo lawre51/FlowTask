@@ -16,7 +16,7 @@
 .logo {
   display: flex;
   flex-direction: row;
-  gap: 40px;
+  gap: 160px;
   align-items: center;
   margin-left: 40px;
   border-radius: 8px;
@@ -36,7 +36,6 @@
 
 .title_flashy {
   font-size:48px;
-  /*color: dodgerblue;*/
   font-family: Arial Black, sans-serif;
   text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
   background: linear-gradient(19deg, #354e72, dodgerblue, #354e72);
@@ -45,13 +44,46 @@
   -webkit-text-fill-color: transparent;
   padding-bottom: 0.15em; /* Ajoute un léger espace invisible en bas */
   line-height: 1.2;
-  /*-webkit-text-stroke: 0.2px var(--coal);*/
+  margin: auto;
 }
 
 .menu .logo img {
   height: 100px;
   width: 160px;
   box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+.avatar{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-right: 40px;
+  border: 1px solid #e0e0e0;
+  border-radius: 15px;
+  padding: 15px;
+}
+
+.avatar p{
+  font-size: 0.6rem;
+  color: #666;
+  margin: 0;
+  padding: 0;
+}
+
+.avatar a{
+  color:rgb(25, 25, 163);
+  margin-left: 15px;
+  margin: 0;
+  margin-left: 12px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.avatar img{
+  border-radius: 50px;
+  height: 40px;
+  width: 40px;
 }
 
 @media screen and (max-width: 768px) {
@@ -121,4 +153,36 @@
     height: 55px;
     width: 75px;
   }
+
+  .avatar{
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-right: -20px;
+  gap: 15px;
+  padding: 2px;
 }
+
+.avatar p{
+  font-size: 0.6rem;
+  color: #666;
+}
+
+.avatar a{
+  margin-left: 0px;
+  font-size: 0.6rem;
+}
+
+.avatar img{
+  border-radius: 50px;
+  height: 40px;
+  width: 40px;
+}
+}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) { }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }

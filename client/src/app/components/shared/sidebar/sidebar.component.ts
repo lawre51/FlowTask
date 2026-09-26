@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { MessageService } from '../../../services/message.service';
+import { environment } from '../../../../environments/environment.development';
+
 
 @Component({
   selector: 'app-sidebar',
@@ -17,6 +19,12 @@ export class SidebarComponent {
   private messageService = inject(MessageService);
 
   user = this.authService.currentUser;
+
+  avatarUrl = computed(() => {
+    const path = this.user()?.avatar;
+    return path ? `${environment.apiUrl}/${path}` : null;
+  });
+
   isOpen = signal(false);
 
   toggle() {
