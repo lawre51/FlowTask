@@ -8,6 +8,8 @@ import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
 import { Membership } from '../../models/organization.model';
 import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
+import { environment } from '../../../environments/environment.development';
+
 
 @Component({
   selector: 'app-organization-members',
@@ -33,7 +35,9 @@ export class OrganizationMembersComponent implements OnInit {
 
   selectedMember = signal<Membership | null>(null);
 
-  public modeView = "Card";
+  path = environment.apiUrl;
+
+  //public modeView = "Card";
 
   // Vrai uniquement si je suis admin de CETTE organisation précise —
   // sert à masquer le formulaire d'invitation et le bouton "Révoquer" pour un simple membre.
@@ -41,6 +45,7 @@ export class OrganizationMembersComponent implements OnInit {
     const orgs = this.organizationService.myOrganizations() ?? [];
     return orgs.find(o => o._id === this.orgId)?.myRole === 'admin';
   });
+
 
   inviteForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -118,13 +123,13 @@ export class OrganizationMembersComponent implements OnInit {
     }
   }
 
-  toggleView() {
+  /*toggleView() {
     if (this.modeView === "Card") {
       this.modeView = "list"
     } else {
       this.modeView = "Card"
     }
-  }
+  }*/
 
 }
 

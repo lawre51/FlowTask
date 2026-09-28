@@ -9,7 +9,7 @@ const Task = require('../models/task.model');
 const getOrgMembers = async (req, res) => {
   try {
     const members = await Membership.find({ orgId: req.params.orgId })
-      .populate('userId', 'firstname lastname email function')
+      .populate('userId', 'firstname lastname email function avatar' )
       .lean();
 
     //Pas de mise en cache cette liste de membres par le client, car elle peut changer à tout moment (révocation, changement de rôle, etc.)    

@@ -16,6 +16,7 @@ export interface Membership {
     lastname: string;
     email: string;
     function: string;
+    avatar: string;
   };
   orgId: string;
   role: 'admin' | 'membre';

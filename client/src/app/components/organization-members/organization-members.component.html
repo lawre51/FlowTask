@@ -34,16 +34,16 @@
   <p class="error-text">Une erreur est survenue lors du chargement des données.</p>
   }
 
-  <button class="btn btn-primary" (click)="toggleView()">
-  @if (modeView == 'Card'){
-  Affichage en liste
-  } @else {
-  Affichage en card
-  }
-  </button>
+  <!--<button class="btn btn-primary" (click)="toggleView()">
+    @if (modeView == 'Card'){
+    Affichage en liste
+    } @else {
+    Affichage en card
+    }
+  </button>-->
 
   @if (members() && members()!.length > 0) {
-  @if(modeView === "list"){
+  <!--@if(modeView === "list"){
   <table class="table">
     <thead>
       <tr>
@@ -70,23 +70,27 @@
       }
     </tbody>
   </table>
-  }
-  @if(modeView === "Card"){
+  }-->
+  <!--@if(modeView === "Card"){-->
   <!--CARDS-->
   <span>Les collaborateurs actifs :</span>
   <div class="cards">
     @for (member of members(); track member._id) {
     <div class="card">
+      <div class="avatar">
+        <img [src]="path + '/' + member.userId.avatar" alt="Avatar">
+      </div>
       <p><strong>{{ member.userId.firstname }} {{ member.userId.lastname }}</strong></p>
       <p>{{ member.userId.email }}</p>
-      <p>{{ member.role }}</p>
+      <p> {{member.userId.function}}</p>
+      <p><em>Rôle:</em> {{ member.role }}</p>
       <div class="btn-group">
         <a (click)="viewMember(member)" class="view">Détail</a>
       </div>
     </div>
     }
   </div>
-  }
+  <!--}-->
   } @else {
   <p>Aucun membre pour le moment.</p>
   }

@@ -43,6 +43,27 @@ th {
   gap: 10px;
 }
 
+.card{
+  height: 220px;
+}
+
+.avatar{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid rgb(180,180,180 );
+  border-radius: 50px;
+  margin-bottom: 10px;
+}
+
+.avatar img{
+  border-radius: 50px;
+  height: 40px;
+  width: 40px;
+}
+
 
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) {}

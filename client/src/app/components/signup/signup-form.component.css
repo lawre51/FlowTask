@@ -80,6 +80,21 @@ input[type="file"]{
   width: 90px;
 }
 
+/* Le conteneur du mot de passe devient la seule référence de position */
+.password-wrapper {
+  position: relative;
+  display: block;
+}
+
+/* L'icône est calée par rapport au champ mot de passe uniquement */
+.password-wrapper i {
+  position: absolute;
+  right: 12px;
+  top: 45%;
+  color: #d1d1d1;
+  cursor: pointer;
+}
+
 /* Grand écran */
 @media screen and (max-width: 1200px) {}
 

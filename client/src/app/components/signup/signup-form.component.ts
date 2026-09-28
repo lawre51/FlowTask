@@ -32,6 +32,7 @@ export class SignupFormComponent implements OnInit {
   userId: string | null = null;
   invitationToken: string | null = null;
 
+  showPassword = false;
 
   invitedOrgName = signal<string | null>(null);
   emailAlreadyRegistered = signal<boolean>(false);
@@ -49,7 +50,7 @@ export class SignupFormComponent implements OnInit {
   //On affiche ce formulaire lors d'une invitation, si l'user existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
-    password: ['', Validators.required]
+    password: ['', Validators.required, Validators.minLength(8)]
   });
 
   isMatchingLoggedInUser = computed(() => {
@@ -265,6 +266,11 @@ export class SignupFormComponent implements OnInit {
         );
       }
     }
+  }
+
+  //Mot de passe en clair
+  toggle() {
+    this.showPassword = !this.showPassword;
   }
 
 

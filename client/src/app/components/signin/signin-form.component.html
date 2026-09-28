@@ -1,6 +1,6 @@
 <!-- user-form.component.html -->
 <div class="go_back">
-  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i>  Retour à la page d'accueil</a>
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> Retour à la page d'accueil</a>
 </div>
 
 <div class="container-main">
@@ -13,7 +13,7 @@
     }
     @if (successMessage) {
     <div class="alert alert-success">{{ successMessage }}</div>
-  }
+    }
   </div>
 
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
@@ -27,16 +27,19 @@
       <small class="error">Email invalide</small>
       }
       }
-      <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Password"
-        class="form-control" />
+      <!-- Champ Mot de Passe sécurisé dans son propre conteneur -->
+      <div class="password-wrapper">
+        <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Password"
+          class="form-control" />
+        <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
+      </div>
       <a routerLink="/users/forgot-password">Mot de passe oublié</a>
-      <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
       @if (userForm.get('password')?.invalid && userForm.get('password')?.touched) {
       @if (userForm.get('password')?.errors?.['required']) {
       <small class="error">Mot de passe requis</small>
       }
       @if (userForm.get('password')?.errors?.['minlength']) {
-      <small class="error">Minimum 6 caractères</small>
+      <small class="error">Minimum 8 caractères</small>
       }
       }
     </div>

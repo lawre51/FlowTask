@@ -107,21 +107,28 @@
 
     @if(!isEditMode) {
     <div class="form-group">
-      <label>Mot de passe</label>
-      <input type="password" formControlName="password" class="form-control">
+      <!-- Champ Mot de Passe sécurisé dans son propre conteneur -->
+      <div class="password-wrapper">
+        <label>Mot de passe</label>
+        <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" />
+        <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
+      </div>
       @if (userForm.get('password')?.invalid && userForm.get('password')?.touched) {
       @if (userForm.get('password')?.errors?.['required']) {
       <small class="error">Mot de passe requis</small>
       }
       @if (userForm.get('password')?.errors?.['minlength']) {
-      <small class="error">Minimum 6 caractères</small>
+      <small class="error">Minimum 8 caractères</small>
       }
       }
     </div>
 
     <div class="form-group">
+      <div class="password-wrapper">
       <label>Confirmation</label>
-      <input type="password" formControlName="confirmPassword" class="form-control">
+      <input [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control">
+      <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
+      </div>
       @if (userForm.hasError('mismatch')) {
       <small class="error">Mots de passe différents</small>
       }
