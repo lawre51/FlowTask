@@ -36,7 +36,6 @@ constructor() {
   // Lecture SYNCHRONE au moment précis où le composant est créé
   //this.projectId = this.route.snapshot.paramMap.get('id');
   this.projectId = this.route.snapshot.params['projectId'];
-  console.log('KanbanComponent : projectId =', this.projectId);
   if (this.projectId) {
     this.taskService.getTasksByProject(this.projectId);
     //this.projectService.getProjectById(this.projectId);

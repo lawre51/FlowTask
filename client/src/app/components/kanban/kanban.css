@@ -7,6 +7,22 @@
   justify-content: center;
 }
 
+/*Avant les cards*/
+.btn-group{
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: -50px;
+}
+
+.badge-header{
+  background-color: var(--sunshine);
+  color: white;
+  padding: 8px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+}
+
 .container-main {
   margin-top: 10px;
   position: relative;
@@ -44,8 +60,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border :  1px solid #598eb2;
-  border-radius: 50px;
   color:rgb(121, 121, 121);
   margin-bottom: 10px;
   height: 15px;
@@ -56,15 +70,14 @@
   padding: 10px;
   margin-bottom: 8px;
   background: rgb(255, 255, 255);
-  border: 2px solid;
-  border-radius: 20px;
+  border-left: 5px solid;
+  /*border-radius: 20px;*/
   cursor: move;
   user-select: none;
   font-size: 0.6rem;
   width: 80%;
   margin: 6px auto;
 }
-
 
 .border-yellow {
   border-color: #ffc107;
@@ -235,6 +248,15 @@
     width: 90%;
     /* ESSENTIEL : force le mobile à traiter le touch comme un Drag & Drop et non un scroll natif */
     touch-action: none;
+  }
+
+  .btn-group button{
+    font-size: 0.6rem;
+    padding: 10px 10px;
+  }
+
+  .badge-header{
+    font-size: 0.6rem;
   }
 
  }

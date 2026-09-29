@@ -13,6 +13,6 @@ export class BlocHeaderComponent {
 
   title= input<string>('');
   subtitle=input<any>('');
-  items = input<Task[] | Project[] | undefined>([]);
+  //items = input<Task[] | Project[] | undefined>([]);
 
 }

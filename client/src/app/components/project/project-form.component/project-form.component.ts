@@ -1,3 +1,11 @@
+/*
+Notes:
+Le validateur personnalisé du formArray assigned renvoie une erreur invalide si'il ne reste aucun manager.
+Les appels removeMembers, changeMemberRole ne sont pas executé car form invalide.
+Cas de 2 manager: Je change mon role manager en contributeur, les appels sont fait car il reste encore un manager,
+et si  dans une autre session, un autre manager, se retire egalement, l'appel sera également fait pour la même raison,
+mais le server bloquera l'action et retourne un message erreur différent du message d'erreur propre au formulaire.
+*/
 import { Component, inject, signal, OnInit, effect } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { CommonModule, Location } from '@angular/common';
@@ -204,7 +212,13 @@ export class ProjectFormComponent implements OnInit {
     try {
       if (id) {
         // ─── ÉDITION ─────────────────────────────────────────────
+        const blockedChanges: string[] = [];//Pour stocker les messages d'erreur.
+
+        try {
         await this.projectService.updateProject(id, { name, notes });
+        } catch (err: any) {
+          blockedChanges.push(err.error?.message ?? 'La mise à jour du nom/des notes a échoué.');
+        }
 
         const original = this.originalMembers();
         const originalOthers = original.filter(o => o.userId !== this.myId);
@@ -214,16 +228,26 @@ export class ProjectFormComponent implements OnInit {
         //    pour ne jamais faire passer le compteur de managers à 0 transitoirement.
         for (const m of others) {
           const before = originalOthers.find(o => o.userId === m.userId);
+           try {
           if (!before) {
             await this.projectService.addMember(id, m.userId, m.role as 'manager' | 'contributeur');
           } else if (before.role !== m.role) {
             await this.projectService.changeMemberRole(id, before.memberId, m.role as 'manager' | 'contributeur');
           }
+          } catch (err: any) {
+            blockedChanges.push(err.error?.message ?? 'Un ajout ou changement de rôle a été refusé.');
+          }
         }
+        // Retraits : chaque membre est une décision indépendante. Un retrait refusé (ex: tâche non terminée)
+        // ne doit pas annuler les retraits suivants ni mon propre changement de rôle plus bas.
         for (const o of originalOthers) {
           const stillThere = others.find(m => m.userId === o.userId);
           if (!stillThere) {
+            try {
             await this.projectService.removeMember(id, o.memberId);
+            } catch (err: any) {
+              blockedChanges.push(err.error?.message ?? 'Retrait refusé pour un membre.');
+            }
           }
         }
 
@@ -231,10 +255,22 @@ export class ProjectFormComponent implements OnInit {
         //    je peux maintenant céder mon rôle sans jamais laisser le projet sans manager.
         if (myEntry && originalMe && originalMe.role !== myEntry.role) {
           //id= id du projet, memberId=id de projectMember
+          try {
           await this.projectService.changeMemberRole(id, originalMe.memberId, myEntry.role as 'manager' | 'contributeur');
+          } catch (err: any) {
+            // Refus (ex: dernier manager) : rejoint la liste au lieu d'écraser les avertissements déjà collectés ci-dessus.
+            blockedChanges.push(err.error?.message ?? 'Votre changement de rôle a été refusé.');
+          }
         }
 
-        this.notificationService.success('Projet modifié avec succès !');
+        // Un seul message récapitulatif : succès générique, ou liste cumulée
+        // de tout ce qui a été refusé (projet, ajouts/rôles, retraits, mon rôle).
+        if (blockedChanges.length > 0) {
+          this.notificationService.error(blockedChanges.join(' '));
+        } else {
+          this.notificationService.success('Projet modifié avec succès !');
+        }
+
       } else {
         // ─── CRÉATION ────────────────────────────────────────────
         const { project, creatorMembership } = await this.projectService.createProject(name, orgId, notes);

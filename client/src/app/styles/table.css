@@ -1,6 +1,6 @@
 /*Tableau des projets*/
 .table-container {
-  max-width: 90vw;
+  max-width: 60vw;
   border-radius: 8px;
   box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.3);
   margin: 0 auto;
@@ -14,14 +14,14 @@ table {
 }
 
 thead {
-  background: linear-gradient(19deg, rgb(1, 49, 88, 1),rgb(63, 95, 120) ,rgb(1, 49, 88, 1));
+  /*background: linear-gradient(19deg, rgb(1, 49, 88, 1),rgb(63, 95, 120) ,rgb(1, 49, 88, 1));*/
+  background-color:#f7f9fc;
 }
 
 thead th {
   padding: 14px 18px;
   text-align: left;
-  color: white;
-  font-weight: 600;
+  color: rgb(0, 0, 0);
   font-size: 0.9rem;
   letter-spacing: 0.04em;
 }
@@ -53,16 +53,24 @@ i {
   color: rgb(255, 255, 255);
 }
 
+.btn-group{
+  margin: 0;
+  padding: 0;
+}
+
 .btn-view {
-  background-color: rgb(28, 28, 28);
-  color: white;
+  background-color: white;
+  color:black;
   border: none;
-  border-radius: 4px;
+  border-radius: 50px;
   cursor: pointer;
   padding: 7px;
   width: auto;
+  min-width: 100px;
   margin-bottom: 2px;
 }
+
+
 
 h2 {
   color: #333;
@@ -73,7 +81,11 @@ h2 {
 
 @media (max-width: 768px) {
   .table-container {
-    width: 100%;
+  }
+
+  .table{
+    width:90vw;
+    margin-left: -60px;
   }
 
   tbody td,
@@ -99,6 +111,8 @@ h2 {
   .modal-close,
   .btn-view {
     font-size: 0.6rem;
+    min-width: 30px;
+    padding: 2px 4px;
   }
 
 

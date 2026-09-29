@@ -14,14 +14,20 @@
 
 
 <div class="container-main" cdkDropListGroup>
-  <app-bloc-header [items]="taskService.myTasks()" [title]="'Gestion de tâche'"
+  <!--<app-bloc-header [items]="taskService.myTasks()" [title]="'Gestion de tâche'"-->
+  <app-bloc-header [title]="'Gestion de tâche'"
     [subtitle]="'Gérez vos tâches (celles que vous avez créées ou celles qu\'on vous a assignées) en toute simplicité'">
   </app-bloc-header>
 
   <div class="btn-group">
-    <button [routerLink]="['/tasks-assigned-by-manager', projectId]">Supervisez les tâches assignées à vos
+    <button [routerLink]="['/tasks-assigned-by-manager', projectId]">Tâches assignées à vos
       collaborateurs</button>
     <button [routerLink]="['/calendar', projectId]">Vue planning</button>
+    @if(taskService.myTasks()?.length ===1){
+    <span class="badge-header">{{taskService.myTasks()?.length}} résultat</span>
+    } @else {
+    <span class="badge-header">{{taskService.myTasks()?.length}} résultats</span>
+    }
   </div>
 
 

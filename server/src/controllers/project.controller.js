@@ -277,12 +277,24 @@ const removeMember = async (req, res) => {
       }
     }
 
+    // On bloque le retrait tant que ce membre a une tâche non terminée sur ce projet. Une fois isRemoved=true, les guards
+    // isTaskParticipant / isTaskAssignee exigent une adhésion active, donc plus personne (même un manager) ne pourrait 
+    // agir sur cette tâche.
+    const activeTaskCount = await Task.countDocuments({
+      project: req.params.id,
+      assigned: target.userId,
+      status: { $ne: 'completed' }
+    });
+    if (activeTaskCount > 0) {
+      return res.status(400).json({
+        message: 'Impossible : ce membre a encore une tâche non terminée sur ce projet. Réaffectez-la avant de le retirer.'
+      });
+    }
+
+    //On exécute l'action
     target.isRemoved = true;
     target.removedAt = new Date();
     await target.save();
-
-    // TODO (étape Task) : réassigner de force les tâches non terminées de ce
-    // membre, une fois la collection Task créée.
 
     res.status(200).json({ message: 'Membre retiré du projet' });
   } catch (error) {

@@ -545,7 +545,6 @@ exports.getProjectTaskStats = async (req, res) => {
       Task.countDocuments({ project: projectId }),
       Task.countDocuments({ project: projectId, status: 'completed' })
     ]);
-    console.log('RESULT', completed,' ', total)
     return res.status(200).json({ completed, total });
   } catch (error) {
     return res.status(500).json({ message: error.message });

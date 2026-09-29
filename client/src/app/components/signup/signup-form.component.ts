@@ -50,7 +50,7 @@ export class SignupFormComponent implements OnInit {
   //On affiche ce formulaire lors d'une invitation, si l'user existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
-    password: ['', Validators.required, Validators.minLength(8)]
+    password: ['', [Validators.required, Validators.minLength(8)]]
   });
 
   isMatchingLoggedInUser = computed(() => {
@@ -164,10 +164,10 @@ export class SignupFormComponent implements OnInit {
     } else if (this.invitationToken) {
       this.isInvitationMode = true;
       this.invitationService.checkInvitation(this.invitationToken);
-      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
+      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8)]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
     } else {
-      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
+      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8)]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
     }
   }
