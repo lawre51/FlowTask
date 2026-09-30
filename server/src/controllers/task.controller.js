@@ -3,35 +3,7 @@ const mongoose = require('mongoose');
 const Task = require('../models/task.model');
 const ProjectMember = require('../models/projectMember.model');
 
-// ---------------------------------------------------------------------------
-// Helpers internes (non exportés)
-// ---------------------------------------------------------------------------
-
 /**
-Récupère le ProjectMember de l'utilisateur pour un projet donné.
-Retourne null si l'utilisateur n'est pas membre du projet.
-*/
-//async function getProjectMember(userId, projectId) {
-//return ProjectMember.findOne({ userId: userId, projectId: projectId });
-//}
-
-/**
-
-Vérifie que l'utilisateur est bien membre du projet, peu importe le rôle.
-Lève une erreur 403 sinon.
-*/
-//async function requireProjectMember(userId, projectId) {
-//const member = await getProjectMember(userId, projectId);
-//if (!member) {
-//const err = new Error('Vous n\'êtes pas membre de ce projet.');
-// err.status = 403;
-// throw err;
-//}
-//return member;
-//}
-
-/**
-
 Calcule le nouvel order d'une tâche selon la formule de fractional indexing
 (moyenne des voisins). Gère les cas de bord : colonne vide, insertion en tête,
 insertion en fin.
@@ -174,12 +146,14 @@ exports.createTask = async (req, res) => {
             startAt,
             dueAt,
             duration,
-            notes
+            notes,
+            recurrence
         } = req.body;
 
         // Toute tâche est créée dans la colonne 'to do' : le status n'est
         // jamais accepté depuis req.body, il ne change que via moveTask.
-        const status = 'to do';
+        const status = recurrence ? 'scheduled' : 'to do';
+        
 
         let { assigned } = req.body; // Un contributeur ne peut créer que pour lui-même : toute valeur
         // d'assigned envoyée par un contributeur est écrasée.
@@ -200,7 +174,8 @@ exports.createTask = async (req, res) => {
             return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
         }
         // Vérifie que l'assigné est bien membre du projet
-        await validateAssignedUser(assigned, projectId); // Validation des dates
+        await validateAssignedUser(assigned, projectId); 
+        // Validation des dates
         validateDates(startAt, dueAt);
         // Calcul de l'order : nouvelle tâche placée en fin de colonne par défaut
         const order = await computeOrder(projectId, status, null, null, null);
@@ -216,7 +191,8 @@ exports.createTask = async (req, res) => {
             startAt,
             dueAt,
             duration,
-            notes
+            notes, 
+            recurrence
         });
         await task.save();
         const populatedTask = await Task.findById(task._id)
@@ -264,7 +240,8 @@ exports.updateTask = async (req, res) => {
             dueAt,
             duration,
             progress,
-            notes
+            notes,
+            recurrence
         } = req.body;
 
         const updateData = {};
@@ -294,6 +271,8 @@ exports.updateTask = async (req, res) => {
             updateData.startAt = nextStartAt;
             updateData.dueAt = nextDueAt;
         }
+
+        if (recurrence !== undefined) updateData.recurrence = recurrence;
 
         const updatedTask = await Task.findByIdAndUpdate(
             task._id,
@@ -552,4 +531,5 @@ exports.getProjectTaskStats = async (req, res) => {
 };
 
 
-
+// Rend la fonction accessible aux fichiers externes TOUT en la conservant utilisable en local :
+exports.computeOrder = computeOrder;

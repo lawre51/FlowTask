@@ -20,8 +20,8 @@
   </app-bloc-header>
 
   <div class="btn-group">
-    <button [routerLink]="['/tasks-assigned-by-manager', projectId]">Tâches assignées à vos
-      collaborateurs</button>
+    <button [routerLink]="['/tasks-scheduled', projectId]">Tâches programmées</button>
+    <button [routerLink]="['/tasks-assigned-by-manager', projectId]">Tâches assignées à vos collaborateurs</button>
     <button [routerLink]="['/calendar', projectId]">Vue planning</button>
     @if(taskService.myTasks()?.length ===1){
     <span class="badge-header">{{taskService.myTasks()?.length}} résultat</span>
@@ -35,10 +35,22 @@
     <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
       <div class="list-header">
-        <h3>A faire</h3>
+        <h3>A FAIRE</h3>
       </div>
       @for (task of toDoTasks(); track task._id) {
       <div cdkDrag class="drag-item border-yellow" (click)="editItem(task)">
+        @if(task.recurrence  ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>Tâche plannifiée</span>
+          </div>
+        }
+        @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>Tâche périodique</span>
+          </div>
+        }
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
@@ -63,10 +75,22 @@
       class="drop-list">
 
       <div class="list-header">
-        <h3>En cours</h3>
+        <h3>EN COURS</h3>
       </div>
       @for (task of inProgressTasks(); track task._id) {
       <div cdkDrag class="drag-item border-orange" (click)="editItem(task)">
+        @if(task.recurrence  ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>Tâche plannifiée</span>
+          </div>
+        }
+        @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>Tâche périodique</span>
+          </div>
+        }
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
@@ -90,10 +114,22 @@
       class="drop-list">
 
       <div class="list-header">
-        <h3>Terminé</h3>
+        <h3>TERMINE</h3>
       </div>
       @for (task of completedTasks(); track task._id) {
       <div cdkDrag class="drag-item border-green" (click)="editItem(task)">
+        @if(task.recurrence  ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>Tâche plannifiée</span>
+          </div>
+        }
+        @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>Tâche périodique</span>
+          </div>
+        }
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
@@ -117,10 +153,22 @@
       class="drop-list">
 
       <div class="list-header">
-        <h3>En attente</h3>
+        <h3>EN ATTENTE</h3>
       </div>
       @for (task of onHoldTasks(); track task._id) {
       <div cdkDrag class="drag-item border-blueViolet" (click)="editItem(task)">
+        @if(task.recurrence  ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>Tâche plannifiée</span>
+          </div>
+        }
+        @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>Tâche périodique</span>
+          </div>
+        }
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">

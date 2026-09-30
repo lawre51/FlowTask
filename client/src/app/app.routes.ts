@@ -13,6 +13,7 @@ import { TasksAssignedByManagerComponent } from './components/tasks-assigned-by-
 import { CalendarComponent } from './components/calendar/calendar';
 import { MessageForm } from './components/message/message-form';
 import { MessagesListComponent } from './components/message/messages-list';
+import { TasksScheduled } from './components/tasks-scheduled/tasks-scheduled';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -35,6 +36,7 @@ export const routes: Routes = [
 
   { path: 'kanban/:projectId', canActivate: [authGuard], component: KanbanComponent },
   { path: 'tasks-assigned-by-manager/:projectId', canActivate: [authGuard], component: TasksAssignedByManagerComponent },
+  { path: 'tasks-scheduled/:projectId', canActivate: [authGuard], component: TasksScheduled },
 
   { path: 'calendar/:projectId', component: CalendarComponent },
 

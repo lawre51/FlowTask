@@ -61,6 +61,7 @@
   align-items: center;
   justify-content: center;
   color:rgb(121, 121, 121);
+  font-weight: bold;
   margin-bottom: 10px;
   height: 15px;
   padding: 5px;
@@ -71,7 +72,8 @@
   margin-bottom: 8px;
   background: rgb(255, 255, 255);
   border-left: 5px solid;
-  /*border-radius: 20px;*/
+  box-shadow: 4px 4px 5px rgb(210, 210, 210);
+  border-radius: 8px 0 0 8px;
   cursor: move;
   user-select: none;
   font-size: 0.6rem;
@@ -189,7 +191,8 @@
 
 .task-group-badge {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  justify-content: center;
   align-items: center;
   gap: 5px;
   margin-top: 5px;
@@ -206,6 +209,13 @@
   border-radius: 50px;
   color: black;
   cursor: pointer;
+}
+
+/*Icone tâche plannifiée*/
+.task-recurrence-badge {
+  display: inline-flex;  /* Aligne le conteneur sur la ligne de texte */
+  align-items: center;   /* Centre verticalement l'icône et le texte */
+  gap: 6px;              /* Espace entre l'icône et le texte */
 }
 
 /* 1. Grand écran */

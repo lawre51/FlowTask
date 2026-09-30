@@ -10,7 +10,7 @@ const taskSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['tâche', 'bug', 'amélioration','depoiement', 'relance', 'facturation', 'suivi commande'],
+    enum: ['tâche', 'bug', 'amélioration', 'depoiement', 'relance', 'facturation', 'suivi commande'],
     required: true
   },
   priority: {
@@ -20,7 +20,7 @@ const taskSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['to do', 'in progress', 'completed', 'on hold'],
+    enum: ['to do', 'in progress', 'completed', 'on hold', 'scheduled'],
     required: true
   },
   assigned: [{
@@ -69,16 +69,21 @@ const taskSchema = new mongoose.Schema({
     ref: 'User'
   },
 
-  approvedAt:{
+  approvedAt: {
     type: Date
   },
-  
+
   notes: {
     type: String,
     maxlength: 5000
   },
-
-  
+  // Présent uniquement sur la tâche d'origine ; absent = tâche normale
+  recurrence: {
+    frequency: { type: String },
+    endDate: { type: Date }
+  },
+  // Présent uniquement sur les tâches générées par le job ; relie à la tâche d'origine
+  recurrenceParentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Task', default: null },
 }, {
   timestamps: true
 });

@@ -20,18 +20,21 @@ const createTaskValidator = (req, res, next) => {
   delete req.body.completedAt;
 
   const formIsValid = new Validator(req.body, {
-  name: 'required|string|minLength:2|maxLength:200',
-  type: `required|in:${TASK_TYPES.join(',')}`,
-  priority: `required|in:${TASK_PRIORITIES.join(',')}`,
-  // status retiré : jamais lu depuis req.body côté controller
-  assigned: 'sometimes|string',   // plus 'required|array'
-  startAt: 'required',
-  dueAt: 'required',
-  duration: 'sometimes|numeric',
-  notes: 'sometimes|string|maxLength:5000',
-  dependencies: 'sometimes|array',
-  'dependencies.*': 'string',
-});
+    name: 'required|string|minLength:2|maxLength:200',
+    type: `required|in:${TASK_TYPES.join(',')}`,
+    priority: `required|in:${TASK_PRIORITIES.join(',')}`,
+    // status retiré : jamais lu depuis req.body côté controller
+    assigned: 'sometimes|string',   // plus 'required|array'
+    startAt: 'required',
+    dueAt: 'required',
+    duration: 'sometimes|numeric',
+    notes: 'sometimes|string|maxLength:5000',
+    //dependencies: 'sometimes|array',
+    //'dependencies.*': 'string',
+    // Optionnel : absent si la tâche n'est pas récurrente
+    'recurrence.frequency': 'in:daily,weekly,monthly,yearly',
+   // 'recurrence.endDate': 'isValidDate', // même règle maison que dueAt/startAt — le rule "date" natif rejette l'ISO
+  });
 
   formIsValid.check().then((matched) => {
     if (!matched) {
@@ -65,8 +68,11 @@ const updateTaskValidator = (req, res, next) => {
     duration: 'sometimes|numeric',
     progress: 'sometimes|integer|between:0,100',
     notes: 'sometimes|string|maxLength:5000',
-    dependencies: 'sometimes|array',
-    'dependencies.*': 'string',
+    //dependencies: 'sometimes|array',
+    //'dependencies.*': 'string',
+    // Optionnel : absent si la tâche n'est pas récurrente
+    'recurrence.frequency': 'in:daily,weekly,monthly,yearly',
+    //'recurrence.endDate': 'isValidDate', // même règle maison que dueAt/startAt — le rule "date" natif rejette l'ISO
   });
 
   formIsValid.check().then((matched) => {

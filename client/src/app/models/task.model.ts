@@ -2,16 +2,24 @@
 
 export type TaskPriority = 'high' | 'medium' | 'low';
 
-export type TaskStatus = 'to do' | 'in progress' | 'completed' | 'on hold';
+export type TaskStatus = 'to do' | 'in progress' | 'completed' | 'on hold' |'scheduled';
 
 export type TaskType =
   | 'tâche'
+  | 'code'
+  | 'test'
   | 'bug'
   | 'amélioration'
   | 'depoiement'
+  | 'devis'
   | 'relance'
   | 'facturation'
-  | 'suivi commande';
+  | 'suivi commande'
+  | 'commande'
+  | 'étude technique'
+  | 'maintenance prédictive'
+  | 'maintenance préventive'
+  | 'maintenance curative'
 
 // Reflète le populate('assigned', 'firstName lastName email') du back :
 // jamais un id brut une fois la tâche renvoyée par l'API.
@@ -42,6 +50,8 @@ export interface Task {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  recurrence?: { frequency: string; endDate: string } | null;
+  recurrenceParentId?: string;
 }
 
 // Payload d'envoi pour createTask : status absent (forcé côté back à 'to do'),
@@ -56,4 +66,5 @@ export interface CreateTaskPayload {
   dueAt: string;
   duration?: number;
   notes?: string;
+  recurrence?: { frequency: string; endDate: string } | null;
 }

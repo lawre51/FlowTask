@@ -1,0 +1,30 @@
+<div class="go_back">
+  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour au
+    kanban</a>
+</div>
+<app-bloc-header-main class="bloc" image="images/task scheduled.jpg" subtitle="TASKS PROGRAMMEES"
+  title="Tâche(s) plannifiée(s) " content="">
+</app-bloc-header-main>
+<div class="container-main">
+  <app-bloc-header [title]="'Tâches assignées'"
+    [subtitle]="'Gérez vos tâches plannifiées, modifiez la périodicité, la date limite de programmation...'">
+  </app-bloc-header>
+  <div class="cards">
+    @for (task of scheduledTasks(); track task._id) {
+    <div class="card" (click)="editItem(task)">
+      @if(task.recurrence  ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>Tâche plannifiée</span>
+          </div>
+        }
+      <p class="task-title">{{ task.name }}</p>
+      <p>Statut : {{ task.status }}</p>
+      <p>Date limite : {{ task.recurrence?.endDate| date:'dd/MM/yyyy' }}</p>
+      <p>Priorité : {{ task.priority }}</p>
+    </div>
+    } @empty {
+    <p>Aucune tâche programmée pour ce projet.</p>
+    }
+  </div>
+</div>

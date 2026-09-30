@@ -10,6 +10,8 @@ const favicon = require('serve-favicon');
 const cookieParser = require('cookie-parser');
 const User = require('./models/user.model');
 const path = require('path');
+const agenda = require('./agenda');
+const { scheduleRecurrenceJob } = require('./jobs/recurrence.job');
 
 const app = express();
 
@@ -22,9 +24,9 @@ Le serveur stocke les infos dans la session du client côté serveur, comme les 
 Le navigateur ne reçoit qu'un cookie (connect.sid) contenant un ID qui permet au serveur de retrouver la bonne session.
 Installer le package express-session
 */
-app.set('trust proxy',1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour valider le cookie secure
+app.set('trust proxy', 1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour valider le cookie secure
 
-const isTunnel = process.env.IS_TUNNEL  ;//true si on est en https via le tunnel
+const isTunnel = process.env.IS_TUNNEL;//true si on est en https via le tunnel
 
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité
@@ -45,6 +47,15 @@ app.use(sessionMiddleware);//Sert les requêtes HTTP.
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log("Connexion à MongoDB réussie"))
   .catch((err) => console.log("Echec de connexion à MongoDB", err));
+// Démarrage du scheduler (tâches récurrentes)
+agenda.start()
+  .then(() => { 
+    console.log("Agenda démarré");
+    //return scheduleRecurrenceJob()
+    return scheduleRecurrenceJob(); // Planifie la répétition toutes les minutes
+    //return agenda.now('generate recurring task occurrences');
+  })
+  .catch((err) => console.log("Echec démarrage Agenda", err));
 
 // Middlewares
 app.use(cors({
@@ -57,14 +68,13 @@ app.use(cors({
 }));
 
 
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 //app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(passport.initialize());
-app.use(passport.session()); 
+app.use(passport.session());
 
 /*Init passport-local-mongoose*/
 /*Va reconnaître le schema user afin de permettre à passport d'enregistrer en bdd ou de se connecter via fbx, .... 

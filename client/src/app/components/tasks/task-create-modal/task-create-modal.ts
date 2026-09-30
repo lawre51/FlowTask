@@ -54,7 +54,10 @@ export class TaskCreateModalComponent implements OnInit {
     duration: [null as number | null],
     notes: ['', Validators.maxLength(5000)],
     assigned: [''],
-  }, { validators: this.dueAfterStartValidator });
+    isRecurring: [false],
+    recurrenceFrequency: ['monthly'],
+    recurrenceEndDate: [''],
+  }, { validators: [this.dueAfterStartValidator, this.recurrenceEndRequiredValidator] });
 
   // Validateur de groupe : dueAt strictement postérieur à startAt (même règle que validateDates)
   private dueAfterStartValidator(group: AbstractControl) {
@@ -62,6 +65,14 @@ export class TaskCreateModalComponent implements OnInit {
     const due = group.get('dueAt')?.value;
     if (!start || !due) return null;
     return new Date(due) > new Date(start) ? null : { dueBeforeStart: true };
+  }
+
+  // Validateur de groupe : recurrenceEndDate requis uniquement si isRecurring est coché
+  private recurrenceEndRequiredValidator(group: AbstractControl) {
+    const isRecurring = group.get('isRecurring')?.value;
+    const endDate = group.get('recurrenceEndDate')?.value;
+    if (isRecurring && !endDate) return { recurrenceEndRequired: true };
+    return null;
   }
 
   constructor() {
@@ -79,6 +90,9 @@ export class TaskCreateModalComponent implements OnInit {
         duration: task.duration ?? null,
         notes: task.notes ?? '',
         assigned: task.assigned[0]?.userId ?? '',
+        isRecurring: !!task.recurrence,
+        recurrenceFrequency: task.recurrence?.frequency ?? 'monthly',
+        recurrenceEndDate: task.recurrence?.endDate ? task.recurrence.endDate.substring(0, 16) : '',
       });
     });
   }
@@ -104,6 +118,10 @@ export class TaskCreateModalComponent implements OnInit {
       notes: rawValue.notes || undefined,
       //assigned: this.isManager() && rawValue.assigned ? rawValue.assigned : undefined,
       assigned: rawValue.assigned ? rawValue.assigned : undefined,
+      // null (pas undefined) : en édition, décocher doit explicitement effacer la récurrence via { $set: { recurrence: null } }
+      recurrence: rawValue.isRecurring
+        ? { frequency: rawValue.recurrenceFrequency!, endDate: new Date(rawValue.recurrenceEndDate!).toISOString() }
+        : null,
     };
 
     try {
@@ -115,7 +133,7 @@ export class TaskCreateModalComponent implements OnInit {
         await this.taskService.createTask(this.data.projectId, payload);
       }
       this.dialogRef.close(true);
-    } catch (err:any) {
+    } catch (err: any) {
       console.error(`Erreur ${this.isEditMode ? 'modification' : 'création'} tâche:`, err);
       this.errorMessage.set(err?.error?.message ?? 'Une erreur est survenue.');
     }
