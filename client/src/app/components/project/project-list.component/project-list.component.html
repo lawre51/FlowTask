@@ -6,28 +6,35 @@
 </app-bloc-header-main>
 
 <!--<app-bloc-header [items]="projects()" [title]="'Liste de projet'"-->
-<app-bloc-header [title]="'Liste de projet'"
-  [subtitle]="user()?.firstname + ' ' + user()?.lastname ">
+<app-bloc-header [title]="'Liste de projet'" [subtitle]="user()?.firstname + ' ' + user()?.lastname ">
 </app-bloc-header>
 
 <div class="btn-group">
   <button class="btn" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">Créer un projet</button>
+  @if (tasksFinish() != undefined){
+  @if(tasksFinish()?.length === 1 || tasksFinish()?.length === 0 ) {
+  <span class="badge-alert">{{tasksFinish()!.length}} tâche arrive à échéance</span>
+  } @else {
+  <span class="badge-alert">{{tasksFinish()!.length}} tâches arrivent à échéance</span>
+  }
+  }
   @if (totalUnread() > 0) {
-    <a [routerLink]="['/messages']" class="global-unread-badge">
-      @if(totalUnread()=== 1) {
-      <span class="badge-unread">{{ totalUnread() }} message non lu</span>
-      } @else {
-      <span class="badge-unread">{{ totalUnread() }} messages non lus</span>
-      }
-    </a>
+  <a [routerLink]="['/messages']" class="global-unread-badge">
+    @if(totalUnread()=== 1 || totalUnread()=== 0) {
+    <span class="badge-unread">{{ totalUnread() }} message non lu</span>
+    } @else {
+    <span class="badge-unread">{{ totalUnread() }} messages non lus</span>
+    }
+  </a>
   }
   @if(projects() != undefined){
-    @if(projects()?.length === 1) {
-    <span class="badge-header">{{projects()!.length}} résultat</span>
-    } @else {
-    <span class="badge-header">{{projects()!.length}} résultats</span>
-    }
+  @if(projects()?.length === 1 || projects()?.length === 0) {
+  <span class="badge-header">{{projects()!.length}} résultat</span>
+  } @else {
+  <span class="badge-header">{{projects()!.length}} résultats</span>
   }
+  }
+
 </div>
 
 
@@ -39,14 +46,20 @@
   <div class="cards">
     @for (project of projects(); track project._id) {
     <div class="card">
-      @if ((unreadCounts()[project._id] ) > 0) {
+
       <div class="notification">
+        <span class="badge-alert-task">
+          {{ tasksByProjectMap().get(project._id)?.length ?? 0 }} <i class="fa-solid fa-triangle-exclamation"></i>
+        </span>
+        @if ((unreadCounts()[project._id] ) > 0) {
         <!--<a [routerLink]="['/messages']" [queryParams]="{ projectId: project._id }">-->
         <span class="badge-unread-project">{{ unreadCounts()[project._id] }} <i
             class="fa-regular fa-envelope"></i></span>
         <!--</a>-->
+        }
       </div>
-      }
+
+
       @let progress = taskService.getProjectProgressSignal(project._id)();
       <!-- Barre de progression -->
       <div class="progress-container">
@@ -55,9 +68,10 @@
       <span class="progress-text">
         {{ progress.completed }}/{{ progress.total }} tâches totales pour le projet ({{ progress.percentage || 0 }}%)
       </span>
+
       <p><strong>{{ project.name }}</strong></p>
       <p class="italic">Rôle: {{ project.myRole }}</p>
-      <p> Organisation: {{ project.orgId?.name }}</p>
+      <p class="font_style"> Organisation: {{ project.orgId?.name }}</p>
       <p>Crée le: {{ project.createdAt | date:'dd/MM/yyyy' }}</p>
       <p>Modifié le: {{ project.updatedAt | date:'dd/MM/yyyy' }}</p>
       <div class="a-group">

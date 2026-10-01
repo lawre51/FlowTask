@@ -1,7 +1,7 @@
 // kanban.component.ts
 import { Component, OnInit, computed, effect, inject, input } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { moveItemInArray, transferArrayItem,CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
+import { moveItemInArray, transferArrayItem, CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TaskService } from '../../services/task.service';
 import { Task, TaskStatus } from '../../models/task.model';
 import { Dialog } from '@angular/cdk/dialog';
@@ -16,7 +16,7 @@ import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-head
   selector: 'app-kanban',
   imports: [CdkDrag, CdkDropList, CdkDropListGroup,
     DatePipe, BlocHeaderComponent, BlocHeaderMainComponent, RouterLink,
-    ],
+  ],
   templateUrl: './kanban.html',
   styleUrl: './kanban.css',
 })
@@ -28,11 +28,15 @@ export class KanbanComponent {
 
   public projectId: string | null = null;
 
-  // Fourni par la route /kanban/:projectId
-  //projectId = input.required<string>();
-
+  /*Utilisé pour les notifications  de tâches expirées ou arrivant à l'échéance*/
+  targetDate = new Date();
+  dayNow = new Date();
 
 constructor() {
+  // On ajoute 24h directement
+  this.targetDate.setDate(this.targetDate.getDate() + 1);
+
+
   // Lecture SYNCHRONE au moment précis où le composant est créé
   //this.projectId = this.route.snapshot.paramMap.get('id');
   this.projectId = this.route.snapshot.params['projectId'];

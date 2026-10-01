@@ -12,6 +12,7 @@ router.post('/projects/:id/tasks',requireAuth, isProjectMember, createTaskValida
 router.get('/projects/:id/tasks/mine',requireAuth, isProjectMember, taskController.getTasksByProjectAndUser);
 router.get('/projects/:id/tasks/assigned-by-manager',requireAuth, isProjectManager, taskController.getTasksByProjectAndByAssigne);
 router.get('/projects/:id/tasks/stats', taskController.getProjectTaskStats);
+router.get('/all', taskController.getAllTasks);
 
 router.put('/tasks/:taskId',requireAuth, isTaskParticipant, updateTaskValidator, taskController.updateTask);
 router.delete('/tasks/:taskId',requireAuth, isTaskParticipant, taskController.deleteTask);

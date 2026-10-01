@@ -49,7 +49,7 @@ agenda.define(JOB_NAME, async () => {
           assigned: origin.assigned,
           project: origin.project,
           createdBy: origin.createdBy,
-          status: 'scheduled', 
+          status: 'to do', 
           order:  await computeOrder(origin.project, 'to do', null, null),
           recurrenceParentId: origin._id,
         });

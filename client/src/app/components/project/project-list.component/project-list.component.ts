@@ -10,6 +10,8 @@ import { Project } from '../../../models/project.model';
 import { NotificationService } from '../../../services/NotificationService';
 import { BlocHeaderComponent } from '../../bloc-header.component/bloc-header.component';
 import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-header-main.component';
+import { Task } from '../../../models/task.model';
+
 
 
 @Component({
@@ -19,7 +21,7 @@ import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-h
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
-export class ProjectListComponent   {
+export class ProjectListComponent {
   public projectService = inject(ProjectService);
   public messageService = inject(MessageService);
   public taskService = inject(TaskService);
@@ -32,9 +34,29 @@ export class ProjectListComponent   {
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service ou l'erreur
   projects = this.projectService.myProjects;
 
-  // L'utilisateur connecté requis, passé par le composant parent
-  //user = input.required<User>();
+  //On récupère les tâches qui arrivent à échéance
+  tasksFinish = this.taskService.myTasksFinish;
+  //On map par projet les tâches arrivant à échéance
+    tasksByProjectMap = computed(() => {
+      const map = new Map<string, Task[]>();
+
+      for (const task of this.tasksFinish()!) {
+        const projectId = typeof task.project === 'object' ? task.project : task.project;
+        if (projectId) {
+          const list = map.get(projectId) ?? [];
+          list.push(task);
+          map.set(projectId, list);
+        }
+      }
+
+      return map;
+    });
+
+
+
+  // L'utilisateur connecté requis
   user = signal<User | null>(this.authService.currentUser());
+  userId = signal<string | undefined>(this.authService.currentUser()?._id);
 
   // État interne pour la gestion de la modale
   selectedProject = signal<Project | null>(null);
@@ -99,6 +121,11 @@ export class ProjectListComponent   {
         this.messageService.reloadAll();
       }
     });
+
+    //Appel pour déclencher la ressource myTasksFinish
+    this.taskService.getAllTasks(this.userId())
+
+
 
   }
 

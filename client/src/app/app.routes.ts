@@ -36,7 +36,7 @@ export const routes: Routes = [
 
   { path: 'kanban/:projectId', canActivate: [authGuard], component: KanbanComponent },
   { path: 'tasks-assigned-by-manager/:projectId', canActivate: [authGuard], component: TasksAssignedByManagerComponent },
-  { path: 'tasks-scheduled/:projectId', canActivate: [authGuard], component: TasksScheduled },
+  //{ path: 'tasks-scheduled/:projectId', canActivate: [authGuard], component: TasksScheduled },
 
   { path: 'calendar/:projectId', component: CalendarComponent },
 

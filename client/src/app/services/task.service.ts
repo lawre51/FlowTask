@@ -21,6 +21,8 @@ export class TaskService {
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
   private activeProjectId = signal<string | null>(null);
+  private activeUserId = signal<string | undefined>(undefined);
+
 
   // ─── LA RESSOURCE INTERNE PRIVÉE ──────────────────────────────────────
 
@@ -33,6 +35,17 @@ export class TaskService {
       if (!id || id === 'null' || id === 'undefined') return of([] as Task[]);
       //if (!id || typeof id !== 'string') return of(null);
       return this.http.get<Task[]>(`${this.apiUrl}/projects/${id}/tasks/mine`, { withCredentials: true })
+    }
+  });
+
+
+  //Mes tâches tout projets confondus
+  private myTasksFinishResource = rxResource({
+    params: () => this.activeUserId(),
+    stream: ({ params: id }: any) => {
+      // Sécurité obligatoire : si id n'est pas une chaîne valide, on annule l'appel HTTP
+      if (!id || id === 'null' || id === 'undefined') return of([] as Task[]);
+      return this.http.get<Task[]>(`${this.apiUrl}/all`, { withCredentials: true })
     }
   });
 
@@ -93,10 +106,17 @@ export class TaskService {
   public readonly myTasksStatus = this.myTasksResource.status;
   public readonly myTasksError = this.myTasksResource.error;
 
+  public readonly myTasksFinish = this.myTasksFinishResource.value;
+
+
   // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 
   getTasksByProject(projectId: string): void {
     this.activeProjectId.set(projectId);
+  }
+
+  getAllTasks(userId: string | undefined ): void {
+    this.activeUserId.set(userId);
   }
 
   async createTask(projectId: string, data: CreateTaskPayload): Promise<Task> {

@@ -152,8 +152,9 @@ exports.createTask = async (req, res) => {
 
         // Toute tâche est créée dans la colonne 'to do' : le status n'est
         // jamais accepté depuis req.body, il ne change que via moveTask.
-        const status = recurrence ? 'scheduled' : 'to do';
-        
+        //const status = recurrence ? 'scheduled' : 'to do';
+        const status = 'to do';
+
 
         let { assigned } = req.body; // Un contributeur ne peut créer que pour lui-même : toute valeur
         // d'assigned envoyée par un contributeur est écrasée.
@@ -174,7 +175,7 @@ exports.createTask = async (req, res) => {
             return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
         }
         // Vérifie que l'assigné est bien membre du projet
-        await validateAssignedUser(assigned, projectId); 
+        await validateAssignedUser(assigned, projectId);
         // Validation des dates
         validateDates(startAt, dueAt);
         // Calcul de l'order : nouvelle tâche placée en fin de colonne par défaut
@@ -191,7 +192,7 @@ exports.createTask = async (req, res) => {
             startAt,
             dueAt,
             duration,
-            notes, 
+            notes,
             recurrence
         });
         await task.save();
@@ -450,8 +451,6 @@ exports.getTasksByProjectAndUser = async (req, res) => {
             return res.status(400).json({ message: 'Identifiant de projet invalide.' });
         }
 
-        //await requireProjectMember(userId, projectId);
-
         const tasks = await Task.find({
             project: projectId,
             assigned: userId
@@ -472,6 +471,32 @@ exports.getTasksByProjectAndUser = async (req, res) => {
         return res.status(500).json({ message: 'Erreur serveur lors de la récupération des tâches.' });
     }
 };
+
+/*Récupère toutes tâches de l'user connecté quelque soit le projet*/
+exports.getAllTasks = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const targetDate = new Date();
+        targetDate.setDate(targetDate.getDate() + 1); // Aujourd'hui + 24h
+        // Début de la journée (00:00:00)
+        const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
+        // Fin de la journée (23:59:59)
+        const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
+        const tasks = await Task.find({
+            assigned: userId,
+            dueAt: { $gte: startOfDay, $lte: endOfDay },
+            status: { $ne:'completed'}
+        })
+        return res.status(200).json(tasks);
+    } catch (error) {
+        console.error('Erreur getAllTasksFinish:', error);
+        if (error.status) {
+            return res.status(error.status).json({ message: error.message });
+        }
+        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des tâches.' });
+    }
+
+}
 
 // ---------------------------------------------------------------------------
 // READ - Tâches déléguées dans un projet (vue "cards", tous managers)
@@ -517,17 +542,17 @@ exports.getTasksByProjectAndByAssigne = async (req, res) => {
 };
 
 exports.getProjectTaskStats = async (req, res) => {
-  try {
-    const { id: projectId } = req.params;
+    try {
+        const { id: projectId } = req.params;
 
-    const [total, completed] = await Promise.all([
-      Task.countDocuments({ project: projectId }),
-      Task.countDocuments({ project: projectId, status: 'completed' })
-    ]);
-    return res.status(200).json({ completed, total });
-  } catch (error) {
-    return res.status(500).json({ message: error.message });
-  }
+        const [total, completed] = await Promise.all([
+            Task.countDocuments({ project: projectId }),
+            Task.countDocuments({ project: projectId, status: 'completed' })
+        ]);
+        return res.status(200).json({ completed, total });
+    } catch (error) {
+        return res.status(500).json({ message: error.message });
+    }
 };
 
 
