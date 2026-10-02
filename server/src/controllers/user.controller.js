@@ -48,14 +48,16 @@ const createUser = async (req, res) => {
   try {
     const { password, invitationToken, ...userData } = req.body;
     //userData = {...req.body};
-    
+
     //userData récupère le chemin relatif de l'image uploadée par Multer
     //Lors de l'exécution de const user = new User(userData);, 
     // Mongoose enregistre automatiquement ce chemin dans la propriété avatar de ton modèle.
     if (req.file) {
       userData.avatar = `avatar/${req.file.filename}`;
+    } else {
+      // AJOUT : aucun fichier envoyé → avatar par défaut
+      userData.avatar = 'avatar/default-avatar.jpg';
     }
-    console.log('DATA', userData)
     // Si un token est fourni, on valide l'invitation AVANT de créer le compte
     // (on ne veut jamais créer un User si l'invitation s'avère invalide)
     let invitation = null;

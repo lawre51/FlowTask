@@ -9,6 +9,8 @@ import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
 import { allowedImageTypeValidator } from '../../Validators/signup.validator';
 import { environment } from '../../../environments/environment';
+import { passwordComplexityValidator } from '../../Validators/signup.validator';
+
 
 @Component({
   selector: 'app-signup-form',
@@ -38,19 +40,18 @@ export class SignupFormComponent implements OnInit {
   emailAlreadyRegistered = signal<boolean>(false);
   invitationAlreadyAccepted = signal<boolean>(false);
 
-  //currentProfil = signal<User | null>(null);//pour l'avatar, définit dans l'effect dès qu'on récupère un user
   currentProfil = computed(() => this.userService.viewedProfile());
 
   avatarUrl = computed(() => {
     const path = this.currentProfil()?.avatar;
-   return path ? `${environment.apiUrl}/${path}` : null;
+    return path ? `${environment.apiUrl}/${path}` : null;
   });
 
 
   //On affiche ce formulaire lors d'une invitation, si l'user existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    password: ['', [Validators.required, Validators.minLength(8) ]]
   });
 
   isMatchingLoggedInUser = computed(() => {
@@ -95,11 +96,12 @@ export class SignupFormComponent implements OnInit {
     }, { validators: this.passwordMatch });
 
     effect(() => {
-      //const profile = this.userService.viewedProfile();
       const profile = this.currentProfil(); //currentProfil() émet user via this.userService.viewedProfile()
       if (profile && this.isEditMode) {
-        //this.currentProfil.set(profile);
-        this.userForm.patchValue(profile, { emitEvent: false });
+        // On retire "avatar" avant le patchValue. Un input type="file" refuse toute valeur non vide (InvalidStateError).
+        // L'affichage de l'image passe par avatarUrl(), pas par le formulaire.
+        const { avatar, ...profileSansAvatar } = profile;
+        this.userForm.patchValue(profileSansAvatar, { emitEvent: false });
         this.userForm.get('password')?.clearValidators();
         this.userForm.get('confirmPassword')?.clearValidators();
       }
@@ -164,10 +166,10 @@ export class SignupFormComponent implements OnInit {
     } else if (this.invitationToken) {
       this.isInvitationMode = true;
       this.invitationService.checkInvitation(this.invitationToken);
-      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8)]);
+      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8), passwordComplexityValidator()]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
     } else {
-      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8)]);
+      this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8), passwordComplexityValidator()]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
     }
   }
@@ -188,9 +190,11 @@ export class SignupFormComponent implements OnInit {
     // Création du FormData pour le serveur
     const formData = new FormData();
 
-    // Ajout de chaque champ texte dans le FormData, le fichier avatar est déjà ajouté à formData par la boucle ci-dessus
-    // (userData.avatar contient le File suite au patchValue de onFileSelected).
+    // Ajout des champs texte dans le FormData à partir de userData,
+    // En mode création, le fichier avatar est déjà ajouté au userForm suite au patchValue de onFileSelected).
+    // En mode edit sans nouveau fichier, avatar vaut ''.On ne l'envoie que si c'est un vrai File, pour ne pas écraser l'avatar existant.
     Object.keys(userData).forEach(key => {
+      if (key === 'avatar' && !(userData[key] instanceof File)) return;
       if (userData[key] !== null && userData[key] !== undefined) {
         formData.append(key, userData[key]);
       }
@@ -214,7 +218,7 @@ export class SignupFormComponent implements OnInit {
     } else {
       //Ajoute invitationToken dans les données à transmettre si on est en mode invitation.
       if (this.isInvitationMode && this.invitationToken) {
-      formData.append('invitationToken', this.invitationToken);
+        formData.append('invitationToken', this.invitationToken);
       }
 
       try {
@@ -228,6 +232,7 @@ export class SignupFormComponent implements OnInit {
     }
   }
 
+  //Login si user existe en mode invite
   async onInlineLogin(): Promise<void> {
     if (this.loginForm.invalid) return;
     const { password } = this.loginForm.value;

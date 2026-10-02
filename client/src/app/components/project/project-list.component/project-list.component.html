@@ -11,8 +11,8 @@
 
 <div class="btn-group">
   <button class="btn" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">Créer un projet</button>
-  @if (tasksFinish() != undefined){
-  @if(tasksFinish()?.length === 1 || tasksFinish()?.length === 0 ) {
+  @if (tasksFinish()?.length != 0 ){
+  @if(tasksFinish()?.length === 1 ) {
   <span class="badge-alert">{{tasksFinish()!.length}} tâche arrive à échéance</span>
   } @else {
   <span class="badge-alert">{{tasksFinish()!.length}} tâches arrivent à échéance</span>
@@ -29,9 +29,9 @@
   }
   @if(projects() != undefined){
   @if(projects()?.length === 1 || projects()?.length === 0) {
-  <span class="badge-header">{{projects()!.length}} résultat</span>
+  <span class="badge-header">{{projects()!.length}} projet</span>
   } @else {
-  <span class="badge-header">{{projects()!.length}} résultats</span>
+  <span class="badge-header">{{projects()!.length}} projets</span>
   }
   }
 
@@ -40,7 +40,6 @@
 
 <div class="container-main">
   @if (projects()?.length ?? 0 > 0) {
-  <h2>Mes projets ({{user()?.firstname }})</h2>
 
   @if(modeView === "Card"){
   <div class="cards">
@@ -48,9 +47,13 @@
     <div class="card">
 
       <div class="notification">
+
+        @if(tasksByProjectMap().get(project._id)?.length ){
         <span class="badge-alert-task">
-          {{ tasksByProjectMap().get(project._id)?.length ?? 0 }} <i class="fa-solid fa-triangle-exclamation"></i>
+        {{ tasksByProjectMap().get(project._id)?.length }} <i class="fa-solid fa-triangle-exclamation"></i>
         </span>
+        }
+
         @if ((unreadCounts()[project._id] ) > 0) {
         <!--<a [routerLink]="['/messages']" [queryParams]="{ projectId: project._id }">-->
         <span class="badge-unread-project">{{ unreadCounts()[project._id] }} <i

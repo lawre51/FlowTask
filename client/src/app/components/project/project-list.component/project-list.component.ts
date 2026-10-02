@@ -48,7 +48,6 @@ export class ProjectListComponent {
           map.set(projectId, list);
         }
       }
-
       return map;
     });
 

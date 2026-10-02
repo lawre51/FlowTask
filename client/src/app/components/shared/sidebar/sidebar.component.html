@@ -8,8 +8,8 @@
           <p>MES INFORMATIONS PERSONNELLES</p>
           <div class="avatar"><img  [src]=" avatarUrl()"></div>
 
-          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Gérer mes organisations</a></li>
           <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">Mon profil</a></li>
+          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Gérer mes organisations</a></li>
           <li>
             <img src="/icones/message reçu.png"><a routerLink="/messages" [queryParams]="{ folder: 'received' }">Voir mes messages reçus</a>
             @if (totalUnreadReceived() > 0) {

@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl, Validati
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '../../services/NotificationService';
 import { UserService } from '../../services/user.service';
+import { passwordComplexityValidator } from '../../Validators/signup.validator';
 
 @Component({
   selector: 'app-change-password',
@@ -21,7 +22,7 @@ export class ChangePasswordComponent {
   readonly token = signal<string | null>(this.route.snapshot.paramMap.get('token'));
 
   passwordForm = this.fb.group({
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(8) , passwordComplexityValidator()]],
     confirmPassword: ['', [Validators.required]]
   }, { validators: this.passwordMatchValidator });
 

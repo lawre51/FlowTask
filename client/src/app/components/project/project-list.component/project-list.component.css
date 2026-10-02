@@ -45,7 +45,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: -40px;
+  margin-top: -80px;
   margin-right: 10px;
 }
 
@@ -136,6 +136,7 @@
 
   .btn-group{
     margin-right: 20px;
+    flex-direction: column-reverse;
   }
 
   button, a, span {
@@ -144,6 +145,10 @@
 
   .card{
     height: auto;
+  }
+
+  .notification{
+    top: 0px;
   }
  }
 
