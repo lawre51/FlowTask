@@ -11,8 +11,8 @@
 
 <div class="btn-group">
   <button class="btn" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">Créer un projet</button>
-  @if (tasksFinish()?.length != 0 ){
-  @if(tasksFinish()?.length === 1 ) {
+  @if (tasksFinish().length != 0 ){
+  @if(tasksFinish().length === 1 ) {
   <span class="badge-alert">{{tasksFinish()!.length}} tâche arrive à échéance</span>
   } @else {
   <span class="badge-alert">{{tasksFinish()!.length}} tâches arrivent à échéance</span>
@@ -50,7 +50,7 @@
 
         @if(tasksByProjectMap().get(project._id)?.length ){
         <span class="badge-alert-task">
-        {{ tasksByProjectMap().get(project._id)?.length }} <i class="fa-solid fa-triangle-exclamation"></i>
+          {{ tasksByProjectMap().get(project._id)?.length }} <i class="fa-solid fa-triangle-exclamation"></i>
         </span>
         }
 

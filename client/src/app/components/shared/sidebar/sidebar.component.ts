@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { MessageService } from '../../../services/message.service';
 import { environment } from '../../../../environments/environment.development';
-
+import { UserService } from '../../../services/user.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -15,6 +15,7 @@ import { environment } from '../../../../environments/environment.development';
 })
 export class SidebarComponent {
   private authService = inject(AuthService);
+  private userService = inject(UserService);
   private router = inject(Router);
   private messageService = inject(MessageService);
 
@@ -51,9 +52,18 @@ export class SidebarComponent {
     }
   }
 
-  signout() {
-    this.authService.clearUser();
-    this.router.navigate(['/'])
+  async signout() {
+    try {
+      // 1. On invalide d'abord la session côté serveur (le cookie est encore envoyé par le navigateur).
+      await this.userService.signout();
+    } catch (err) {
+      // Serveur injoignable ou en erreur : on ne bloque pas l'utilisateur, on le déconnecte quand même côté client.
+      console.error('Échec de la déconnexion côté serveur', err);
+    } finally {
+      // 2. Dans tous les cas : on vide l'état du client et on retourne à l'accueil.
+      this.authService.clearUser();
+      this.router.navigate(['/']);
+    }
   }
 
   // Total global des messages reçus NON LUS (tous projets confondus)

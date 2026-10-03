@@ -34,7 +34,7 @@ export class AuthService {
   }
 
   clearUser() {
-    this.taskService.resetOnLogout();
+    this.taskService.resetOnLogout();//On remet activeProjectId à null et activUserId à undefined à la déconnexion.
     this.userService.resetViewedProfile();//Evite que l'avatar s'affiche sur signup après une déconnexion
     this.currentUser.set(null);
     sessionStorage.removeItem('user');

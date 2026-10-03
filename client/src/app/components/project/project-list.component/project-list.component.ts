@@ -124,8 +124,6 @@ export class ProjectListComponent {
     //Appel pour déclencher la ressource myTasksFinish
     this.taskService.getAllTasks(this.userId())
 
-
-
   }
 
   viewProject(projectId: string) {

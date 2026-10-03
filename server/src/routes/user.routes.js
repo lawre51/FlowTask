@@ -13,6 +13,10 @@ const upload = require('../middleware/upload.middleware'); // Import de Multer
 //upload.single('avatar') DOIT être avant registerValidator afin d'extraire le fichier et remplisse le req.body
 router.post('/', upload.single('avatar'), registerValidator, userController.createUser);
 router.post('/signin', userController.loginUser);
+// Déconnexion (POST car elle modifie l'état du serveur).
+// Pas de requireAuth : un client dont la session a expiré doit pouvoir se déconnecter sans recevoir de 401.
+// Le nom '/signout' suit celui de '/signin'.
+router.post('/signout', userController.logoutUser);
 
 //Routes sécurisées par session (auth) — self uniquement, plus de notion d'admin ici
 router.get('/:id', requireAuth, isSelf, userController.getUserById);

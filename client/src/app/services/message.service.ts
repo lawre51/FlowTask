@@ -72,6 +72,9 @@ export class MessageService {
 
   /************** Ressource pour les messages reçus ***************** */
   readonly receivedResource = rxResource({
+    // AJOUT : pas d'utilisateur connecté => params vaut undefined => la ressource reste 'idle' (aucune requête, donc pas de 401).
+    // Dès qu'un utilisateur se connecte (ou change), l'id change et la requête part toute seule.
+    params: () => this.authService.currentUser()?._id,
     stream: () => this.http.get<Message[]>(`${this.apiUrl}/messages/received`, { withCredentials: true }).pipe(
       catchError(err => {
         console.error('Erreur rxResource messages reçus:', err);
@@ -82,6 +85,8 @@ export class MessageService {
 
   /************** Ressource pour les messages envoyés ***************** */
   readonly sentResource = rxResource({
+    // AJOUT : même condition que receivedResource
+    params: () => this.authService.currentUser()?._id,
     stream: () => this.http.get<Message[]>(`${this.apiUrl}/messages/sent`, { withCredentials: true }).pipe(
       catchError(err => {
         console.error('Erreur rxResource messages envoyés:', err);

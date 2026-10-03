@@ -75,6 +75,14 @@ export class TaskCreateModalComponent implements OnInit {
     return null;
   }
 
+  // AJOUT : convertit une date ISO (UTC, celle en BDD) en 'yyyy-MM-ddTHH:mm' en heure LOCALE.
+  // C'est le format attendu par <input type="datetime-local">, qui affiche et lit toujours l'heure locale.
+  private toLocalInput(iso: string): string {
+    const d = new Date(iso); // l'instant exact, converti dans le fuseau du navigateur par les getters ci-dessous
+    const pad = (n: number) => String(n).padStart(2, '0'); // 5 => '05'
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
   constructor() {
     // Quand la tâche à éditer arrive (déjà chargée par le Kanban), on préremplit le formulaire — même pattern que project-form
     effect(() => {
@@ -85,14 +93,17 @@ export class TaskCreateModalComponent implements OnInit {
         name: task.name,
         type: task.type,
         priority: task.priority,
-        startAt: task.startAt.substring(0, 16), // format yyyy-MM-ddTHH:mm attendu par <input type="datetime-local">
-        dueAt: task.dueAt.substring(0, 16),
+        //startAt: task.startAt.substring(0, 16), // format yyyy-MM-ddTHH:mm attendu par <input type="datetime-local">
+        //dueAt: task.dueAt.substring(0, 16),
+        startAt: this.toLocalInput(task.startAt),
+        dueAt: this.toLocalInput(task.dueAt),
         duration: task.duration ?? null,
         notes: task.notes ?? '',
         assigned: task.assigned[0]?.userId ?? '',
         isRecurring: !!task.recurrence,
         recurrenceFrequency: task.recurrence?.frequency ?? 'monthly',
-        recurrenceEndDate: task.recurrence?.endDate ? task.recurrence.endDate.substring(0, 16) : '',
+        //recurrenceEndDate: task.recurrence?.endDate ? task.recurrence.endDate.substring(0, 16) : '',
+        recurrenceEndDate: task.recurrence?.endDate ? this.toLocalInput(task.recurrence.endDate) : '',
       });
     });
   }

@@ -7,9 +7,8 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
-import { allowedImageTypeValidator } from '../../Validators/signup.validator';
+import { allowedImageTypeValidator, passwordComplexityValidator } from '../../Validators/signup.validator';
 import { environment } from '../../../environments/environment';
-import { passwordComplexityValidator } from '../../Validators/signup.validator';
 
 
 @Component({
@@ -51,7 +50,7 @@ export class SignupFormComponent implements OnInit {
   //On affiche ce formulaire lors d'une invitation, si l'user existe déjà (pas de signup)
   loginForm: FormGroup = this.fb.group({
     email: [{ value: '', disabled: true }],
-    password: ['', [Validators.required, Validators.minLength(8) ]]
+    password: ['', [Validators.required, Validators.minLength(8)]]
   });
 
   isMatchingLoggedInUser = computed(() => {
@@ -156,6 +155,11 @@ export class SignupFormComponent implements OnInit {
     });
   }
 
+  /*
+  Au moment où le formulaire est construit (dans le constructeur), on ne sait pas encore dans quel mode on est.
+  Le mode vient de l'URL, lue dans ngOnInit. C'est pour cela que les validateurs de password sont ajoutés là,
+  seulement quand ils servent.
+  */
   ngOnInit(): void {
     this.userId = this.route.snapshot.paramMap.get('id');
     this.invitationToken = this.route.snapshot.paramMap.get('token');
@@ -168,9 +172,17 @@ export class SignupFormComponent implements OnInit {
       this.invitationService.checkInvitation(this.invitationToken);
       this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8), passwordComplexityValidator()]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
+      // Par défaut le champ password n'a pas de validateur: password: ['']. Donc ,si le champ est vide, pas d'erreur
+      // Donc, on relance le calcul de validité, sinon les nouvelles règles ne sont pas appliquées tant que l'utilisateur
+      // n'a pas tapé dans le champ.
+      this.userForm.get('password')?.updateValueAndValidity();
+      this.userForm.get('confirmPassword')?.updateValueAndValidity();
     } else {
       this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8), passwordComplexityValidator()]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
+      // AJOUT : même raison que pour la branche invitation
+      this.userForm.get('password')?.updateValueAndValidity();
+      this.userForm.get('confirmPassword')?.updateValueAndValidity();
     }
   }
 

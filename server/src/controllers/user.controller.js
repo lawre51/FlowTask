@@ -41,7 +41,31 @@ const loginUser = async (req, res, next) => {
   }
 };
 
+// DÉCONNEXION : invalide la session côté serveur pour que le cookie connect.sid ne serve plus à rien.
+// Route volontairement SANS requireAuth : si la session a déjà expiré, le client doit quand même pouvoir se déconnecter.
+const logoutUser = (req, res) => {
+  // On mémorise les attributs du cookie AVANT de détruire la session :
+  // clearCookie() n'efface le cookie que si ses attributs sont identiques à ceux d'origine (secure, sameSite...).
+  const { secure, sameSite, httpOnly, path } = req.session.cookie;
 
+  // 1. Passport 0.7 : req.logout() est asynchrone et exige un callback.
+  req.logout((err) => {
+    if (err) {
+      return res.status(500).json({ message: 'Erreur lors de la déconnexion' });
+    }
+
+    // 2. On détruit la session côté serveur (la session n'existe plus, même avec le cookie).
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: 'Erreur lors de la déconnexion' });
+      }
+
+      // 3. On demande au navigateur de supprimer le cookie.
+      res.clearCookie('connect.sid', { secure, sameSite, httpOnly, path });
+      res.status(200).json({ message: 'Utilisateur déconnecté' });
+    });
+  });
+};
 
 // CREATE avec transaction
 const createUser = async (req, res) => {
@@ -288,7 +312,9 @@ const resetPassword = async (req, res) => {
 };
 
 
+
+
 module.exports = {
-  loginUser, createUser, getUsers, getUserById, updateUser,
+  loginUser,logoutUser, createUser, getUsers, getUserById, updateUser,
   deleteUser, forgotPassword, resetPassword
 };

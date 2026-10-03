@@ -55,6 +55,19 @@ export class UserService {
     );
   }
 
+
+  /*
+  Déconnexion côté serveur (détruit la session et supprime le cookie connect.sid).
+  Même style que signin() : Promise + withCredentials, pour que le navigateur envoie le cookie à détruire.
+  Le {} est le corps de la requête. Il est nécessaire, car post exige un corps,
+  mais il est vide et la route /signout ne le lit pas.
+  */
+  async signout(): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${this.apiUrl}/signout`, {}, { withCredentials: true })
+    );
+  }
+
   // 3. Inscription (avec ou sans invitationToken)
   async createUser(user: Partial<User> | FormData | { formData: FormData; invitationToken: string | null; }): Promise<{ user: User; organization: any }> {
     return firstValueFrom(

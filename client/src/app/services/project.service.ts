@@ -5,10 +5,12 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of, catchError } from 'rxjs';
 import { Project, ProjectMember } from '../models/project.model';
 import { environment } from '../../environments/environment';
+import { AuthService } from './auth.service';//pour savoir s'il y a un utilisateur connecté côté client
 
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
   //private apiUrl = 'http://localhost:3000/api/projects';
   //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/projects';
   private apiUrl = `${environment.apiUrl}/api/projects`;
@@ -21,7 +23,11 @@ export class ProjectService {
 
   // [1] Mes projets (tous rôles, toutes organisations confondues)
   private myProjectsResource = rxResource({
-    params: () => ({ trigger: this.triggerMine() }),
+    //params: () => ({ trigger: this.triggerMine() }),
+    // Pas d'utilisateur connecté côté client => params vaut undefined => la ressource reste 'idle' :
+    // aucune requête GET /mine n'est envoyée (donc pas de 401) et projects() renvoie undefined sans exception.
+    // Dès qu'un utilisateur se connecte, currentUser() change, les params se recalculent et la requête part.
+    params: () => this.authService.currentUser() ? { trigger: this.triggerMine() } : undefined,
     stream: () => this.http.get<Project[]>(`${this.apiUrl}/mine`, { withCredentials: true })
   });
 
@@ -29,7 +35,7 @@ export class ProjectService {
   private currentProjectResource = rxResource({
     params: () => this.activeProjectId(),
     stream: ({ params: id }) => {
-    //console.log('TEST', id, typeof id)
+      //console.log('TEST', id, typeof id)
       if (!id || id === 'null' || id === 'undefined') return of(null);
       return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
     }
@@ -76,12 +82,12 @@ export class ProjectService {
   Pour appeler changeMemberRole(projectId, memberId, nouveauRole), il faut ce memberId précis (celui de la ligne ProjectMember)
   */
   async createProject(name: string, orgId: string, notes?: string): Promise<{ project: Project; creatorMembership: { _id: string } }> {
-  const result = await firstValueFrom(
-    this.http.post<{ project: Project; creatorMembership: { _id: string } }>(this.apiUrl, { name, orgId, notes }, { withCredentials: true })
-  );
-  this.refreshAllResources();
-  return result;
-}
+    const result = await firstValueFrom(
+      this.http.post<{ project: Project; creatorMembership: { _id: string } }>(this.apiUrl, { name, orgId, notes }, { withCredentials: true })
+    );
+    this.refreshAllResources();
+    return result;
+  }
 
   async updateProject(id: string, data: Partial<Pick<Project, 'name' | 'notes'>>): Promise<Project> {
     const result = await firstValueFrom(

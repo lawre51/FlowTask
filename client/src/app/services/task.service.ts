@@ -42,6 +42,9 @@ export class TaskService {
   //Mes tâches tout projets confondus
   private myTasksFinishResource = rxResource({
     params: () => this.activeUserId(),
+    // Valeur tant que le serveur n'a pas répondu (chargement, ou aucun utilisateur).
+    // Sans elle, myTasksFinish() vaut undefined et les `!.length` du template et de tasksByProjectMap plantent.
+    defaultValue: [] as Task[],
     stream: ({ params: id }: any) => {
       // Sécurité obligatoire : si id n'est pas une chaîne valide, on annule l'appel HTTP
       if (!id || id === 'null' || id === 'undefined') return of([] as Task[]);
@@ -115,8 +118,17 @@ export class TaskService {
     this.activeProjectId.set(projectId);
   }
 
-  getAllTasks(userId: string | undefined ): void {
-    this.activeUserId.set(userId);
+  getAllTasks(userId: string | undefined): void {
+    if (this.activeUserId() === userId) {
+      // Même utilisateur que la dernière fois : les params de la ressource ne changent pas, donc rien ne se recharge tout seul.
+      // On force le rechargement, pour que la liste affiche les échéances à jour après des changements faits dans le Kanban.
+      // reload() ne fait rien si la ressource est au repos (pas d'utilisateur) ou déjà en cours de chargement : c'est voulu.
+      this.myTasksFinishResource.reload();
+    } else {
+      // Nouvel utilisateur (première ouverture, ou autre compte) : le changement de params déclenche déjà le chargement.
+      // Appeler reload() en plus provoquerait une deuxième requête inutile.
+      this.activeUserId.set(userId);
+    }
   }
 
   async createTask(projectId: string, data: CreateTaskPayload): Promise<Task> {
@@ -172,5 +184,9 @@ export class TaskService {
 
   public resetOnLogout(): void {
     this.activeProjectId.set(null);
+    // On remet aussi l'utilisateur à zéro. params vaut alors undefined, la ressource myTasksFinishResource repasse
+    // au repos et myTasksFinish() retombe sur sa valeur de départ []. Les tâches à échéance de l'ancien utilisateur
+    // ne restent plus en mémoire après la déconnexion.
+    this.activeUserId.set(undefined);
   }
 }
