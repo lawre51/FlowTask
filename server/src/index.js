@@ -12,6 +12,7 @@ const User = require('./models/user.model');
 const path = require('path');
 const agenda = require('./agenda');
 const { scheduleRecurrenceJob } = require('./jobs/recurrence.job');
+const multer = require('multer'); // AJOUT : pour reconnaître les erreurs de multer (taille, etc.)
 
 const app = express();
 
@@ -98,5 +99,24 @@ app.use('/api/tasks', taskRoutes);
 const messageRoutes = require('./routes/message.route');
 app.use('/api/messages', messageRoutes);
 
+// Gestionnaire d'erreurs global. Attrape les erreurs qui arrivent AVANT les contrôleurs
+// (multer, lecture du JSON...) et que les try/catch des contrôleurs ne voient jamais.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err); // la réponse est déjà partie : on laisse Express gérer
+
+  // Erreur de multer (ex : fichier trop gros)
+  if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE'
+      ? 'Image trop volumineuse (2 Mo maximum).'
+      : "Erreur lors de l'envoi du fichier.";
+    return res.status(400).json({ message });
+  }
+
+  // Autres erreurs : celles qui portent un status 4xx (ex : format refusé, JSON invalide) gardent leur message.
+  // Les erreurs 500 sont tracées dans le terminal, mais leur détail n'est pas renvoyé au client.
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ message: status < 500 ? err.message : 'Erreur serveur.' });
+});
 
 app.listen(3000, () => console.log('Serveur démarré sur port 3000'));

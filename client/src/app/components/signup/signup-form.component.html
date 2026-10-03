@@ -161,7 +161,9 @@
     <div class="row1">
       <div class="form-group">
         <label>Avatar</label>
-        <input type="file" accept="image/jpeg, image/png" (change)="onFileSelected($event)" formControlName="avatar"
+        <!--Pas formControlName="avatar" car la liaison ts->html plante si on renvoie la valeur
+        de la propriété de userForm dans un champ type file -->
+        <input type="file" accept="image/jpeg, image/png" (change)="onFileSelected($event)"
           class="form-control">
         @if (userForm.get('avatar')?.invalid && userForm.get('avatar')?.touched) {
         <small class="error">Seuls les fichiers JPG et PNG sont autorisés.</small>

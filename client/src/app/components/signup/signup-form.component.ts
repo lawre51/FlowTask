@@ -79,6 +79,7 @@ export class SignupFormComponent implements OnInit {
       this.userForm.patchValue({ avatar: file });
       this.userForm.get('avatar')?.markAsDirty();
       this.userForm.get('avatar')?.updateValueAndValidity();
+      this.userForm.get('avatar')?.markAsTouched();
     }
   }
   /************************************************************************************************* */
@@ -220,6 +221,9 @@ export class SignupFormComponent implements OnInit {
       //On met à jour le document user via le service et on déconnecte l'user courant.
       try {
         await this.userService.updateUser(this.userId, formData);//dirtyData);
+        // On invalide aussi la session côté serveur. Le profil est déjà modifié : si le serveur ne répond pas,
+        // on ignore l'erreur (.catch) pour ne pas afficher un échec, et clearUser() ci-dessous vide quand même le client.
+        await this.userService.signout().catch(() => { });
         this.authService.clearUser();
         this.notificationService.success('Compte modifié avec succès ! Veuillez-vous reconnecter');
         this.router.navigate(['/']);
@@ -274,6 +278,8 @@ export class SignupFormComponent implements OnInit {
     if (confirm('Cette action est irreversible. Voulez-vous vraiment supprimer votre compte ?')) {
       try {
         await this.userService.deleteUser(this.userId!);
+        // Même principe que updateUser, le compte est supprimé : on invalide la session serveur sans bloquer en cas d'erreur
+        await this.userService.signout().catch(() => { });
         this.authService.clearUser();
         this.notificationService.success('Compte supprimé avec succès');
         this.router.navigate(['/']);

@@ -6,6 +6,7 @@ const ProjectMember = require('../models/projectMember.model');
 const Project = require('../models/project.model');
 const Task = require('../models/task.model');
 const Message = require('../models/message.model');
+const { deleteAvatarFile } = require('./avatarFile.service');
 
 /**
  On évalue si l'user n'est pas le seul admin dans une organisation multi membres  et s'il n'est pas 
@@ -69,10 +70,10 @@ async function evaluateOrgDeletionImpact(userId, session) {
         }
 
         projectsToCascadeDelete.push(projectId); // seul manager du projet → cascade
-        
+
     }
 
-    return { allowed: true, orgsToCascadeDelete, projectsToCascadeDelete};
+    return { allowed: true, orgsToCascadeDelete, projectsToCascadeDelete };
 }
 /**
  * Supprime (soft-delete) le compte userId, nettoie ses Membership/ProjectMember,
@@ -82,6 +83,10 @@ async function deleteUserAccount(userId) {
     const session = await mongoose.startSession();
     try {
         session.startTransaction();
+
+        //On mémorise l'avatar actuel pour supprimer son fichier APRÈS le succès de la transaction
+        const current = await User.findById(userId).select('avatar').session(session).lean();
+        const oldAvatar = current?.avatar;
 
         const impact = await evaluateOrgDeletionImpact(userId, session);
         if (!impact.allowed) {
@@ -99,7 +104,7 @@ async function deleteUserAccount(userId) {
         /******************************************************************************************* */
         //On autorise la suppression soft-delete de l'user et en cascade Membership et ProjectMember. 
         /******************************************************************************************* */
-        await User.updateOne({ _id: userId }, { $set: { isDeleted: true } }).session(session);
+        await User.updateOne({ _id: userId }, { $set: { isDeleted: true, avatar: 'avatar/default-avatar.jpg' } }).session(session);
         await Membership.deleteMany({ userId }).session(session);
         await ProjectMember.deleteMany({ userId }).session(session);
 
@@ -111,9 +116,9 @@ async function deleteUserAccount(userId) {
 
         //Récupère les projets où l'user est seul (sans tenir compte de l'organisation)
         let projectIdsToDelete = [...impact.projectsToCascadeDelete];
-        
+
         // Si orgsToCascadeDelete contient au moins une organisation, c'est que l'user est seul sur celle-ci.
-        if (impact.orgsToCascadeDelete.length > 0 ) {
+        if (impact.orgsToCascadeDelete.length > 0) {
 
             //orphanedProjects = tableau d'objets allégés (id de project): [{ _id: ObjectId("a") }, { _id: ObjectId("b") }]
             const orphanedProjects = await Project.find({ orgId: { $in: impact.orgsToCascadeDelete } })
@@ -125,8 +130,8 @@ async function deleteUserAccount(userId) {
             //map: On transforme en vrai tableau: [ObjectId("a"), ObjectId("b")] necessaire pour Project.deleteMany...
             //Il y a doublon de projet car, tous les projets de orphanedProjects sont déjà dans projectIdsToDelete.
             //Mongoose gère ce cas sans soucis.
-             projectIdsToDelete = projectIdsToDelete.concat(orphanedProjects.map((p) => p._id));
-        }    
+            projectIdsToDelete = projectIdsToDelete.concat(orphanedProjects.map((p) => p._id));
+        }
         //S'il existe au moins un projet où l'user est seul
         if (projectIdsToDelete.length > 0) {
             await Task.deleteMany({ project: { $in: projectIdsToDelete } }).session(session);
@@ -138,13 +143,19 @@ async function deleteUserAccount(userId) {
         if (impact.orgsToCascadeDelete.length > 0) {
             await Organization.deleteMany({ _id: { $in: impact.orgsToCascadeDelete } }).session(session);
         }
-        
+
         await session.commitTransaction();
-        return { success: true, cascadedOrgIds: impact.orgsToCascadeDelete,cascadedProjectIds: projectIdsToDelete, };
+
+        // La base est à jour, on peut supprimer le fichier.
+        // Un système de fichiers n'est pas annulable : si la transaction avait échoué, on aurait perdu la photo pour rien.
+        // deleteAvatarFile ignore l'avatar par défaut et ne lève jamais d'erreur.
+        await deleteAvatarFile(oldAvatar)
+
+        return { success: true, cascadedOrgIds: impact.orgsToCascadeDelete, cascadedProjectIds: projectIdsToDelete, };
     } catch (err) {
         if (session.inTransaction()) {
             await session.abortTransaction();
-        } 
+        }
         throw err;
     } finally {
         session.endSession();

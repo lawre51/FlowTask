@@ -9,6 +9,7 @@ const crypto = require('crypto'); //génère le token
 const nodemailer = require('nodemailer');
 const Invitation = require('../models/invitation.model');
 const { deleteUserAccount } = require('../services/userDeletion.service');
+const { deleteAvatarFile } = require('../services/avatarFile.service');
 
 const loginUser = async (req, res, next) => {
   try {
@@ -158,6 +159,14 @@ const updateUser = async (req, res) => {
       updateData.avatar = `avatar/${req.file.filename}`;
     }
 
+    // On lit l'ancien chemin de l'avatar AVANT la mise à jour (après, il serait écrasé).
+    // Seulement si un nouveau fichier est envoyé : sinon l'avatar ne change pas.
+    let oldAvatar = null;
+    if (req.file) {
+      const current = await User.findOne({ _id: req.params.id, isDeleted: false }).select('avatar').lean();
+      oldAvatar = current?.avatar;
+    }
+
     //new:true renvoie le document modifié, runValidators:true éxécute le validator,.select(...) exclut les champs
     const user = await User.findOneAndUpdate(
       { _id: req.params.id, isDeleted: false },
@@ -166,11 +175,17 @@ const updateUser = async (req, res) => {
     ).select('-hash -salt');
 
     if (!user) {
+      // Mise à jour impossible, le fichier que multer vient d'écrire serait orphelin
+      // on supprime le nouveau fichier via le middlewrae cleanupAvatarOnError qui intercepte l'erreur 404.
       return res.status(404).json({ message: 'Utilisateur non trouvé' });
     }
 
+    // On peut supprimer l'ancien fichier.deleteAvatarFile ignore l'avatar par défaut et ne lève jamais d'erreur.
+    if (req.file) await deleteAvatarFile(oldAvatar);
     res.status(200).json({ message: 'Utilisateur mis à jour', user });
   } catch (error) {
+    // Echec (validation Mongoose, doublon d'email...) : 
+    // on supprime le nouveau fichier via le middlewrae cleanupAvatarOnError qui intercepte l'erreur 400.
     res.status(400).json({ message: error.message });
   }
 };
@@ -315,6 +330,6 @@ const resetPassword = async (req, res) => {
 
 
 module.exports = {
-  loginUser,logoutUser, createUser, getUsers, getUserById, updateUser,
+  loginUser, logoutUser, createUser, getUsers, getUserById, updateUser,
   deleteUser, forgotPassword, resetPassword
 };

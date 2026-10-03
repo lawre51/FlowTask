@@ -8,10 +8,11 @@ const updateProfileValidator = require('../middleware/Validators/userValidator/u
 const forgotPasswordValidator = require('../middleware/Validators/userValidator/forgotPasswordValidator');
 const resetPasswordValidator = require('../middleware/Validators/userValidator/resetPasswordValidator');
 const upload = require('../middleware/upload.middleware'); // Import de Multer
+const cleanupAvatarOnError = require('../middleware/cleanupAvatarOnError');
 
 //Routes publiques
 //upload.single('avatar') DOIT être avant registerValidator afin d'extraire le fichier et remplisse le req.body
-router.post('/', upload.single('avatar'), registerValidator, userController.createUser);
+router.post('/', upload.single('avatar'), cleanupAvatarOnError, registerValidator, userController.createUser);
 router.post('/signin', userController.loginUser);
 // Déconnexion (POST car elle modifie l'état du serveur).
 // Pas de requireAuth : un client dont la session a expiré doit pouvoir se déconnecter sans recevoir de 401.
@@ -19,8 +20,8 @@ router.post('/signin', userController.loginUser);
 router.post('/signout', userController.logoutUser);
 
 //Routes sécurisées par session (auth) — self uniquement, plus de notion d'admin ici
-router.get('/:id', requireAuth, isSelf, userController.getUserById);
-router.put('/:id', upload.single('avatar'), requireAuth, isSelf,  updateProfileValidator, userController.updateUser);
+router.get('/:id', requireAuth, isSelf,  userController.getUserById);
+router.put('/:id',  requireAuth, isSelf, upload.single('avatar'), cleanupAvatarOnError, updateProfileValidator, userController.updateUser);
 router.delete('/:id', requireAuth, isSelf, userController.deleteUser);
 
 //Mot de passe oublié et réinitialisation
