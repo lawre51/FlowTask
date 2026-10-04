@@ -9,33 +9,46 @@
 <app-bloc-header [title]="'Liste de projet'" [subtitle]="user()?.firstname + ' ' + user()?.lastname ">
 </app-bloc-header>
 
-<div class="btn-group">
-  <button class="btn" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">Créer un projet</button>
-  @if (tasksFinish().length != 0 ){
-  @if(tasksFinish().length === 1 ) {
-  <span class="badge-alert">{{tasksFinish()!.length}} tâche arrive à échéance</span>
-  } @else {
-  <span class="badge-alert">{{tasksFinish()!.length}} tâches arrivent à échéance</span>
-  }
-  }
-  @if (totalUnread() > 0) {
-  <a [routerLink]="['/messages']" class="global-unread-badge">
-    @if(totalUnread()=== 1 || totalUnread()=== 0) {
-    <span class="badge-unread">{{ totalUnread() }} message non lu</span>
-    } @else {
-    <span class="badge-unread">{{ totalUnread() }} messages non lus</span>
-    }
-  </a>
-  }
-  @if(projects() != undefined){
-  @if(projects()?.length === 1 || projects()?.length === 0) {
-  <span class="badge-header">{{projects()!.length}} projet</span>
-  } @else {
-  <span class="badge-header">{{projects()!.length}} projets</span>
-  }
-  }
 
-</div>
+<!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
+<section class="summary-card">
+  <div class="summary-stats">
+
+    <!-- Projets -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ projects()?.length ?? 0 }}</span>
+        <span class="stat-label">{{ (projects()?.length ?? 0) > 1 ? 'projets' : 'projet' }}</span>
+      </div>
+    </div>
+
+    <!-- Tâches à échéance : la classe stat-alert passe le bloc en rouge s'il y en a -->
+    <div class="stat" [class.stat-alert]="tasksFinish().length > 0">
+      <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ tasksFinish().length }}</span>
+        <span class="stat-label">{{ tasksFinish().length > 1 ? 'tâches arrivent à échéance' : 'tâche arrive à échéance'
+          }}</span>
+      </div>
+    </div>
+
+    <!-- Messages non lus : tout le bloc est cliquable -->
+    <a class="stat stat-link" [class.stat-info]="totalUnread() > 0" [routerLink]="['/messages']">
+      <span class="stat-icon"><i class="fa-solid fa-envelope"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ totalUnread() }}</span>
+        <span class="stat-label">{{ totalUnread() > 1 ? 'messages non lus' : 'message non lu' }}</span>
+      </div>
+    </a>
+
+  </div>
+
+  <button class="btn summary-action" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+    <i class="fa-solid fa-plus"></i> Créer un projet
+  </button>
+</section>
+
 
 
 <div class="container-main">
