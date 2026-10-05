@@ -9,11 +9,12 @@ const forgotPasswordValidator = require('../middleware/Validators/userValidator/
 const resetPasswordValidator = require('../middleware/Validators/userValidator/resetPasswordValidator');
 const upload = require('../middleware/upload.middleware'); // Import de Multer
 const cleanupAvatarOnError = require('../middleware/cleanupAvatarOnError');
+const { loginLimiterByIp, loginLimiterByIpAndEmail } = require('../middleware/loginLimiter'); // AJOUT
 
 //Routes publiques
 //upload.single('avatar') DOIT être avant registerValidator afin d'extraire le fichier et remplisse le req.body
 router.post('/', upload.single('avatar'), cleanupAvatarOnError, registerValidator, userController.createUser);
-router.post('/signin', userController.loginUser);
+router.post('/signin', loginLimiterByIp, loginLimiterByIpAndEmail, userController.loginUser);
 // Déconnexion (POST car elle modifie l'état du serveur).
 // Pas de requireAuth : un client dont la session a expiré doit pouvoir se déconnecter sans recevoir de 401.
 // Le nom '/signout' suit celui de '/signin'.

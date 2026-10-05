@@ -5,18 +5,12 @@
 
 <div class="container-header">
 
-  <app-bloc-header-main
-    image="images/organisation-1.jpg"
-    subtitle="Mes organisations"
-    title="Gérez vos organisations et ses membres"
-    content="L'administrateur est le seul à pouvoir gérer l'organisation. Vous pouvez
+  <app-bloc-header-main image="images/organisation-1.jpg" subtitle="Mes organisations"
+    title="Gérez vos organisations et ses membres" content="L'administrateur est le seul à pouvoir gérer l'organisation. Vous pouvez
             rétrocéder vos droits à un autre membre ou même révoquer un collaborateur.
             Si vous n'êtes pas administrateur, vous pouvez consulter les membres de votre équipe.">
   </app-bloc-header-main>
 
-  <button (click)="toggleCreateForm()" class="btn btn-create">
-    {{ isCreating() ? 'Annuler' : '+ Nouvelle organisation' }}
-  </button>
 
   @if (isCreating()) {
   <form [formGroup]="createForm" (ngSubmit)="onCreate()" class="form-group">
@@ -32,6 +26,29 @@
   }
 </div>
 
+<!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
+<section class="summary-card">
+  <div class="summary-stats">
+    <!-- Projets -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-sharp-duotone fa-solid fa-people-group"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ organizations()?.length ?? 0 }}</span>
+        <span class="stat-label">{{ (organizations()?.length ?? 0) > 1 ? 'organisations' : 'organisation' }}</span>
+      </div>
+    </div>
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ myProjects()?.length ?? 0 }}</span>
+        <span class="stat-label">{{ (myProjects()?.length ?? 0) > 1 ? 'projets affiliés dans vos organisations' : 'projet affilié dans vos organisations' }}</span>
+      </div>
+    </div>
+  </div>
+  <button (click)="toggleCreateForm()" class="btn summary-action">
+    {{ isCreating() ? 'Annuler' : 'Nouvelle organisation' }} <i class="fa-solid fa-plus"></i>
+  </button>
+</section>
 
 <div class="table-container">
   @if (status() === 'loading') {
@@ -50,7 +67,7 @@
     <tbody>
       @for (org of organizations(); track org._id) {
       <tr>
-        <td>{{ org.name }}</td>
+        <td>{{ org.name }} </td>
         <td>{{ org.myRole }}</td>
         <td>
           <div class="btn-group">

@@ -43,7 +43,6 @@
     </a>
 
   </div>
-
   <button class="btn summary-action" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
     <i class="fa-solid fa-plus"></i> Créer un projet
   </button>
@@ -58,15 +57,12 @@
   <div class="cards">
     @for (project of projects(); track project._id) {
     <div class="card">
-
       <div class="notification">
-
         @if(tasksByProjectMap().get(project._id)?.length ){
         <span class="badge-alert-task">
           {{ tasksByProjectMap().get(project._id)?.length }} <i class="fa-solid fa-triangle-exclamation"></i>
         </span>
         }
-
         @if ((unreadCounts()[project._id] ) > 0) {
         <!--<a [routerLink]="['/messages']" [queryParams]="{ projectId: project._id }">-->
         <span class="badge-unread-project">{{ unreadCounts()[project._id] }} <i
@@ -75,14 +71,13 @@
         }
       </div>
 
-
       @let progress = taskService.getProjectProgressSignal(project._id)();
       <!-- Barre de progression -->
       <div class="progress-container">
         <div class="progress-bar" [style.width]="(progress.percentage || 0) + '%'"></div>
       </div>
       <span class="progress-text">
-        {{ progress.completed }}/{{ progress.total }} tâches totales pour le projet ({{ progress.percentage || 0 }}%)
+        {{ progress.completed }}/{{ progress.total }} tâches terminées pour le projet ({{ progress.percentage || 0 }}%)
       </span>
 
       <p><strong>{{ project.name }}</strong></p>

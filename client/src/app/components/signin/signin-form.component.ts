@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/NotificationService';
+import { passwordComplexityValidator } from '../../Validators/signup.validator';
 
 
 @Component({
@@ -30,7 +31,7 @@ export class SigninFormComponent implements OnInit {
   constructor() {
     this.userForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.required, Validators.minLength(8), passwordComplexityValidator()]],
     });
   }
 

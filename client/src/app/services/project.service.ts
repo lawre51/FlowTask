@@ -77,6 +77,7 @@ export class ProjectService {
     this.activeProjectId.set(id);
   }
 
+
   /*
   Notes: creatorMembership est le document ProjectMember créé automatiquement par le backend pour le créateur du projet,
   avec le rôle manager d'office.

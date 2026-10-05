@@ -6,6 +6,7 @@
 @import './app/styles/cards.css';
 @import './app/styles/promotion.css';
 @import './app/styles/information.css';
+@import './app/styles/stats.css';
 
 
 html, body {

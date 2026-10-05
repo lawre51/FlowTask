@@ -7,6 +7,7 @@ import { OrganizationService } from '../../services/organization.service';
 import { NotificationService } from '../../services/NotificationService';
 import { Organization } from '../../models/organization.model';
 import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
+import { ProjectService } from '../../services/project.service';
 
 
 @Component({
@@ -19,6 +20,7 @@ import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-heade
 export class OrganizationListComponent  {
   private organizationService = inject(OrganizationService);
   private notificationService = inject(NotificationService);
+  private projectService = inject(ProjectService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
@@ -40,8 +42,13 @@ export class OrganizationListComponent  {
     name: ['', [Validators.required, Validators.minLength(2)]],
   });
 
+  //Signal qui indique les projets de l'utilisateur connecté.
+  myProjects = this.projectService.myProjects;
 
   constructor() {
+
+    this.projectService.getMyProjects(); // Récupère les projets de l'utilisateur pour le menu de navigation
+
     effect(() => {
       const err = this.organizationService.myOrganizationsError() as any;
       if (err) {

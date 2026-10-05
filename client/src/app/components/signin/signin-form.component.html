@@ -42,6 +42,22 @@
       <small class="error">Minimum 8 caractères</small>
       }
       }
+      <!-- AJOUT : messages de complexité, un par élément manquant.
+     errors?.['passwordComplexity'] est l'objet renvoyé par passwordComplexityValidator -->
+      @if (userForm.get('password')?.touched && userForm.get('password')?.errors?.['passwordComplexity']) {
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingLowercase) {
+      <div><small class="error">Au moins une minuscule.</small></div>
+      }
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingUppercase) {
+      <div><small class="error">Au moins une majuscule.</small></div>
+      }
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingDigit) {
+      <div><small class="error">Au moins un chiffre.</small></div>
+      }
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingSpecial) {
+      <div><small class="error">Au moins un caractère spécial.</small></div>
+      }
+      }
     </div>
 
     <div class="btn-group">

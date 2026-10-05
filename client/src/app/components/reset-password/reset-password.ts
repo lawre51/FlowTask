@@ -21,6 +21,8 @@ export class ChangePasswordComponent {
 
   readonly token = signal<string | null>(this.route.snapshot.paramMap.get('token'));
 
+  showPassword = false;
+
   passwordForm = this.fb.group({
     password: ['', [Validators.required, Validators.minLength(8) , passwordComplexityValidator()]],
     confirmPassword: ['', [Validators.required]]
@@ -46,4 +48,10 @@ export class ChangePasswordComponent {
       }
     }
   }
+
+  toggle() {
+    this.showPassword = !this.showPassword;
+  }
 }
+
+
