@@ -72,6 +72,7 @@ export class TaskService {
   private projectProgressMap = new Map<string, WritableSignal<TaskProgress>>();
 
   getProjectProgressSignal(projectId: string): WritableSignal<TaskProgress> {
+
     if (!this.projectProgressMap.has(projectId)) {
       // 1. Initialisation par défaut
       this.projectProgressMap.set(
@@ -81,27 +82,41 @@ export class TaskService {
       // 2. Appel asynchrone unique
       this.fetchProjectProgress(projectId);
     }
+    console.log(this.projectProgressMap.get(projectId)!())
     return this.projectProgressMap.get(projectId)!;
   }
 
   private async fetchProjectProgress(projectId: string): Promise<void> {
-    // Appel à votre endpoint (qui peut renvoyer { completed, total })
-    const data = await firstValueFrom(
-      this.http.get<{ completed: number; total: number }>(
-        `${this.apiUrl}/projects/${projectId}/tasks/stats`
-      )
-    );
+    try {
+      // Appel à votre endpoint (qui peut renvoyer { completed, total })
+      const data = await firstValueFrom(
+        this.http.get<{ completed: number; total: number }>(
+          `${this.apiUrl}/projects/${projectId}/tasks/stats`, { withCredentials: true }
+        )
+      );
 
-    // Calcul du pourcentage sécurisé (évite la division par zéro)
-    const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+      // Calcul du pourcentage sécurisé (évite la division par zéro)
+      const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
 
-    // Mise à jour du Signal spécifique à ce projet
-    this.projectProgressMap.get(projectId)?.set({
-      completed: data.completed,
-      total: data.total,
-      percentage
-    });
+      // Mise à jour du Signal spécifique à ce projet
+      this.projectProgressMap.get(projectId)?.set({
+        completed: data.completed,
+        total: data.total,
+        percentage
+      });
+    } catch (error) {
+      console.error(`Progression du projet ${projectId} indisponible :`, error);
+    }
   }
+
+  // Relance la requête pour tous les projets déjà connus
+  refreshAllProjectsProgress(): void {
+    for (const projectId of this.projectProgressMap.keys()) {
+      this.fetchProjectProgress(projectId);
+    }
+  }
+
+
 
 
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────

@@ -43,10 +43,13 @@
     </a>
 
   </div>
+</section>
+
+<div class="newProject">
   <button class="btn summary-action" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
     <i class="fa-solid fa-plus"></i> Créer un projet
   </button>
-</section>
+</div>
 
 
 
@@ -71,14 +74,26 @@
         }
       </div>
 
+
       @let progress = taskService.getProjectProgressSignal(project._id)();
-      <!-- Barre de progression -->
-      <div class="progress-container">
-        <div class="progress-bar" [style.width]="(progress.percentage || 0) + '%'"></div>
+      <!-- Anneau de progression : pourcentage au centre, détail à côté -->
+      <div class="progress-ring-wrap">
+        <div class="progress-ring" [class.is-complete]="(progress.percentage || 0) === 100"
+          [style.--p]="progress.percentage || 0" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-valuenow]="progress.percentage || 0">
+          <span class="progress-ring-value">{{ progress.percentage || 0 }}<small>%</small></span>
+        </div>
+        <span class="progress-ring-label">
+          @if (progress.total === 0) {
+          Aucune tâche
+          } @else {
+          <strong>{{ progress.completed }}</strong> {{ progress.completed > 1 ? 'tâches' : 'tâche' }}
+          sur <strong>{{ progress.total }}</strong> {{ progress.completed > 1 ? 'réalisées' : 'réalisée' }}
+          }
+        </span>
       </div>
-      <span class="progress-text">
-        {{ progress.completed }}/{{ progress.total }} tâches terminées pour le projet ({{ progress.percentage || 0 }}%)
-      </span>
+
+
 
       <p><strong>{{ project.name }}</strong></p>
       <p class="italic">Rôle: {{ project.myRole }}</p>

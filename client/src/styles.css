@@ -61,6 +61,13 @@ body::before {
   color: darkorchid;
 }
 
+/* Permet d'animer la progression de l'anneau (variable --p, en pourcentage de 0 à 100) */
+@property --p {
+  syntax: '<number>';
+  inherits: true;      /* true : le pseudo-élément de l'anneau doit hériter de la valeur animée */
+  initial-value: 0;
+}
+
 /*******************************************************/
 @media screen and (max-width: 768px){
     .fa-plus{

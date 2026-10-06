@@ -45,10 +45,13 @@
       </div>
     </div>
   </div>
-  <button (click)="toggleCreateForm()" class="btn summary-action">
-    {{ isCreating() ? 'Annuler' : 'Nouvelle organisation' }} <i class="fa-solid fa-plus"></i>
-  </button>
 </section>
+
+<div class="newOrg">
+<button (click)="toggleCreateForm()" class="btn summary-action">
+    {{ isCreating() ? 'Annuler' : 'Nouvelle organisation' }} <i class="fa-solid fa-plus"></i>
+</button>
+</div>
 
 <div class="table-container">
   @if (status() === 'loading') {

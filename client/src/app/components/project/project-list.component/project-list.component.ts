@@ -1,5 +1,5 @@
 import { AuthService } from './../../../services/auth.service';
-import { Component, inject, signal, computed, effect } from '@angular/core';
+import { Component, inject, signal, computed, effect, OnDestroy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../../services/project.service';
 import { MessageService } from '../../../services/message.service';
@@ -11,6 +11,9 @@ import { NotificationService } from '../../../services/NotificationService';
 import { BlocHeaderComponent } from '../../bloc-header.component/bloc-header.component';
 import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-header-main.component';
 import { Task } from '../../../models/task.model';
+import { NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 
 
 
@@ -21,7 +24,7 @@ import { Task } from '../../../models/task.model';
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
-export class ProjectListComponent {
+export class ProjectListComponent implements OnDestroy {
   public projectService = inject(ProjectService);
   public messageService = inject(MessageService);
   public taskService = inject(TaskService);
@@ -37,19 +40,19 @@ export class ProjectListComponent {
   //On récupère les tâches qui arrivent à échéance
   tasksFinish = this.taskService.myTasksFinish;
   //On map par projet les tâches arrivant à échéance
-    tasksByProjectMap = computed(() => {
-      const map = new Map<string, Task[]>();
+  tasksByProjectMap = computed(() => {
+    const map = new Map<string, Task[]>();
 
-      for (const task of this.tasksFinish()!) {
-        const projectId = typeof task.project === 'object' ? task.project : task.project;
-        if (projectId) {
-          const list = map.get(projectId) ?? [];
-          list.push(task);
-          map.set(projectId, list);
-        }
+    for (const task of this.tasksFinish()!) {
+      const projectId = typeof task.project === 'object' ? task.project : task.project;
+      if (projectId) {
+        const list = map.get(projectId) ?? [];
+        list.push(task);
+        map.set(projectId, list);
       }
-      return map;
-    });
+    }
+    return map;
+  });
 
 
 
@@ -83,9 +86,21 @@ export class ProjectListComponent {
   // Les membres du projet actuellement ouvert dans la modale (chargés à la demande) ou l'erreur
   projectMembers = this.projectService.projectMembers;//Utilisé dans le html
 
-
+  private routerSub?: Subscription
 
   constructor() {
+
+    /*Ondétecte la navigation vers la page project_list pour rafraîchir les progress bar de tous les projets.*/
+    this.routerSub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(e => {
+        console.log('NavigationEnd event:', e.urlAfterRedirects);
+        if (e.urlAfterRedirects.startsWith('/project_list')) {
+          this.taskService.refreshAllProjectsProgress();
+        }
+      });
+
+
     // Gestion automatique des erreurs HTTP remontées par rxResource
 
     //Erreur de rxRessource en cas de recherche des projets de l'user
@@ -196,5 +211,9 @@ export class ProjectListComponent {
     }
   }
 
+  // Nettoyage de l'abonnement à la navigation pour éviter les fuites de mémoire
+  ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
+  }
 
 }

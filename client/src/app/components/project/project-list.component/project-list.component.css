@@ -22,6 +22,12 @@
   font-style: italic;
 }
 
+.newProject{
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
 /*Sur la card */
 .notification{
   display: flex;
@@ -47,31 +53,60 @@
   background-color: #ff9900;
 }
 
-.progress-container {
-  width: 100%;
-  background-color: #e0e0e0;
-  height: 12px;
-  border-radius: 50px;
-  overflow: hidden;
-  margin:  0 5px 0 5px ;
-  display: block; /* S'assure que le conteneur prend toute la largeur */
+/* Barre de progression circulaire */
+/* ===== Anneau de progression ===== */
+.progress-ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 12px;
 }
 
-.progress-bar {
-  background-color: #4caf50;
-  height:100%;
-  display: block;
-  min-height: 12px;
-  transition: width 0.3s ease-in-out;
+.progress-ring {
+  --size: 44px;          /* diamètre de l'anneau */
+  --thickness: 7px;      /* épaisseur du trait */
+  --track: #e6ebf1;      /* couleur du fond de l'anneau */
+  --fill: var(--steal-blue);
+  position: relative;
+  flex: 0 0 var(--size);
+  width: var(--size);
+  height: var(--size);
+  display: grid;
+  place-items: center;
+  transition: --p 0.8s ease-out;   /* l'arc se remplit en douceur quand le pourcentage arrive */
 }
 
-.progress-text {
-  font-size: 0.6rem;
-  color: #666;
-  display: block;
-  margin-bottom: 10px;
+/* L'arc : un dégradé conique (de 0 à --p %) dont on perce le centre avec un masque */
+.progress-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--fill) calc(var(--p) * 1%), var(--track) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--thickness)), #000 calc(100% - var(--thickness) + 0.5px));
 }
 
+/* Projet terminé : l'anneau passe au vert */
+.progress-ring.is-complete { --fill: #2e9e6b; }
+
+.progress-ring-value {
+  position: relative;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--blue-hard);
+}
+.progress-ring-value small { font-size: 0.65rem; font-weight: 600; margin-left: 1px; }
+
+.progress-ring-label {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: #6b7280;
+}
+.progress-ring-label strong { color: var(--blue-hard); }
+
+/************************************************************/
 .a-group{
   display: flex;
   gap: 10px;

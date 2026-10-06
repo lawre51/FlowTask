@@ -6,7 +6,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { OrganizationService } from '../../services/organization.service';
 import { NotificationService } from '../../services/NotificationService';
 import { Organization } from '../../models/organization.model';
-import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
+import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { ProjectService } from '../../services/project.service';
 
 
@@ -17,8 +17,8 @@ import { ProjectService } from '../../services/project.service';
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.css',
 })
-export class OrganizationListComponent  {
-  private organizationService = inject(OrganizationService);
+export class OrganizationListComponent {
+  public organizationService = inject(OrganizationService);
   private notificationService = inject(NotificationService);
   private projectService = inject(ProjectService);
   private fb = inject(FormBuilder);
@@ -134,4 +134,6 @@ export class OrganizationListComponent  {
       }
     }
   }
+
+
 }

@@ -11,8 +11,8 @@ const { requireAuth } = require('../middleware/guards/auth.middleware');
 router.post('/projects/:id/tasks',requireAuth, isProjectMember, createTaskValidator, taskController.createTask);
 router.get('/projects/:id/tasks/mine',requireAuth, isProjectMember, taskController.getTasksByProjectAndUser);
 router.get('/projects/:id/tasks/assigned-by-manager',requireAuth, isProjectManager, taskController.getTasksByProjectAndByAssigne);
-router.get('/projects/:id/tasks/stats', taskController.getProjectTaskStats);
-router.get('/all', taskController.getAllTasks);
+router.get('/projects/:id/tasks/stats',requireAuth, isProjectMember, taskController.getProjectTaskStats);
+router.get('/all',requireAuth, taskController.getAllTasks);
 
 router.put('/tasks/:taskId',requireAuth, isTaskParticipant, updateTaskValidator, taskController.updateTask);
 router.delete('/tasks/:taskId',requireAuth, isTaskParticipant, taskController.deleteTask);

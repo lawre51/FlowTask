@@ -16,18 +16,14 @@ export class ProjectService {
   private apiUrl = `${environment.apiUrl}/api/projects`;
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
-  private triggerMine = signal<number>(0);
   private activeProjectId = signal<string | null>(null);
 
   // ─── LES 3 RESSOURCES INTERNES PRIVÉES ───────────────────────────────
 
   // [1] Mes projets (tous rôles, toutes organisations confondues)
   private myProjectsResource = rxResource({
-    //params: () => ({ trigger: this.triggerMine() }),
-    // Pas d'utilisateur connecté côté client => params vaut undefined => la ressource reste 'idle' :
-    // aucune requête GET /mine n'est envoyée (donc pas de 401) et projects() renvoie undefined sans exception.
-    // Dès qu'un utilisateur se connecte, currentUser() change, les params se recalculent et la requête part.
-    params: () => this.authService.currentUser() ? { trigger: this.triggerMine() } : undefined,
+    //Pas user connecter, la ressource reste au repos
+    params: () => this.authService.currentUser()?._id,
     stream: () => this.http.get<Project[]>(`${this.apiUrl}/mine`, { withCredentials: true })
   });
 
@@ -35,7 +31,6 @@ export class ProjectService {
   private currentProjectResource = rxResource({
     params: () => this.activeProjectId(),
     stream: ({ params: id }) => {
-      //console.log('TEST', id, typeof id)
       if (!id || id === 'null' || id === 'undefined') return of(null);
       return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
     }
@@ -65,11 +60,6 @@ export class ProjectService {
   // ─── LES MÉTHODES OFFICIELLES DU SERVICE ─────────────────────────────
 
   getMyProjects(): void {
-    //this.triggerMine.update(n => n + 1);
-    /*
-    À la connexion : la ressource est déjà en chargement (triggerMine(0) à l'instance du service),
-    donc reload() est ignoré. Home réutilise la requête en cours, ce qui donne une seule requête mine et plus d'annulation.
-    */
     this.myProjectsResource.reload();
   }
 
