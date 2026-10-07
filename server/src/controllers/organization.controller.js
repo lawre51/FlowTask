@@ -65,11 +65,11 @@ const deleteOrganization = async (req, res) => {
       return res.status(404).json({ message: 'Organisation non trouvée' });
     }
 
-    
+
     //On recherche s'il existe des membres ou projects pour cette organisation à supprimer
-    const existMember = await Membership.find({orgId:req.params.orgId, userId: {$ne: req.user._id}}).session(session)
-    const existProject = await Project.find({orgId:req.params.orgId}).session(session)
-    if(existMember.length > 0 || existProject.length > 0){
+    const existMember = await Membership.find({ orgId: req.params.orgId, userId: { $ne: req.user._id } }).session(session)
+    const existProject = await Project.find({ orgId: req.params.orgId }).session(session)
+    if (existMember.length > 0 || existProject.length > 0) {
       return res.status(400).json({ message: 'Cette organisation ne peut être supprimer car il existe au moins un membre ou projet associé !' });
     }
 
@@ -95,9 +95,23 @@ const getMyOrganizations = async (req, res) => {
       .populate('orgId')
       .lean();
 
-    const organizations = memberships.map((m) => ({
+    /*const organizations = memberships.map((m) => ({
       ...m.orgId,//ici on récupère les infos de l'organisation, pas seulement l'id (populate)
       myRole: m.role
+    }));*/
+
+    // Compte les membres de toutes les organisations de la liste
+    const orgIds = memberships.map((m) => m.orgId._id);
+    const counts = await Membership.aggregate([
+      { $match: { orgId: { $in: orgIds } } },
+      { $group: { _id: '$orgId', count: { $sum: 1 } } }
+    ]);
+    const countByOrg = new Map(counts.map((c) => [String(c._id), c.count]));
+
+    const organizations = memberships.map((m) => ({
+      ...m.orgId,//ici on récupère les infos de l'organisation, pas seulement l'id (populate)
+      myRole: m.role,
+      membersCount: countByOrg.get(String(m.orgId._id)) ?? 0   
     }));
 
     res.status(200).json(organizations);

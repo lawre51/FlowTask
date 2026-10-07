@@ -13,9 +13,34 @@
   padding: 20px;
 }
 
-.detail{
-  color: darkgreen;
+.btn-group{
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: var(--steal-blue);
+}
+
+.btn-group a{
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 4px 6px;
+  transition: background-color 0.3s ease;
   cursor: pointer;
+}
+
+.btn-group a:hover{
+  background-color: var(--steal-blue);
+  color: white;
+}
+
+.btn-load{
+  color: var(--steal-blue) !important;
+}
+
+.btn-load:hover{
+  color: white !important;
+  background-color: var(--steal-blue) !important;
 }
 
 .italic{
@@ -100,14 +125,14 @@
 .progress-ring-value small { font-size: 0.65rem; font-weight: 600; margin-left: 1px; }
 
 .progress-ring-label {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   line-height: 1.3;
   color: #6b7280;
 }
 .progress-ring-label strong { color: var(--blue-hard); }
 
 /************************************************************/
-.a-group{
+.btn-group{
   display: flex;
   gap: 10px;
   margin-top: 5px;
@@ -136,11 +161,6 @@
   .card{
     height: auto;
   }
-
-  .notification{
-    /*top: 0px;*/
-  }
-
 
 
  }

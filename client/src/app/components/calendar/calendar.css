@@ -3,6 +3,8 @@
   width: 80vw;
 }
 
+
+
 .calendar {
   display: block; /* Nécessaire pour appliquer correctement la largeur sur l'élément*/
   width: 100%;

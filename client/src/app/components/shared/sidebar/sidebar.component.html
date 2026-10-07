@@ -6,38 +6,31 @@
         <ul>
           <br><br>
           <p>MES INFORMATIONS PERSONNELLES</p>
-          <div class="avatar"><img  [src]=" avatarUrl()"></div>
+          <div class="avatar"><img [src]=" avatarUrl()"></div>
 
           <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">Mon profil</a></li>
-          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Gérer mes organisations</a></li>
           <li>
-            <img src="/icones/message reçu.png"><a routerLink="/messages" [queryParams]="{ folder: 'received' }">Voir mes messages reçus</a>
+            <img src="/icones/message reçu.png"><a routerLink="/messages"
+              [queryParams]="{ folder: 'received' }">Messages reçus</a>
             @if (totalUnreadReceived() > 0) {
             <span class="badge-unread">{{ totalUnreadReceived() }}</span>
             }
           </li>
           <li>
-            <img src="/icones/message sender.png"><a routerLink="/messages">Voir mes messages envoyés</a>
+            <img src="/icones/message sender.png"><a routerLink="/messages">Messages envoyés</a>
             @if (totalSent() > 0) {
             <span class="badge-sent">{{ totalSent() }}</span>
             }
           </li>
           <hr>
-          <p>MES PROJETS </p>
-          <li><img src="/icones/projet.png"><a routerLink="/project_list">Projets</a></li>
-          <!--<li><img src="/icones/new-projet.png"><a routerLink=''>Créer un projet</a></li>
-          <li><img src="/icones/task.png"><a routerLink=''>Tâches</a></li>
-          <li><img src="/icones/new-task.png"><a routerLink=''>Créer une tâche</a></li>-->
+          <p>MON ESPACE DE TRAVAIL </p>
+          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">Mes organisations</a></li>
+          <li><img src="/icones/projet.png"><a routerLink="/project_list">Mes projets</a></li>
           <hr>
           <p>ECHANGER ENTRE MEMBRES</p>
           <li><img src="/icones/alerte.png"><a routerLink=''>Créer une alerte</a></li>
           <li><img src="/icones/email.png"><a routerLink='/message'>Envoyer un message</a></li>
           <hr>
-          <!--<p>AFFICHAGE</p>
-          <li><img src="/icones/kanban.png"><a routerLink="/kanban">Vue Kanban</a></li>
-          <li><img src="/icones/planning.png"><a routerLink='/calendar'>Vue Planning</a></li>
-          <li><img src="/icones/liste.png"><a routerLink=''>Vue Tableau</a></li>
-          <hr>-->
           <li><img src="/icones/signout.png"><a (click)="signout()">Se déconnecter</a></li>
         </ul>
         }

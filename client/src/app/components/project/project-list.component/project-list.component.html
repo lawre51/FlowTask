@@ -5,7 +5,6 @@
   content="Seul, les managers ont le pouvoir de gérer les membres attachés au projet ">
 </app-bloc-header-main>
 
-<!--<app-bloc-header [items]="projects()" [title]="'Liste de projet'"-->
 <app-bloc-header [title]="'Liste de projet'" [subtitle]="user()?.firstname + ' ' + user()?.lastname ">
 </app-bloc-header>
 
@@ -100,9 +99,9 @@
       <p class="font_style"> Organisation: {{ project.orgId?.name }}</p>
       <p>Crée le: {{ project.createdAt | date:'dd/MM/yyyy' }}</p>
       <p>Modifié le: {{ project.updatedAt | date:'dd/MM/yyyy' }}</p>
-      <div class="a-group">
-        <a (click)="viewProject(project._id)" class="detail">Détails</a>
-        <a [routerLink]="['/kanban', project._id]" class="detail">Charger</a>
+      <div class="btn-group">
+        <a (click)="viewProject(project._id)" >Détails</a>
+        <a [routerLink]="['/kanban', project._id]" class="btn-load">Charger</a>
       </div>
     </div>
     }

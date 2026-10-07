@@ -82,7 +82,6 @@ export class TaskService {
       // 2. Appel asynchrone unique
       this.fetchProjectProgress(projectId);
     }
-    console.log(this.projectProgressMap.get(projectId)!())
     return this.projectProgressMap.get(projectId)!;
   }
 
@@ -115,9 +114,6 @@ export class TaskService {
       this.fetchProjectProgress(projectId);
     }
   }
-
-
-
 
   // ─── SIGNAUX PUBLICS EN LECTURE SEULE ────────────────────────────────
   public readonly myTasks = this.myTasksResource.value;

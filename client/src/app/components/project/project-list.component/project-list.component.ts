@@ -54,8 +54,6 @@ export class ProjectListComponent implements OnDestroy {
     return map;
   });
 
-
-
   // L'utilisateur connecté requis
   user = signal<User | null>(this.authService.currentUser());
   userId = signal<string | undefined>(this.authService.currentUser()?._id);
@@ -94,7 +92,6 @@ export class ProjectListComponent implements OnDestroy {
     this.routerSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(e => {
-        console.log('NavigationEnd event:', e.urlAfterRedirects);
         if (e.urlAfterRedirects.startsWith('/project_list')) {
           this.taskService.refreshAllProjectsProgress();
         }

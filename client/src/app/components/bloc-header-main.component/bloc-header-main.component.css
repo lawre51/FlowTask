@@ -46,9 +46,6 @@
   align-items: flex-start;
   font-family: "Roboto", serif;
   padding: 8px;
- /* padding-right: 80px ;
-  width: 100%;
-  /*box-sizing: border-box;*/
   color: var(--ink);
 }
 

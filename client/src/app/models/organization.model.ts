@@ -4,6 +4,7 @@ export interface Organization {
   name: string;
   createdBy: string;
   myRole?: 'admin' | 'membre'; // ajouté par le backend dans getMyOrganizations
+  membersCount?: number; // ajouté par le backend dans getMyOrganizations
   createdAt?: Date;
   updatedAt?: Date;
 }

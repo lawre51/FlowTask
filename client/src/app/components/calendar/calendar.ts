@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit, Input } from "@angular/core";
+import { Component, inject, computed, OnInit, Input, AfterViewInit, OnDestroy } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { FullCalendarModule, CalendarOptions, EventInput } from "@fullcalendar/angular";
@@ -18,9 +18,11 @@ import interactionPlugin from "@fullcalendar/angular/interaction";
   templateUrl: "./calendar.html",
   styleUrls: ["./calendar.css"],
 })
-export class CalendarComponent implements OnInit {
+export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   private taskService = inject(TaskService);
   private route = inject(ActivatedRoute);
+
+  private observer!: MutationObserver;
 
   // Angular injecte directement le paramètre :id de l'URL ici dès l'initialisation
   @Input() projectId!: string;
@@ -31,6 +33,28 @@ export class CalendarComponent implements OnInit {
     if (this.projectId) {
       this.taskService.getTasksByProject(this.projectId);
     }
+  }
+
+   ngAfterViewInit(): void {
+    this.observer = new MutationObserver(() => {
+      const popover = document.querySelector(
+        '.my-calendar-popover'
+      ) as HTMLElement | null;
+
+      if (popover) {
+        popover.style.top = '125%';
+        popover.style.left = '17%';
+      }
+    });
+
+    this.observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
   }
 
   // Helper pour retourner la couleur selon le status
@@ -86,10 +110,11 @@ export class CalendarComponent implements OnInit {
     headerToolbar: {
       left: "prev,next today",
       center: "title",
-      right: "multiMonthYear,dayGridMonth,timeGridWeek,timeGridDay",
+      right: "multiMonthYear,dayGridMonth,timeGridDay",//timeGridWeek,
     },
     locale: "fr",
     editable: true,
+    popoverClass: 'my-calendar-popover',
     events: this.events(), // Liaison réactive du signal: tasks[]
     eventDrop: (info) => this.onEventDrop(info),
     eventResize: (info) => this.onEventDrop(info),
