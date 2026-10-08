@@ -58,7 +58,7 @@ export class TaskService {
 
   public readonly taskCompleted = signal<number>(0);
 
-  async getTasksAssignedByManager(projectId: string): Promise<Task[]> {
+  async getTasksAssignedByManager(projectId: string | null): Promise<Task[]> {
     const result = await firstValueFrom(
       this.http.get<Task[]>(`${this.apiUrl}/projects/${projectId}/tasks/assigned-by-manager`, { withCredentials: true })
     );

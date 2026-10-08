@@ -1,3 +1,10 @@
+/* Le composant lui-même est l'enfant flex de .layout : on lui donne la place restante */
+:host {
+  display: block;
+  flex: 1;        /* prend tout l'espace à côté de la sidebar */
+  min-width: 0;   /* autorise le rétrécissement dans un conteneur flex */
+}
+
 .go_back{
   cursor: pointer;
 }
@@ -23,35 +30,48 @@
   font-size: 0.8rem;
 }
 
+.summary-card{
+  width: 80%;
+  margin: 0 auto;
+  margin-top: -20px;
+}
+
+.view-planning{
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  margin-top: 20px;
+}
+
 .container-main {
   margin-top: 10px;
-  position: relative;
-  z-index: 1;
-  width:auto;
-  min-width: 90vw;
-  max-width: 90vw;
+  width:80%; /*Par rapport à app-kanban*/
+  margin: 0 auto;
 }
 
 .container-kanban {
   display: flex;
   gap: 20px;
   justify-content: center;
-  align-items: top;
+  align-items:flex-start;
   padding: 20px;
-  width: 100%;
+  width: 90%;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .drop-list {
   display: flex;
   flex-direction: column;
   flex:1;
-  width: auto;
+ /*width: auto;*/
+  min-width: 0;      /* permet aux colonnes de rétrécir */
   max-width: 200px;
   min-height: 600px;
+  height: 80vh;
   border: 2px solid #ccc;
   border-radius: 8px;
   padding: 10px;
-  /*background: linear-gradient(to top, #ffffff, var(--paper));*/
   box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.2);
   overflow: auto;
 }
@@ -218,8 +238,46 @@
   gap: 6px;              /* Espace entre l'icône et le texte */
 }
 
+
+/*Icône info mobile*/
+/* Message d'aide : caché par défaut (PC, drag immédiat à la souris) */
+.touch-hint {
+  display: none;
+}
+
+
+/* Affiché uniquement sur écran tactile (pointeur "grossier" = doigt),
+   même critère que dragDelay dans le TypeScript */
+@media (pointer: coarse) {
+  .touch-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    margin-bottom: -20px;
+  }
+
+  .touch-hint i{
+    color: #ffc107;
+    font-size: 1.4rem;
+  }
+
+  .touch-hint span{
+    color: #666;
+  }
+}
+
 /* 1. Grand écran */
-@media screen and (max-width: 1200px) { }
+@media screen and (max-width: 1200px) {
+ .container-main{
+  width: 90%;
+  padding: 0 ;
+ }
+
+
+ }
 
 /* 2. Ordinateur portable / Petite résolution */
 @media screen and (max-width: 992px) {
@@ -230,14 +288,17 @@
   .drop-list button {
     font-size: 0.8rem;
   }
+
+  .container-main{
+    width: 100%;
+  }
+
  }
 
 /* 3. Tablette */
 @media screen and (max-width: 768px) {
 
   .container-main {
-    max-width: 100vw;
-    min-width: 100vw;
     padding: 0 5px;
   }
 
@@ -249,15 +310,15 @@
   }
 
   .drop-list {
-    flex: 0 0 75vw;   /* 75vw laisse plus d'espace visuel pour la colonne suivante */
-    max-width: 75vw;
+    flex: 0 0 35vw;   /* 75vw laisse plus d'espace visuel pour la colonne suivante */
+    max-width: 35vw;
     min-height: 65vh;
   }
 
   .drag-item {
     width: 90%;
     /* ESSENTIEL : force le mobile à traiter le touch comme un Drag & Drop et non un scroll natif */
-    touch-action: none;
+    /*touch-action: none;*/
   }
 
   .btn-group button{
@@ -279,6 +340,12 @@
 
   .drop-list button {
     font-size: 0.6rem;
+  }
+
+  .drop-list {
+    flex: 0 0 55vw;   /* 75vw laisse plus d'espace visuel pour la colonne suivante */
+    max-width: 55vw;
+    min-height: 65vh;
   }
  }
 

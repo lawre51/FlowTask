@@ -13,23 +13,49 @@
 </app-bloc-header-main>
 
 
-<div class="container-main" cdkDropListGroup>
-  <!--<app-bloc-header [items]="taskService.myTasks()" [title]="'Gestion de tâche'"-->
-  <app-bloc-header [title]="'Gestion de tâche'"
-    [subtitle]="'Gérez vos tâches (celles que vous avez créées ou celles qu\'on vous a assignées) en toute simplicité'">
-  </app-bloc-header>
+<app-bloc-header [title]="'Gestion de tâche'" [subtitle]="'Plannification des tâches et suivi de l\'avancement'">
+</app-bloc-header>
 
-  <div class="btn-group">
-    <!--<button [routerLink]="['/tasks-scheduled', projectId]">Tâches programmées</button>-->
-    <button [routerLink]="['/tasks-assigned-by-manager', projectId]">Tâches assignées à vos collaborateurs</button>
-    <button [routerLink]="['/calendar', projectId]">Vue planning</button>
-    @if(taskService.myTasks()?.length ===1){
-    <span class="badge-header">{{taskService.myTasks()?.length}} résultat</span>
-    } @else {
-    <span class="badge-header">{{taskService.myTasks()?.length}} résultats</span>
-    }
+
+
+<!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
+<section class="summary-card">
+  <div class="summary-stats">
+
+    <!-- Projets -->
+    <a class="stat" [routerLink]="['/tasks-assigned-by-manager', projectId]">
+      <span class="stat-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ tasksAssignedByManager()!.length }}</span>
+        <span class="stat-label">{{ (tasksAssignedByManager()!.length ) > 1 ? 'tâches assignées' : 'tâche assignée'
+          }}</span>
+      </div>
+    </a>
+
+    <!-- Tâches à échéance : la classe stat-alert passe le bloc en rouge s'il y en a -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ taskService.myTasks()?.length }}</span>
+        <span class="stat-label">{{ taskService.myTasks()?.length != 1 ? 'tâches' : 'tâche'}}</span>
+      </div>
+    </div>
+
+
   </div>
+</section>
 
+<div class="view-planning">
+  <button [routerLink]="['/calendar', projectId]">Vue planning</button>
+</div>
+
+
+<div class="container-main" cdkDropListGroup>
+
+  <div class="touch-hint">
+      <i class="fa-solid fa-hand-pointer"></i>
+      <span>Appuie long sur mobile pour déplacer la tâche</span>
+  </div>
 
   <div class="container-kanban">
     <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
@@ -38,7 +64,7 @@
         <h3>A FAIRE</h3>
       </div>
       @for (task of toDoTasks(); track task._id) {
-      <div cdkDrag class="drag-item border-yellow" (click)="editItem(task)">
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-yellow" (click)="editItem(task)">
         @if(task.recurrence ){
         <div class="task-recurrence-badge">
           <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -61,12 +87,12 @@
         }
 
         <!--task && task.dueAt && : court-circuite l'évaluation. TypeScript sait que task.dueAt n'est ni null ni undefined-->
-        @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) {
-        <div class="task-recurrence-badge">
+        @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) { <div
+          class="task-recurrence-badge">
           <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
           <span>Date valeur dépassée</span>
-        </div>
-        }
+      </div>
+      }
 
       <p class="task-title">{{ task.name.toUpperCase() }}</p>
       {{ task.notes }}
@@ -86,7 +112,7 @@
     </div>
     }
     <button class="add-button" (click)="addItem()">+</button>
-  </div>
+  </div> <!-- Fin de la liste "A FAIRE" -->
 
   <div cdkDropList id="in progress" [cdkDropListData]="inProgressTasks()" (cdkDropListDropped)="drop($event)"
     class="drop-list">
@@ -95,7 +121,7 @@
       <h3>EN COURS</h3>
     </div>
     @for (task of inProgressTasks(); track task._id) {
-    <div cdkDrag class="drag-item border-orange" (click)="editItem(task)">
+    <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-orange" (click)="editItem(task)">
       @if(task.recurrence ){
       <div class="task-recurrence-badge">
         <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -118,12 +144,12 @@
       }
 
       <!--task && task.dueAt && : court-circuite l'évaluation. TypeScript sait que task.dueAt n'est ni null ni undefined-->
-        @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) {
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
-          <span>Date valeur dépassée</span>
-        </div>
-        }
+      @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) { <div
+        class="task-recurrence-badge">
+        <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+        <span>Date valeur dépassée</span>
+    </div>
+    }
 
     <p class="task-title">{{ task.name.toUpperCase() }}</p>
     {{ task.notes }}
@@ -142,7 +168,7 @@
     </div>
   </div>
   }
-</div>
+</div><!-- Fin de la liste "EN COURS" -->
 
 <div cdkDropList id="completed" [cdkDropListData]="completedTasks()" (cdkDropListDropped)="drop($event)"
   class="drop-list">
@@ -151,7 +177,7 @@
     <h3>TERMINE</h3>
   </div>
   @for (task of completedTasks(); track task._id) {
-  <div cdkDrag class="drag-item border-green" (click)="editItem(task)">
+  <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-green" (click)="editItem(task)">
     @if(task.recurrence ){
     <div class="task-recurrence-badge">
       <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -184,7 +210,7 @@
     </div>
   </div>
   }
-</div>
+</div> <!-- Fin de la liste "TERMINE" -->
 
 <div cdkDropList id="on hold" [cdkDropListData]="onHoldTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
@@ -192,7 +218,7 @@
     <h3>EN ATTENTE</h3>
   </div>
   @for (task of onHoldTasks(); track task._id) {
-  <div cdkDrag class="drag-item border-blueViolet" (click)="editItem(task)">
+  <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-blueViolet" (click)="editItem(task)">
     @if(task.recurrence ){
     <div class="task-recurrence-badge">
       <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -215,12 +241,12 @@
     }
 
     <!--task && task.dueAt && : court-circuite l'évaluation. TypeScript sait que task.dueAt n'est ni null ni undefined-->
-    @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) {
-    <div class="task-recurrence-badge">
+    @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) { <div
+      class="task-recurrence-badge">
       <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
       <span>Date valeur dépassée</span>
-    </div>
-    }
+  </div>
+  }
 
   <p class="task-title">{{ task.name.toUpperCase() }}</p>
   {{ task.notes }}
@@ -239,7 +265,7 @@
   </div>
 </div>
 }
-</div>
-</div>
+</div><!-- Fin de la liste "EN ATTENTE" -->
 
-</div>
+</div><!-- Fin de la container-kanban -->
+</div><!-- Fin de la container-main -->

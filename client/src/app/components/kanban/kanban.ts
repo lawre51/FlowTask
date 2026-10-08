@@ -32,7 +32,14 @@ export class KanbanComponent {
   targetDate = new Date();
   dayNow = new Date();
 
+  //Badge pour les tâches assignées par le manager
+  tasksAssignedByManager = computed(() => this.taskService.tasksAssignedByManager() ?? [])
+
+  //Délai de drag pour les écrans tactiles (évite le conflit avec le scroll natif)
+  dragDelay = window.matchMedia('(pointer: coarse)').matches ? 200 : 0;
+
 constructor() {
+
   // On ajoute 24h directement
   this.targetDate.setDate(this.targetDate.getDate() + 1);
 
@@ -44,7 +51,12 @@ constructor() {
     this.taskService.getTasksByProject(this.projectId);
     //this.projectService.getProjectById(this.projectId);
   }
+
+  this.taskService.getTasksAssignedByManager(this.projectId);
+
 }
+
+
 
 // ─── LISTES DÉRIVÉES PAR COLONNE ──────────────────────────────────────
 // Chaque colonne se recalcule automatiquement quand myTasks() change
