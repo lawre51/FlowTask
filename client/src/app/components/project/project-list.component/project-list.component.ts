@@ -88,7 +88,7 @@ export class ProjectListComponent implements OnDestroy {
 
   constructor() {
 
-    /*Ondétecte la navigation vers la page project_list pour rafraîchir les progress bar de tous les projets.*/
+    /*On détecte la navigation vers la page project_list pour rafraîchir les progress bar de tous les projets.*/
     this.routerSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(e => {

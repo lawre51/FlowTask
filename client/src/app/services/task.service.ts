@@ -199,5 +199,8 @@ export class TaskService {
     // au repos et myTasksFinish() retombe sur sa valeur de départ []. Les tâches à échéance de l'ancien utilisateur
     // ne restent plus en mémoire après la déconnexion.
     this.activeUserId.set(undefined);
+    // Vider la Map des progressions au logout et évite l'erreur 403 du guard isProjectMember sur la route /tasks/stats
+    // car le service singleton conserve projectProgressMap (donc les keys projectId) de l'ancien user.
+    this.projectProgressMap.clear();
   }
 }

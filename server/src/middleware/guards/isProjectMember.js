@@ -7,7 +7,6 @@ const isProjectMember = async (req, res, next) => {
   try {
     
     const projectId = req.params.id;
-    //console.log('TEST2', projectId, typeof projectId)
 
     if (!projectId) {
       return res.status(400).json({ message: "projectId manquant." });
@@ -19,6 +18,7 @@ const isProjectMember = async (req, res, next) => {
       isRemoved: false
     });
 
+    console.log('RESULT', membership, '| projet', projectId, '| utilisateur', req.user._id);
     if (!membership) {
       return res.status(403).json({
         message: "Accès interdit : vous n'êtes pas membre de ce projet."

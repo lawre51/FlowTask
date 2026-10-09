@@ -142,7 +142,7 @@ export class MessageForm implements OnInit {
       this.notificationService.success('Message envoyé avec succès !');
       // Une réponse ramène vers la liste des messages reçus (contexte de départ) ;
       // un nouveau message garde le comportement existant.
-      this.router.navigate([this.parentMessageId ? '/messages' : '/messages/mine']);
+      this.router.navigate([''])
     } catch (err: any) {
       this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!");
     }
