@@ -16,9 +16,11 @@
   <full-calendar class="calendar" [options]="calendarOptions()">
     <ng-template #eventContent let-arg>
       <div class="fc-custom-event-content" [style.background-color]="arg.event.extendedProps.bgColor"
-        [style.border-color]="arg.event.extendedProps.borderColor" [style.color]="arg.event.extendedProps.textColor">
+        [style.border-color]="arg.event.extendedProps.borderColor" [style.color]="arg.event.extendedProps.textColor"
+        (click)="editItem(arg.event.extendedProps.task)">
         <b class="event-time">{{ arg.timeText }}</b>
         <b><i>{{ arg.event.title | uppercase}}</i></b>
+
       </div>
     </ng-template>
   </full-calendar>

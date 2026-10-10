@@ -10,6 +10,11 @@ import dayGridPlugin from "@fullcalendar/angular/daygrid";
 import timeGridPlugin from "@fullcalendar/angular/timegrid";
 import multiMonthPlugin from "@fullcalendar/angular/multimonth";
 import interactionPlugin from "@fullcalendar/angular/interaction";
+import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create-modal';
+import { Task } from "../../models/task.model";
+import { Dialog } from '@angular/cdk/dialog';
+
+
 
 @Component({
   selector: "app-calendar",
@@ -23,6 +28,8 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
   private observer!: MutationObserver;
+
+  private dialog = inject(Dialog);
 
   // Angular injecte directement le paramètre :id de l'URL ici dès l'initialisation
   @Input() projectId!: string;
@@ -97,7 +104,8 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
         extendedProps: {
           bgColor: colors.bg,
           borderColor: colors.border,
-          textColor: colors.text
+          textColor: colors.text,
+          task: task //Ontransmet la tâche complète
         }
       };
     });
@@ -130,4 +138,13 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
         info.revert();
       });
   };
+
+  editItem(task: Task) {
+    // Ouvre la même modale, en mode édition (taskId fourni via DIALOG_DATA)
+    if (!this.projectId) return;
+    console.log('RESULT', task)
+    this.dialog.open(TaskCreateModalComponent, {
+      data: { projectId: this.projectId, taskId: task._id }
+    });
+  }
 }

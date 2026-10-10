@@ -18,7 +18,6 @@ const isProjectMember = async (req, res, next) => {
       isRemoved: false
     });
 
-    console.log('RESULT', membership, '| projet', projectId, '| utilisateur', req.user._id);
     if (!membership) {
       return res.status(403).json({
         message: "Accès interdit : vous n'êtes pas membre de ce projet."
