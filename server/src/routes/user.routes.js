@@ -14,7 +14,7 @@ const { forgotPasswordLimiterByIp, forgotPasswordLimiterByEmail, signupLimiterBy
 
 //Routes publiques
 //upload.single('avatar') DOIT être avant registerValidator afin d'extraire le fichier et remplisse le req.body
-router.post('/',signupLimiterByIp, upload.single('avatar'), cleanupAvatarOnError, registerValidator, userController.createUser);
+router.post('/', signupLimiterByIp, upload.single('avatar'), cleanupAvatarOnError, registerValidator, userController.createUser);
 router.post('/signin', loginLimiterByIp, loginLimiterByIpAndEmail, userController.loginUser);
 // Déconnexion (POST car elle modifie l'état du serveur).
 // Pas de requireAuth : un client dont la session a expiré doit pouvoir se déconnecter sans recevoir de 401.
@@ -22,6 +22,9 @@ router.post('/signin', loginLimiterByIp, loginLimiterByIpAndEmail, userControlle
 router.post('/signout', userController.logoutUser);
 
 //Routes sécurisées par session (auth) — self uniquement, plus de notion d'admin ici
+// "qui suis-je ?" : renvoie l'utilisateur de la session en cours (401 si personne n'est connecté).
+// DOIT être déclarée AVANT '/:id', sinon Express prendrait "me" pour un identifiant.
+router.get('/me', requireAuth, userController.getCurrentUser);
 router.get('/:id', requireAuth, isSelf,  userController.getUserById);
 router.put('/:id',  requireAuth, isSelf, upload.single('avatar'), cleanupAvatarOnError, updateProfileValidator, userController.updateUser);
 router.delete('/:id', requireAuth, isSelf, userController.deleteUser);

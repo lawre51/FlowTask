@@ -75,6 +75,26 @@ async function evaluateOrgDeletionImpact(userId, session) {
 
     return { allowed: true, orgsToCascadeDelete, projectsToCascadeDelete };
 }
+
+
+// Supprime toutes les sessions actives d'un utilisateur (tous ses appareils et navigateurs).
+// connect-mongo enregistre chaque session dans la collection "sessions", avec son contenu en texte JSON.
+// Passport y range l'email de l'utilisateur sous la forme : "passport":{"user":"email"}.
+const deleteUserSessions = async (email) => {
+    if (!email) return;
+    try {
+        // On échappe les caractères spéciaux de l'email (le point, le +...) pour qu'ils soient lus comme du texte simple
+        const safeEmail = email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        await mongoose.connection.collection('sessions').deleteMany({
+            session: { $regex: `"passport":\\{"user":"${safeEmail}"\\}` }
+        });
+    } catch (err) {
+        // Le compte est déjà supprimé : on trace l'erreur sans faire échouer la suppression
+        console.error('Suppression des sessions impossible :', err.message);
+    }
+};
+
+
 /**
  * Supprime (soft-delete) le compte userId, nettoie ses Membership/ProjectMember,
  * et supprime en cascade les organisations devenues orphelines ainsi que leur projet et tâches.
@@ -85,9 +105,10 @@ async function deleteUserAccount(userId) {
         session.startTransaction();
 
         //On mémorise l'avatar actuel pour supprimer son fichier APRÈS le succès de la transaction
-        const current = await User.findById(userId).select('avatar').session(session).lean();
+        // On lit aussi l'email, qui sert à retrouver les sessions
+        const current = await User.findById(userId).select('avatar email').session(session).lean();
         const oldAvatar = current?.avatar;
-
+        
         const impact = await evaluateOrgDeletionImpact(userId, session);
         if (!impact.allowed) {
             const messages = {
@@ -150,6 +171,8 @@ async function deleteUserAccount(userId) {
         // Un système de fichiers n'est pas annulable : si la transaction avait échoué, on aurait perdu la photo pour rien.
         // deleteAvatarFile ignore l'avatar par défaut et ne lève jamais d'erreur.
         await deleteAvatarFile(oldAvatar)
+
+        await deleteUserSessions(current?.email); // Toutes les sessions du compte supprimé sont détruites
 
         return { success: true, cascadedOrgIds: impact.orgsToCascadeDelete, cascadedProjectIds: projectIdsToDelete, };
     } catch (err) {

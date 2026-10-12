@@ -11,7 +11,9 @@ const { requireAuth } = require('../middleware/guards/auth.middleware');
 router.post('/projects/:id/tasks',requireAuth, isProjectMember, createTaskValidator, taskController.createTask);
 router.get('/projects/:id/tasks/mine',requireAuth, isProjectMember, taskController.getTasksByProjectAndUser);
 router.get('/projects/:id/tasks/assigned-by-manager',requireAuth, isProjectManager, taskController.getTasksByProjectAndByAssigne);
+// stats : réservé aux membres du projet (avant, n'importe qui pouvait lire ces chiffres, même sans être connecté)
 router.get('/projects/:id/tasks/stats',requireAuth, isProjectMember, taskController.getProjectTaskStats);
+// all : sans session, req.user n'existe pas et le contrôleur plantait en 500 ; requireAuth renvoie un 401 propre
 router.get('/all',requireAuth, taskController.getAllTasks);
 
 router.put('/tasks/:taskId',requireAuth, isTaskParticipant, updateTaskValidator, taskController.updateTask);

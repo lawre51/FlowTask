@@ -231,6 +231,26 @@ const getUserById = async (req, res) => {
   }
 };
 
+// Renvoie l'utilisateur de la session en cours : permet au client de savoir "qui est connecté" selon le serveur.
+// requireAuth (sur la route) a déjà vérifié qu'une session existe ; Passport a rempli req.user.
+const getCurrentUser = async (req, res) => {
+  try {
+    // On relit l'utilisateur en base : le compte a pu être supprimé depuis (soft-delete) alors que la session existe encore.
+    const user = await User.findOne({ _id: req.user._id, isDeleted: false })
+      .select('-hash -salt -attempts -last') // jamais de données d'authentification dans la réponse
+      .lean();
+
+    if (!user) {
+      // Compte supprimé : la session ne doit plus servir, on la détruit puis on répond 401
+      return req.session.destroy(() => res.status(401).json({ message: 'Session invalide' }));
+    }
+
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 
 const forgotPassword = async (req, res) => {
   try {
@@ -330,6 +350,6 @@ const resetPassword = async (req, res) => {
 
 
 module.exports = {
-  loginUser, logoutUser, createUser, getUsers, getUserById, updateUser,
+  loginUser, logoutUser, createUser, getUsers, getUserById, getCurrentUser, updateUser,
   deleteUser, forgotPassword, resetPassword
 };

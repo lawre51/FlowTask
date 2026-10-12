@@ -9,7 +9,7 @@ Puisqu'il faut une déconnexion/reconnexion après un update du profil, donc cur
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of, catchError } from 'rxjs';
+import { firstValueFrom, of, catchError, timeout } from 'rxjs';
 import { User } from '../models/user.model';
 import { environment } from '../../environments/environment';
 
@@ -52,6 +52,16 @@ export class UserService {
   async signin(credentials: { email: string; password: string }): Promise<User> {
     return firstValueFrom(
       this.http.post<User>(`${this.apiUrl}/signin`, credentials, { withCredentials: true })
+    );
+  }
+
+
+  // Demande au serveur quel utilisateur est connecté (selon le cookie de session).
+  // timeout : si le serveur ne répond pas en 3 secondes, on abandonne pour ne pas bloquer le démarrage de l'application.
+  // Une réponse 401 lève une erreur : c'est AuthService.syncWithServer() qui la traite. (cas d'un user supprimé entre temps)
+  getSessionUser(): Promise<User> {
+    return firstValueFrom(
+      this.http.get<User>(`${this.apiUrl}/me`, { withCredentials: true }).pipe(timeout(3000))
     );
   }
 

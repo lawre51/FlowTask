@@ -13,6 +13,7 @@ const path = require('path');
 const agenda = require('./agenda');
 const { scheduleRecurrenceJob } = require('./jobs/recurrence.job');
 const multer = require('multer'); // AJOUT : pour reconnaître les erreurs de multer (taille, etc.)
+const { MongoStore } = require('connect-mongo'); // Stocke les sessions dans MongoDB
 
 const app = express();
 
@@ -29,11 +30,22 @@ app.set('trust proxy', 1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour 
 
 const isTunnel = process.env.IS_TUNNEL;//true si on est en https via le tunnel
 
+// Durée de vie de la connexion : 7 jours. Elle se renouvelle à chaque requête de l'utilisateur (rolling),
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité
   resave: false, // ne sauvegarde pas les données de la session
   saveUninitialized: false,//sauvegarde des infos du client non initialisées pas le serveur
+  rolling: true, // à chaque réponse, le cookie repart pour la durée complète (session prolongée tant que l'utilisateur est actif)
+  // Les sessions sont enregistrées dans MongoDB (collection "sessions") : un redémarrage du serveur ne les efface plus.
+  store: MongoStore.create({
+    mongoUrl: process.env.MONGODB_URI,
+    ttl: SESSION_DURATION_MS / 1000,   // durée en secondes ; MongoDB supprime lui-même les sessions expirées
+    touchAfter: 60 * 60                // met à jour la date d'expiration en base au plus une fois par heure et par session
+  }),
   cookie: {
+    maxAge: SESSION_DURATION_MS, // Durée de vie du cookie (il disparaît à la fermeture du navigateur seulement si on retire cette ligne)
     httpOnly: true, // Protège contre les attaques XSS (vole de connect.sid)
     secure: isTunnel,      // 👈 Forcer true car le tunnel VS Code utilise le HTTPS, false en local
     sameSite: isTunnel ? 'none' : 'lax'// 👈 Obligatoire pour autoriser le cookie entre le port 4200 et 3000, 'none' avec le tunnel, 'lax' en local pur
