@@ -237,6 +237,9 @@ export class SignupFormComponent implements OnInit {
         formData.append('invitationToken', this.invitationToken);
       }
 
+      // Fuseau horaire du navigateur (ex. 'Europe/Paris', 'America/New_York')
+      formData.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+
       try {
         const result = await this.userService.createUser(formData);
         this.authService.setUser(result.user);

@@ -4,6 +4,7 @@ isDeleted + deletedAt (nécessaires pour le soft-delete qu'on a défini dans le 
 */
 const mongoose = require('mongoose');
 const passportLocalMongoose = require('passport-local-mongoose');
+const { IANAZone } = require('luxon'); // Sert à vérifier qu'un nom de fuseau existe vraiment
 
 const userSchema = new mongoose.Schema({
   firstname: { type: String, required: true, trim: true },
@@ -15,7 +16,15 @@ const userSchema = new mongoose.Schema({
   password: { type: String },
   resetPasswordToken: { type: String, default: null },
   resetPasswordExpires: { type: Date, default: null },
-  avatar:{ type: String}
+  avatar:{ type: String},
+  timezone: {
+  type: String,
+  default: 'Europe/Paris',
+  validate: {
+    validator: (value) => IANAZone.isValidZone(value),   // refuse un nom inventé
+    message: 'Fuseau horaire invalide.'
+  }
+},
 }, { timestamps: true });
 
 //userSchema.plugin(passportLocalMongoose, { usernameField: 'email' });

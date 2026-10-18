@@ -10,6 +10,7 @@ const nodemailer = require('nodemailer');
 const Invitation = require('../models/invitation.model');
 const { deleteUserAccount } = require('../services/userDeletion.service');
 const { deleteAvatarFile } = require('../services/avatarFile.service');
+const { IANAZone } = require('luxon');
 
 const loginUser = async (req, res, next) => {
   try {
@@ -32,6 +33,14 @@ const loginUser = async (req, res, next) => {
         resolve();
       });
     });
+
+    // Fuseau envoyé par le navigateur, mis à jour s'il est valide et différent
+    const tz = req.body.timezone;
+    if (tz && IANAZone.isValidZone(tz) && tz !== user.timezone) {
+      user.timezone = tz;
+      await user.save();
+    }
+    // Absent ou invalide : on ignore, la connexion continue normalement
 
     const { hash, salt, ...userWithoutPassword } = user.toObject();
     //console.log('Utilisateur connecté:', userWithoutPassword);
@@ -97,6 +106,11 @@ const createUser = async (req, res) => {
       if (invitation.email !== userData.email) {
         return res.status(400).json({ message: "Cette invitation a été envoyée à une autre adresse email" });
       }
+    }
+
+    // Fuseau invalide ou absent : on le retire, le modèle mettra 'Europe/Paris' par défaut
+    if (!userData.timezone || !IANAZone.isValidZone(userData.timezone)) {
+      delete userData.timezone;
     }
 
     const user = new User(userData);

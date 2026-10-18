@@ -51,7 +51,12 @@ export class UserService {
   // 2. Connexion
   async signin(credentials: { email: string; password: string }): Promise<User> {
     return firstValueFrom(
-      this.http.post<User>(`${this.apiUrl}/signin`, credentials, { withCredentials: true })
+      // On ajoute le fuseau horaire du navigateur aux identifiants envoyés
+      this.http.post<User>(
+        `${this.apiUrl}/signin`,
+        { ...credentials, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+        { withCredentials: true }
+      )
     );
   }
 

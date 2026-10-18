@@ -476,16 +476,21 @@ exports.getTasksByProjectAndUser = async (req, res) => {
 exports.getAllTasks = async (req, res) => {
     try {
         const userId = req.user._id;
-        const targetDate = new Date();
+        /*const targetDate = new Date();
         targetDate.setDate(targetDate.getDate() + 1); // Aujourd'hui + 24h
         // Début de la journée (00:00:00)
         const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
         // Fin de la journée (23:59:59)
-        const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
+        const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));*/
+        
+        // Fenêtre glissante : de maintenant jusqu'à maintenant + 24h (instants UTC)
+        const now = new Date();
+        const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
         const tasks = await Task.find({
             assigned: userId,
-            dueAt: { $gte: startOfDay, $lte: endOfDay },
-            status: { $ne:'completed'}
+            //dueAt: { $gte: startOfDay, $lte: endOfDay },
+            dueAt: { $gte: now, $lte: in24h },
+            status: { $ne: 'completed' }
         })
         return res.status(200).json(tasks);
     } catch (error) {

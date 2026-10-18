@@ -1,31 +1,40 @@
 const agenda = require('../agenda');
+const { DateTime } = require('luxon');
 const Task = require('../models/task.model');
 const { computeOrder } = require('../controllers/task.controller');
 
 const JOB_NAME = 'generate recurring task occurrences';
-const WINDOW_MONTHS = 1; // fenêtre glissante : garantir des occurrences jusqu'à aujourd'hui + 3 mois
+const WINDOW_MONTHS = 1; // fenêtre glissante : garantir des occurrences jusqu'à aujourd'hui + 1 mois
 
-// Ajoute `count` fois l'intervalle `frequency` à une date, en préservant l'heure
-function addInterval(date, frequency, count) {
-  const d = new Date(date);
-  switch (frequency) {
-    case 'daily': d.setDate(d.getDate() + count); break;
-    case 'weekly': d.setDate(d.getDate() + count * 7); break;
-    case 'monthly': d.setMonth(d.getMonth() + count); break;
-    case 'yearly': d.setFullYear(d.getFullYear() + count); break;
-  }
-  return d;
+// Fuseau utilisé si la personne assignée n'en a pas
+const DEFAULT_ZONE = 'Europe/Paris';
+
+// Unité Luxon correspondant à chaque fréquence
+const UNITS = { daily: 'days', weekly: 'weeks', monthly: 'months', yearly: 'years' };
+
+// Ajoute `count` fois l'intervalle dans le fuseau donné (garde l'heure locale)
+function addInterval(date, frequency, count, zone = DEFAULT_ZONE) {
+  return DateTime
+    .fromJSDate(new Date(date), { zone }) // on se place dans le fuseau choisi, Luxon prend l'instant (07:00 UTC) et l'affiche dans le fuseau demandé : 20/10 à 09:00 Paris.
+    .plus({ [UNITS[frequency]]: count })  // Luxon gère le changement d'heure, Luxon ajoute x periodes (periode:count) sur l'heure de Paris : 20/10 09:00 devient 26/10 09:00 Paris. Il garde 9h, même si le 25/10 le décalage avec UTC a changé.
+    .toJSDate();                          // retour en Date (instant UTC pour la BDD)
 }
 
 agenda.define(JOB_NAME, async () => {
-    console.log('--- 1. Début du job de récurrence ---');
+  console.log('--- 1. Début du job de récurrence ---');
   const windowEdge = addInterval(new Date(), 'monthly', WINDOW_MONTHS);
 
   // Tâches d'origine actives ; recurrence:null (désactivée) ou absente ne matche pas
-  const origins = await Task.find({ 'recurrence.frequency': { $exists: true } });
+  // populate : on charge aussi le fuseau de la personne assignée
+  const origins = await Task.find({ 'recurrence.frequency': { $exists: true } })
+    .populate('assigned', 'timezone');
 
   for (const origin of origins) {
     const { frequency, endDate } = origin.recurrence;
+
+    // Fuseau de la personne assignée, sinon fuseau par défaut
+    const zone = origin.assigned?.[0]?.timezone || DEFAULT_ZONE;
+
     const limit = endDate && new Date(endDate) < windowEdge ? new Date(endDate) : windowEdge;
 
     // startAt déjà générés pour cette série (comparaison ISO — génération déterministe donc fiable)
@@ -34,7 +43,7 @@ agenda.define(JOB_NAME, async () => {
 
     for (let k = 1; ; k++) {
       // startAt ET dueAt décalés du même intervalle : la durée de la tâche est préservée
-      const newStartAt = addInterval(origin.startAt, frequency, k);
+      const newStartAt = addInterval(origin.startAt, frequency, k, zone);
       if (newStartAt > limit) break;
 
       if (!existingDates.has(newStartAt.toISOString())) {
@@ -43,14 +52,14 @@ agenda.define(JOB_NAME, async () => {
           type: origin.type,
           priority: origin.priority,
           startAt: newStartAt,
-          dueAt: addInterval(origin.dueAt, frequency, k),
+          dueAt: addInterval(origin.dueAt, frequency, k, zone),
           duration: origin.duration,
           notes: origin.notes,
-          assigned: origin.assigned,
+          assigned: origin.assigned.map(u => u._id), // ids seulement (assigned est peuplé)
           project: origin.project,
           createdBy: origin.createdBy,
-          status: 'to do', 
-          order:  await computeOrder(origin.project, 'to do', null, null),
+          status: 'to do',
+          order: await computeOrder(origin.project, 'to do', null, null),
           recurrenceParentId: origin._id,
         });
       }
