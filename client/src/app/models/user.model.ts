@@ -11,4 +11,5 @@ export interface User {
   createdAt?: Date;
   updatedAt?: Date;
   avatar?: string;
+  timezone?: string; // fuseau horaire IANA (ex. 'Europe/Paris'), géré côté serveur. Facultatif dans ce model
 }

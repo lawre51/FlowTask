@@ -31,7 +31,7 @@ app.set('trust proxy', 1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour 
 const isTunnel = process.env.IS_TUNNEL;//true si on est en https via le tunnel
 
 // Durée de vie de la connexion : 7 jours. Elle se renouvelle à chaque requête de l'utilisateur (rolling),
-const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_DURATION_MS = 3 * 60 * 1000;
 
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité
@@ -42,7 +42,7 @@ const sessionMiddleware = session({
   store: MongoStore.create({
     mongoUrl: process.env.MONGODB_URI,
     ttl: SESSION_DURATION_MS / 1000,   // durée en secondes ; MongoDB supprime lui-même les sessions expirées
-    touchAfter: 60 * 60                // met à jour la date d'expiration en base au plus une fois par heure et par session
+    touchAfter: 10               // met à jour la date d'expiration en base au plus une fois par 10 secondes et par session
   }),
   cookie: {
     maxAge: SESSION_DURATION_MS, // Durée de vie du cookie (il disparaît à la fermeture du navigateur seulement si on retire cette ligne)

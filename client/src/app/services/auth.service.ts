@@ -100,6 +100,7 @@ export class AuthService {
       //void = appelle de la fonction async sans attendre sa fin et de son résultat
       void this.syncWithServer(true);
     };
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') onReturn();
     });
