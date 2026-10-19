@@ -1,0 +1,145 @@
+/* Conteneur centré, largeur limitée pour rester lisible */
+.faq {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.faq__header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.faq__header h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.faq__header p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* Les questions sont espacées, sans trait lourd */
+.faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Une carte par question : fond blanc, coins arrondis, ombre légère */
+.faq__item {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.faq__item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Quand la question est ouverte : bordure un peu plus marquée */
+.faq__item.open {
+  border-color: #c7d2fe;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.08);
+}
+
+/* Le bouton occupe toute la carte : zone de clic confortable */
+.faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  border-radius: 12px;
+}
+
+/* Annule un éventuel effet de grossissement hérité des styles globaux des boutons */
+.faq__question:hover {
+  transform: none;
+  scale: none;
+  background-color: #6366f1;
+  color: white;
+}
+
+/* Contour visible quand on navigue au clavier (accessibilité) */
+.faq__question:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+/* La flèche pivote quand la question est ouverte */
+.faq__icon {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.faq__item.open .faq__icon {
+  transform: rotate(180deg);
+}
+
+/* Animation d'ouverture : la hauteur passe de 0fr (fermé) à 1fr (ouvert) */
+/* Astuce CSS moderne : pas besoin de calculer la hauteur en pixels */
+.faq__answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease;
+}
+
+.faq__item.open .faq__answer {
+  grid-template-rows: 1fr;
+}
+
+/* Indispensable pour que le contenu soit bien masqué quand la ligne fait 0 */
+.faq__answer-inner {
+  overflow: hidden;
+}
+
+.faq__answer-inner p {
+  margin: 0;
+  padding: 2rem 1.25rem 1.25rem;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+/* Zone de recherche, centrée au-dessus de la liste */
+.faq__search {
+  margin-bottom: 1.5rem;
+}
+
+/* Champ de recherche : même arrondi et même bordure que les cartes */
+.faq__search-input {
+  width: 100%;
+  box-sizing: border-box; /* le padding ne fait pas dépasser le champ de sa zone */
+  padding: 0.875rem 1.25rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Quand on clique dans le champ : bordure et halo de la même couleur que les questions ouvertes */
+.faq__search-input:focus {
+  outline: none;
+  border-color: #c7d2fe;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* Message affiché quand la recherche ne donne rien */
+.faq__empty {
+  margin: 1rem 0;
+  text-align: center;
+  opacity: 0.6;
+}

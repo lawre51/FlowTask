@@ -29,7 +29,7 @@ export const routes: Routes = [
   { path: 'project', component: ProjectFormComponent },
   { path: 'project/:id/edit', canActivate: [authGuard], component: ProjectFormComponent },
 
-  { path: 'project_list', component: ProjectListComponent},
+  { path: 'project_list', component: ProjectListComponent },
 
   { path: 'message', canActivate: [authGuard], component: MessageForm },
   { path: 'message/:id/edit', canActivate: [authGuard], component: MessageForm },
@@ -49,5 +49,9 @@ export const routes: Routes = [
     loadComponent: () => import('./components/reset-password/reset-password').then(m => m.ChangePasswordComponent)
   },
 
-  { path: 'messages', component: MessagesListComponent }
+  { path: 'messages', component: MessagesListComponent },
+  {
+    path: 'faq',
+    loadComponent: () => import('./components/faq/faq').then(m => m.FaqComponent),
+  },
 ];
