@@ -3,7 +3,8 @@ models/User.js
 isDeleted + deletedAt (nécessaires pour le soft-delete qu'on a défini dans le cahier des charges)
 */
 const mongoose = require('mongoose');
-const passportLocalMongoose = require('passport-local-mongoose');
+const passportLocalMongooseModule = require('passport-local-mongoose');
+const passportLocalMongoose = passportLocalMongooseModule.default || passportLocalMongooseModule;
 const { IANAZone } = require('luxon'); // Sert à vérifier qu'un nom de fuseau existe vraiment
 
 const userSchema = new mongoose.Schema({
