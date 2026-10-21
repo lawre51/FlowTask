@@ -53,9 +53,8 @@
 
 
 <div class="container-main">
-  @if (projects()?.length ?? 0 > 0) {
+  @if ((projects()?.length ?? 0) > 0) {
 
-  @if(modeView === "Card"){
   <div class="cards">
     @for (project of projects(); track project._id) {
     <div class="card">
@@ -106,7 +105,6 @@
     </div>
     }
   </div>
-  }
   } @else if (user()) {
   <div class="noresult">
     <p>Aucun projet trouvé.</p>

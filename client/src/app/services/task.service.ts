@@ -30,10 +30,8 @@ export class TaskService {
   private myTasksResource = rxResource({
     params: () => this.activeProjectId(),
     stream: ({ params: id }: any) => {
-      //console.log('myTasksResource : projectId =', id);
       // Sécurité obligatoire : si id n'est pas une chaîne valide, on annule l'appel HTTP
       if (!id || id === 'null' || id === 'undefined') return of([] as Task[]);
-      //if (!id || typeof id !== 'string') return of(null);
       return this.http.get<Task[]>(`${this.apiUrl}/projects/${id}/tasks/mine`, { withCredentials: true })
     }
   });
@@ -42,8 +40,8 @@ export class TaskService {
   //Mes tâches tout projets confondus
   private myTasksFinishResource = rxResource({
     params: () => this.activeUserId(),
-    // Valeur tant que le serveur n'a pas répondu (chargement, ou aucun utilisateur).
-    // Sans elle, myTasksFinish() vaut undefined et les `!.length` du template et de tasksByProjectMap plantent.
+    // Valeur par défaut tant que le serveur n'a pas répondu (chargement, ou aucun utilisateur).
+    // Sans elle, myTasksFinish() vaut undefined et `.length` (template) ou `for...of` (tasksByProjectMap) plantent.
     defaultValue: [] as Task[],
     stream: ({ params: id }: any) => {
       // Sécurité obligatoire : si id n'est pas une chaîne valide, on annule l'appel HTTP

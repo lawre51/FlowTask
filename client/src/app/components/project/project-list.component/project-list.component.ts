@@ -1,11 +1,10 @@
 import { AuthService } from './../../../services/auth.service';
-import { Component, inject, signal, computed, effect, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ProjectService } from '../../../services/project.service';
 import { MessageService } from '../../../services/message.service';
 import { TaskService } from './../../../services/task.service';
 import { Router, RouterLink } from '@angular/router';
-import { User } from '../../../models/user.model';
 import { Project } from '../../../models/project.model';
 import { NotificationService } from '../../../services/NotificationService';
 import { BlocHeaderComponent } from '../../bloc-header.component/bloc-header.component';
@@ -13,8 +12,7 @@ import { BlocHeaderMainComponent } from '../../bloc-header-main.component/bloc-h
 import { Task } from '../../../models/task.model';
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { Subscription } from 'rxjs';
-
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 
 @Component({
@@ -24,7 +22,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
-export class ProjectListComponent implements OnDestroy {
+export class ProjectListComponent  {
   public projectService = inject(ProjectService);
   public messageService = inject(MessageService);
   public taskService = inject(TaskService);
@@ -32,7 +30,6 @@ export class ProjectListComponent implements OnDestroy {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  public modeView = "Card";
 
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service ou l'erreur
   projects = this.projectService.myProjects;
@@ -55,8 +52,10 @@ export class ProjectListComponent implements OnDestroy {
   });
 
   // L'utilisateur connecté requis
-  user = signal<User | null>(this.authService.currentUser());
-  userId = signal<string | undefined>(this.authService.currentUser()?._id);
+  //user = signal<User | null>(this.authService.currentUser());
+  //userId = signal<string | undefined>(this.authService.currentUser()?._id);
+  user = this.authService.currentUser;
+  userId = computed(() => this.authService.currentUser()?._id);
 
   // État interne pour la gestion de la modale
   selectedProject = signal<Project | null>(null);
@@ -84,13 +83,13 @@ export class ProjectListComponent implements OnDestroy {
   // Les membres du projet actuellement ouvert dans la modale (chargés à la demande) ou l'erreur
   projectMembers = this.projectService.projectMembers;//Utilisé dans le html
 
-  private routerSub?: Subscription
 
   constructor() {
 
     /*On détecte la navigation vers la page project_list pour rafraîchir les progress bar de tous les projets.*/
-    this.routerSub = this.router.events
-      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+       takeUntilDestroyed()) // se désabonne à la destruction du composant
       .subscribe(e => {
         if (e.urlAfterRedirects.startsWith('/project_list')) {
           this.taskService.refreshAllProjectsProgress();
@@ -122,8 +121,10 @@ export class ProjectListComponent implements OnDestroy {
       }
     });
 
-    // 2. Déclencheur automatique : dès que l'user change ou est disponible,
-    // on met à jour le filtre dans le service, ce qui lance la requête.
+    // projectService.getMyProjects(): Déclenche le chargement des projets quand l'user est disponible.
+    // Redondant avec le param de la ressource (qui recharge si l'user change),
+    // mais nécessaire au retour sur le composant : si un projet a été créé/supprimé ailleurs, on force un reload()
+    // pour rafraîchir la liste même si l'user est identique (rxRessource garde son état).
     // getMyProjects() utilise la session côté serveur (req.user._id)
     effect(() => {
       const currentUser = this.authService.currentUser();;
@@ -198,19 +199,6 @@ export class ProjectListComponent implements OnDestroy {
       return;
     }
     this.router.navigate(['/project']);
-  }
-
-  toggleView() {
-    if (this.modeView === "Card") {
-      this.modeView = "list"
-    } else {
-      this.modeView = "Card"
-    }
-  }
-
-  // Nettoyage de l'abonnement à la navigation pour éviter les fuites de mémoire
-  ngOnDestroy(): void {
-    this.routerSub?.unsubscribe();
   }
 
 }
