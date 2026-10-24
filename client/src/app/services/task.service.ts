@@ -146,6 +146,8 @@ export class TaskService {
       this.http.post<Task>(`${this.apiUrl}/projects/${projectId}/tasks`, data, { withCredentials: true })
     );
     this.myTasksResource.reload();
+    // Une nouvelle tâche peut arriver à échéance dans les 24h : on rafraîchit les badges
+    this.myTasksFinishResource.reload();
     return result;
   }
 
@@ -154,12 +156,16 @@ export class TaskService {
       this.http.put<Task>(`${this.apiUrl}/tasks/${taskId}`, data, { withCredentials: true })
     );
     this.myTasksResource.reload();
+    // Si la date d'échéance change, le badge doit apparaître ou disparaître
+    this.myTasksFinishResource.reload();
     return result;
   }
 
   async deleteTask(taskId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/tasks/${taskId}`, { withCredentials: true }));
     this.myTasksResource.reload();
+    // Une tâche supprimée ne doit plus compter dans les échéances
+    this.myTasksFinishResource.reload();
   }
 
   async moveTask(taskId: string, status: string, prevTaskId: string | null, nextTaskId: string | null): Promise<Task> {
@@ -172,6 +178,8 @@ export class TaskService {
     this.myTasksResource.update(tasks =>
       (tasks ?? []).map(t => t._id === result._id ? result : t)
     );
+    // Déplacer vers "completed" doit retirer le badge (le controller exclut ce statut)
+    this.myTasksFinishResource.reload();
     return result;
   }
 

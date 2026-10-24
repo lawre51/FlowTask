@@ -316,6 +316,7 @@ button:hover {
   transform: translateX(4px);
 }
 
+
 /****************************************************************************/
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) {}
@@ -413,6 +414,16 @@ button:hover {
     color: #515151;
     font-size: 0.8rem;
   }
+
+  .faq-content h2{
+    font-size: 1rem !important;
+  }
+
+  .faq-content p{
+    font-size: 0.8rem !important;
+  }
+
+
 }
 
   @media (min-width: 768px) {

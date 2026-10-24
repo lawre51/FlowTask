@@ -143,3 +143,19 @@
   text-align: center;
   opacity: 0.6;
 }
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) { }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+
+

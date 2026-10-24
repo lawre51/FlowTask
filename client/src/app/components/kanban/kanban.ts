@@ -1,5 +1,5 @@
 // kanban.component.ts
-import { Component, OnInit, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { moveItemInArray, transferArrayItem, CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TaskService } from '../../services/task.service';
@@ -10,6 +10,7 @@ import { ProjectService } from '../../services/project.service';
 import { DatePipe } from '@angular/common';
 import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
+import { AuthService } from '../../services/auth.service';
 
 
 @Component({
@@ -21,15 +22,15 @@ import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-head
   styleUrl: './kanban.css',
 })
 export class KanbanComponent {
-  private projectService = inject(ProjectService);
+  //private projectService = inject(ProjectService);
   public taskService = inject(TaskService);
   private route = inject(ActivatedRoute);
   private dialog = inject(Dialog);
+  private authService = inject(AuthService); // Sert à donner l'id de l'utilisateur à getAllTasks
 
   public projectId: string | null = null;
 
-  /*Utilisé pour les notifications  de tâches expirées ou arrivant à l'échéance*/
-  targetDate = new Date();
+  // Utilisé pour le badge "Date valeur dépassée" (l'échéance de demain vient maintenant du serveur)
   dayNow = new Date();
 
   //Badge pour les tâches assignées par le manager
@@ -38,99 +39,103 @@ export class KanbanComponent {
   //Délai de drag pour les écrans tactiles (évite le conflit avec le scroll natif)
   dragDelay = window.matchMedia('(pointer: coarse)').matches ? 200 : 0;
 
-constructor() {
+  constructor() {
 
-  // On ajoute 24h directement
-  this.targetDate.setDate(this.targetDate.getDate() + 1);
+    // Lecture SYNCHRONE au moment précis où le composant est créé
+    //this.projectId = this.route.snapshot.paramMap.get('id');
+    this.projectId = this.route.snapshot.params['projectId'];
+    if (this.projectId) {
+      this.taskService.getTasksByProject(this.projectId);
+      //this.projectService.getProjectById(this.projectId);
+    }
 
+    this.taskService.getTasksAssignedByManager(this.projectId);
 
-  // Lecture SYNCHRONE au moment précis où le composant est créé
-  //this.projectId = this.route.snapshot.paramMap.get('id');
-  this.projectId = this.route.snapshot.params['projectId'];
-  if (this.projectId) {
-    this.taskService.getTasksByProject(this.projectId);
-    //this.projectService.getProjectById(this.projectId);
+    // Charge les tâches à échéance (même liste que project-list).
+    // Sans cet appel, un rafraîchissement direct de la page Kanban donnerait une liste vide.
+    this.taskService.getAllTasks(this.authService.currentUser()?._id);
   }
 
-  this.taskService.getTasksAssignedByManager(this.projectId);
+  // Ids des tâches qui arrivent à échéance (règle des 24h calculée uniquement par le serveur).
+  // Un Set permet de tester "cette tâche est-elle dedans ?" instantanément, sans calcul de date.
+  // Se recalcule tout seul quand myTasksFinish() est rechargé.
+  tasksFinishIds = computed(() =>
+    new Set((this.taskService.myTasksFinish() ?? []).map(t => t._id))
+  );
 
-}
+  // ─── LISTES DÉRIVÉES PAR COLONNE ──────────────────────────────────────
+  // Chaque colonne se recalcule automatiquement quand myTasks() change
+  // (après un reload suite à create/update/delete/move).
+  toDoTasks = computed(() =>
+    (this.taskService.myTasks() ?? [])//Au démarrage, myTasks() peut être null avant le premier chargement
+      .filter(t => t.status === 'to do')
+      .sort((a, b) => a.order - b.order)
+  );
 
+  inProgressTasks = computed(() =>
+    (this.taskService.myTasks() ?? [])
+      .filter(t => t.status === 'in progress')
+      .sort((a, b) => a.order - b.order)
+  );
 
+  completedTasks = computed(() =>
+    (this.taskService.myTasks() ?? [])
+      .filter(t => t.status === 'completed')
+      .sort((a, b) => a.order - b.order)
+  );
 
-// ─── LISTES DÉRIVÉES PAR COLONNE ──────────────────────────────────────
-// Chaque colonne se recalcule automatiquement quand myTasks() change
-// (après un reload suite à create/update/delete/move).
-toDoTasks = computed(() =>
-  (this.taskService.myTasks() ?? [])//Au démarrage, myTasks() peut être null avant le premier chargement
-    .filter(t => t.status === 'to do')
-    .sort((a, b) => a.order - b.order)
-);
+  onHoldTasks = computed(() =>
+    (this.taskService.myTasks() ?? [])
+      .filter(t => t.status === 'on hold')
+      .sort((a, b) => a.order - b.order)
+  );
 
-inProgressTasks = computed(() =>
-  (this.taskService.myTasks() ?? [])
-    .filter(t => t.status === 'in progress')
-    .sort((a, b) => a.order - b.order)
-);
+  // Méthode appelée quand une tâche est déposée dans une colonne
+  /*
+  Le CDK gère le visuel pendant le glissé, et déclenche drop au relâchement.
+  Les utilitaires (moveItemInArray/transferArrayItem) réordonnent le tableau local (toDoTasks() affiché) à cette nouvelle position
+  — mais les objets tâches dedans gardent encore leur ancien order/status, rien n'a été recalculé à cet instant.
+  Le service envoie la requête, le back calcule le vrai nouvel order, répond, puis update() remplace l'objet tâche dans myTasks()
+  avec ces nouvelles valeurs.
+  Le recalcul des computed() se déclenche à cause de update() — toDoTasks() se reconstruit à partir de myTasks()
+  (donc avec le nouvel order), retrie, et retombe exactement sur la position où les utilitaires l'avaient déjà mise à l'étape 2.
+  D'où l'absence de saut.
+  */
+  async drop(event: CdkDragDrop<Task[]>) {
+    const targetStatus = event.container.id as TaskStatus;
 
-completedTasks = computed(() =>
-  (this.taskService.myTasks() ?? [])
-    .filter(t => t.status === 'completed')
-    .sort((a, b) => a.order - b.order)
-);
+    // Déplacement dans la même colonne ou entre colonnes
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+    } else {
+      transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
+    }
 
-onHoldTasks = computed(() =>
-  (this.taskService.myTasks() ?? [])
-    .filter(t => t.status === 'on hold')
-    .sort((a, b) => a.order - b.order)
-);
+    const targetList = event.container.data;
+    const task = targetList[event.currentIndex];
+    const prevTask = targetList[event.currentIndex - 1] ?? null;
+    const nextTask = targetList[event.currentIndex + 1] ?? null;
 
-// Méthode appelée quand une tâche est déposée dans une colonne
-/*
-Le CDK gère le visuel pendant le glissé, et déclenche drop au relâchement.
-Les utilitaires (moveItemInArray/transferArrayItem) réordonnent le tableau local (toDoTasks() affiché) à cette nouvelle position
-— mais les objets tâches dedans gardent encore leur ancien order/status, rien n'a été recalculé à cet instant.
-Le service envoie la requête, le back calcule le vrai nouvel order, répond, puis update() remplace l'objet tâche dans myTasks()
-avec ces nouvelles valeurs.
-Le recalcul des computed() se déclenche à cause de update() — toDoTasks() se reconstruit à partir de myTasks()
-(donc avec le nouvel order), retrie, et retombe exactement sur la position où les utilitaires l'avaient déjà mise à l'étape 2.
-D'où l'absence de saut.
-*/
-async drop(event: CdkDragDrop<Task[]>) {
-  const targetStatus = event.container.id as TaskStatus;
-
-  // Déplacement dans la même colonne ou entre colonnes
-  if (event.previousContainer === event.container) {
-    moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-  } else {
-    transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
+    await this.taskService.moveTask(task._id, targetStatus, prevTask ? prevTask._id : null, nextTask ? nextTask._id : null);
   }
 
-  const targetList = event.container.data;
-  const task = targetList[event.currentIndex];
-  const prevTask = targetList[event.currentIndex - 1] ?? null;
-  const nextTask = targetList[event.currentIndex + 1] ?? null;
 
-  await this.taskService.moveTask(task._id, targetStatus, prevTask ? prevTask._id : null, nextTask ? nextTask._id : null);
-}
+  addItem() {
+    // Ouvre la modale de création
+    if (!this.projectId) return;
 
+    this.dialog.open(TaskCreateModalComponent, {
+      data: { projectId: this.projectId }
+    });
+  }
 
-addItem() {
-  // Ouvre la modale de création
-  if (!this.projectId) return;
+  editItem(task: Task) {
+    // Ouvre la même modale, en mode édition (taskId fourni via DIALOG_DATA)
+    if (!this.projectId) return;
 
-  this.dialog.open(TaskCreateModalComponent, {
-    data: { projectId: this.projectId }
-  });
-}
-
-editItem(task: Task) {
-  // Ouvre la même modale, en mode édition (taskId fourni via DIALOG_DATA)
-  if (!this.projectId) return;
-
-  this.dialog.open(TaskCreateModalComponent, {
-    data: { projectId: this.projectId, taskId: task._id }
-  });
-}
+    this.dialog.open(TaskCreateModalComponent, {
+      data: { projectId: this.projectId, taskId: task._id }
+    });
+  }
 
 }

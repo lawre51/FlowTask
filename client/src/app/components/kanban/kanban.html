@@ -79,7 +79,7 @@
         </div>
         }
 
-        @if( (task.dueAt | date:'yyyy-MM-dd') === (targetDate | date:'yyyy-MM-dd') ){
+        @if( tasksFinishIds().has(task._id) ){
         <div class="task-recurrence-badge">
           <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
           <span>Tâche arrive à échéance</span>
@@ -87,7 +87,8 @@
         }
 
         <!--task && task.dueAt && : court-circuite l'évaluation. TypeScript sait que task.dueAt n'est ni null ni undefined-->
-        @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) { <div
+        @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) {
+        <div
           class="task-recurrence-badge">
           <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
           <span>Date valeur dépassée</span>
@@ -136,7 +137,7 @@
       </div>
       }
 
-      @if( (task.dueAt | date:'yyyy-MM-dd') === (targetDate | date:'yyyy-MM-dd') ){
+      @if( tasksFinishIds().has(task._id) ){
       <div class="task-recurrence-badge">
         <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
         <span>Tâche arrive à échéance</span>
@@ -144,7 +145,8 @@
       }
 
       <!--task && task.dueAt && : court-circuite l'évaluation. TypeScript sait que task.dueAt n'est ni null ni undefined-->
-      @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) { <div
+      @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) {
+      <div
         class="task-recurrence-badge">
         <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
         <span>Date valeur dépassée</span>
@@ -233,7 +235,7 @@
     </div>
     }
 
-    @if( (task.dueAt | date:'yyyy-MM-dd') === (targetDate | date:'yyyy-MM-dd')){
+    @if( tasksFinishIds().has(task._id) ){
     <div class="task-recurrence-badge">
       <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
       <span>Tâche arrive à échéance</span>
@@ -241,7 +243,8 @@
     }
 
     <!--task && task.dueAt && : court-circuite l'évaluation. TypeScript sait que task.dueAt n'est ni null ni undefined-->
-    @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) { <div
+    @if (task && task.dueAt && (task.dueAt | date:'yyyy-MM-dd')! < (dayNow | date:'yyyy-MM-dd')!) {
+    <div
       class="task-recurrence-badge">
       <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
       <span>Date valeur dépassée</span>

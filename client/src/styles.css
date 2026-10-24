@@ -17,12 +17,9 @@ html, body {
 
 body{
   position: relative;
-  /*max-width: 1600px;*/
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  /*display: flex;
-  flex-direction: column;*/ /* Aide à structurer le flux avec le footer */
 }
 
 body::before {
@@ -32,7 +29,7 @@ body::before {
   background-image: url('/Fond/body.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.3;
+  opacity: 0.1;
   z-index: -1;
   pointer-events: none; /* Évite les interactions fantômes avec le fond */
   max-width: 1600px;

@@ -25,6 +25,10 @@
   padding: 0px;
 }
 
+.cards{
+  margin-bottom: 40px;
+}
+
 .btn-group{
   display: flex;
   justify-content: center;

@@ -40,13 +40,13 @@
   content: '';
   position: absolute;
   inset: 0;
-  /*background-image: url('/images/organisation management.jpg');*/
   background-image: url('/images/people-working-as-team-company.jpg');
   background-size: cover;
   background-position: center;
   opacity: 0.5;
   z-index: -1;
 }
+
 
 .promotion_left {
   position: relative;/*pour le background*/
