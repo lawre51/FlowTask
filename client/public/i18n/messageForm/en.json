@@ -1,0 +1,30 @@
+{
+  "goBack": "Home",
+  "title": {
+    "reply": "Reply",
+    "send": "Send a message"
+  },
+  "errors": {
+    "noReceiver": "At least one recipient is required",
+    "projectRequired": "A project must be selected",
+    "contentRequired": "The message cannot be empty",
+    "contentMaxLength": "5000 characters maximum"
+  },
+  "labels": {
+    "project": "Project",
+    "receivers": "Recipients",
+    "message": "Message"
+  },
+  "placeholders": {
+    "chooseProject": "Choose a project"
+  },
+  "actions": {
+    "send": "Send",
+    "back": "Back"
+  },
+  "messages": {
+  "loadMembersError": "Unable to retrieve the project members.",
+  "sent": "Message sent successfully!",
+  "genericError": "An error occurred, the action was not carried out!"
+}
+}

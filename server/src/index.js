@@ -31,7 +31,7 @@ app.set('trust proxy', 1); // 👈 OBLIGATOIRE derrière le tunnel VS Code pour 
 const isTunnel = process.env.IS_TUNNEL;//true si on est en https via le tunnel
 
 // Durée de vie de la connexion : 7 jours. Elle se renouvelle à chaque requête de l'utilisateur (rolling),
-const SESSION_DURATION_MS = 3 * 60 * 1000;
+const SESSION_DURATION_MS = 63 * 60 * 1000;
 
 const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,//Le serveur signe (empreinte HMAC) le cookie connect.sid pour garantir son intégrité

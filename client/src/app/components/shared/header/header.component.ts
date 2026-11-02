@@ -3,10 +3,14 @@ import { RouterLink, Router } from "@angular/router";
 import { AuthService } from '../../../services/auth.service';
 import { environment } from '../../../../environments/environment.development';
 import { UserService } from '../../../services/user.service';
+// Service Transloco (changer de langue) et conversion d'un flux en signal
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslocoPipe ],
+  providers: [provideTranslocoScope('header')],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
 })
@@ -15,6 +19,16 @@ export class HeaderComponent {
   private userService = inject(UserService);
   private route = inject(Router);
   user = this.authService.currentUser;
+
+  private transloco = inject(TranslocoService);
+  // Langue active sous forme de signal : il se met à jour à chaque changement de langue
+  private activeLang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  // Langue proposée par le bouton : l'inverse de la langue active (fr → 'en', en → 'fr')
+  targetLang = computed(() => this.activeLang() === 'fr' ? 'en' : 'fr');
+  // Au clic : on bascule vers l'autre langue
+  switchLang() {
+    this.transloco.setActiveLang(this.targetLang());
+  }
 
   avatarUrl = computed(() => {
     const path = this.user()?.avatar;

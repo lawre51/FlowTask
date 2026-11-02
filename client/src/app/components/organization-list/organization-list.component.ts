@@ -8,12 +8,14 @@ import { NotificationService } from '../../services/NotificationService';
 import { Organization } from '../../models/organization.model';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { ProjectService } from '../../services/project.service';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-organization-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent, TranslocoPipe],
+  providers:[provideTranslocoScope('organizationList')],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.css',
 })
@@ -23,6 +25,7 @@ export class OrganizationListComponent {
   private projectService = inject(ProjectService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private transloco = inject(TranslocoService);
 
   organizations = this.organizationService.myOrganizations;
   status = this.organizationService.myOrganizationsStatus;
@@ -52,7 +55,7 @@ export class OrganizationListComponent {
     effect(() => {
       const err = this.organizationService.myOrganizationsError() as any;
       if (err) {
-        const message = err.error?.message || err.message || "Impossible de récupérer vos organisations.";
+        const message = err.error?.message || err.message || this.transloco.translate('organizationList.messages.loadError');
         this.notificationService.error(message);
       }
     });
@@ -68,11 +71,11 @@ export class OrganizationListComponent {
     if (this.createForm.invalid) return;
     try {
       await this.organizationService.createOrganization(this.createForm.value.name);
-      this.notificationService.success('Organisation créée');
+      this.notificationService.success(this.transloco.translate('organizationList.messages.created'));
       this.isCreating.set(false);
       this.createForm.reset();
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être créée, une erreur interne a été détectée!");
+      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationList.messages.createError'));
     }
   }
 
@@ -110,12 +113,12 @@ export class OrganizationListComponent {
 
     try {
       const updated = await this.organizationService.renameOrganization(org._id, this.editForm.value.name);
-      this.notificationService.success('Organisation renommée');
+      this.notificationService.success(this.transloco.translate('organizationList.messages.renamed'));
       this.selectedOrganization.set({ ...org, name: updated.name });
       this.closeModal();
       this.isEditing.set(false);
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être renommée, une erreur interne a été détectée!");
+      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationList.messages.renameError'));
     }
   }
 
@@ -124,13 +127,13 @@ export class OrganizationListComponent {
     const org = this.selectedOrganization();
     if (!org) return;
 
-    if (confirm(`Supprimer définitivement "${org.name}" ? Cette action n'est possible que si aucun projet ou membre est associé`)) {
+    if (confirm(this.transloco.translate('organizationList.messages.deleteConfirm'))) {
       try {
         await this.organizationService.deleteOrganization(org._id);
-        this.notificationService.success('Organisation supprimée');
+        this.notificationService.success(this.transloco.translate('organizationList.messages.deleted'));
         this.closeModal();
       } catch (err: any) {
-        this.notificationService.error(err?.error?.message ?? "L'organisation n'a pu être supprimée, une erreur interne a été détectée!");
+        this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationList.messages.deleteError'));
       }
     }
   }

@@ -1,34 +1,36 @@
-<a routerLink="/" class="go_back">Accueil</a>
+<a routerLink="/" class="go_back">{{ 'messageForm.goBack' | transloco }}</a>
 
-<app-bloc-header-main class="bloc" image="images/message.jpg" subtitle="Message"
-  title="Envoyez vos messages à vos collaborateurs " content="Le ou les message(s) est/sont attaché(s) à un projet  ">
+<app-bloc-header-main class="bloc" image="images/message.jpg"
+  subtitle="headersMain.messageForm.subtitle"
+  title="headersMain.messageForm.title"
+  content="headersMain.messageForm.content">
 </app-bloc-header-main>
 
 <div class="container-main">
-  <h2>{{ parentMessageId ? 'Répondre' : 'Envoyer un message' }}</h2>
+  <h2>{{ (parentMessageId ? 'messageForm.title.reply' : 'messageForm.title.send') | transloco }}</h2>
 
   @if (submitted() && receivers.errors?.['noReceiver']) {
-  <small class="error">Au moins un destinataire est requis</small>
+  <small class="error">{{ 'messageForm.errors.noReceiver' | transloco }}</small>
   }
 
   <form [formGroup]="messageForm" (ngSubmit)="onSubmit()">
 
     <div class="form-group">
-      <label>Projet</label>
+      <label>{{ 'messageForm.labels.project' | transloco }}</label>
       <select formControlName="project" class="form-control">
-        <option value="" disabled>Choisir un projet</option>
+        <option value="" disabled>{{ 'messageForm.placeholders.chooseProject' | transloco }}</option>
         @for (project of myProjects(); track project._id) {
         <option [value]="project._id">{{ project.name }}</option>
         }
       </select>
       @if (submitted() && messageForm.get('project')?.errors?.['required']) {
-      <small class="error">Un projet doit être sélectionné</small>
+      <small class="error">{{ 'messageForm.errors.projectRequired' | transloco }}</small>
       }
     </div>
 
     @if (candidateMembers() && candidateMembers()!.length > 0) {
     <div class="form-group members">
-      <label>Destinataires</label>
+      <label>{{ 'messageForm.labels.receivers' | transloco }}</label>
       @for (member of candidateMembers(); track member.userId._id) {
       @if (member.userId._id !== myId) {
       <div class="user-row">
@@ -46,21 +48,21 @@
     }
 
     <div class="form-group">
-      <label>Message</label>
+      <label>{{ 'messageForm.labels.message' | transloco }}</label>
       <textarea formControlName="content" rows="6"></textarea>
       @if (messageForm.get('content')?.invalid && messageForm.get('content')?.touched) {
       @if (messageForm.get('content')?.errors?.['required']) {
-      <small class="error">Le message ne peut pas être vide</small>
+      <small class="error">{{ 'messageForm.errors.contentRequired' | transloco }}</small>
       }
       @if (messageForm.get('content')?.errors?.['maxlength']) {
-      <small class="error">5000 caractères maximum</small>
+      <small class="error">{{ 'messageForm.errors.contentMaxLength' | transloco }}</small>
       }
       }
     </div>
 
     <div class="btn-group">
-      <button type="submit">Envoyer</button>
-      <button type="button" (click)="goBack()">Retour</button>
+      <button type="submit">{{ 'messageForm.actions.send' | transloco }}</button>
+      <button type="button" (click)="goBack()">{{ 'messageForm.actions.back' | transloco }}</button>
     </div>
 
   </form>

@@ -3,12 +3,14 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { UserService } from '../../services/user.service';
 import { Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../services/NotificationService';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [ReactiveFormsModule,RouterLink],
+  imports: [ReactiveFormsModule,RouterLink, TranslocoPipe],
+  providers:[provideTranslocoScope('forgotPassword')],
   templateUrl: './forgot-password.html',
   styleUrls: ['./forgot-password.css']
 })
@@ -17,6 +19,7 @@ export class ForgotPasswordComponent {
   private userService = inject(UserService);
   private router = inject(Router);
   private notification = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   forgotForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]]
@@ -35,13 +38,13 @@ export class ForgotPasswordComponent {
 
     try {
       await this.userService.forgotPassword(email);
-      this.successMessage = "Un email de réinitialisation vous a été envoyé.";
+      this.successMessage = this.transloco.translate('forgotPassword.messages.emailSent');
       this.isLoading = false;
       this.forgotForm.reset();
       setTimeout(() => this.router.navigate(['/users/signin']), 4000);
     } catch (err: any) {
       this.isLoading = false;
-      this.notification.error(err.error?.message || "Une erreur est survenue lors de la demande.");
+      this.notification.error(err.error?.message || this.transloco.translate('forgotPassword.messages.requestError'));
     }
   }
 }

@@ -1,0 +1,47 @@
+{
+  "goBack": "Accueil",
+  "summary": {
+    "projectSingular": "projet",
+    "projectPlural": "projets",
+    "deadlineSingular": "tâche arrive à échéance",
+    "deadlinePlural": "tâches arrivent à échéance",
+    "unreadSingular": "message non lu",
+    "unreadPlural": "messages non lus"
+  },
+  "actions": {
+    "create": "Créer un projet",
+    "details": "Détails",
+    "load": "Charger",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "progress": {
+    "none": "Aucune tâche",
+    "taskSingular": "tâche",
+    "taskPlural": "tâches",
+    "on": "sur",
+    "doneSingular": "réalisée",
+    "donePlural": "réalisées"
+  },
+  "labels": {
+    "role": "Rôle :",
+    "organization": "Organisation :",
+    "createdAt": "Créé le :",
+    "updatedAt": "Modifié le :",
+    "myRole": "Mon rôle :",
+    "notes": "Notes :",
+    "members": "Membres :"
+  },
+  "list": {
+    "empty": "Aucun projet trouvé."
+  },
+  "messages": {
+  "loadProjectsError": "Impossible de récupérer vos projets : une erreur interne est survenue.",
+  "loadMembersError": "Impossible de récupérer les membres du projet : une erreur interne est survenue.",
+  "deleteConfirm": "Vous allez supprimer un projet dont vous êtes seul manager. Toutes vos tâches seront également supprimées. Voulez-vous vraiment supprimer ce projet ?",
+  "deleteError": "Le projet n'a pu être supprimé, une erreur interne a été détectée !",
+  "loginRequired": "Veuillez vous connecter ou créer un compte pour créer un projet."
+}
+}

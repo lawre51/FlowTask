@@ -11,13 +11,14 @@ import { DatePipe } from '@angular/common';
 import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { AuthService } from '../../services/auth.service';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-kanban',
   imports: [CdkDrag, CdkDropList, CdkDropListGroup,
-    DatePipe, BlocHeaderComponent, BlocHeaderMainComponent, RouterLink,
-  ],
+    DatePipe, BlocHeaderComponent, BlocHeaderMainComponent, RouterLink, TranslocoPipe],
+  providers:[provideTranslocoScope('kanban')],
   templateUrl: './kanban.html',
   styleUrl: './kanban.css',
 })

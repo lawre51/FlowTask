@@ -1,0 +1,30 @@
+{
+  "goBack": "Accueil",
+  "title": {
+    "reply": "Répondre",
+    "send": "Envoyer un message"
+  },
+  "errors": {
+    "noReceiver": "Au moins un destinataire est requis",
+    "projectRequired": "Un projet doit être sélectionné",
+    "contentRequired": "Le message ne peut pas être vide",
+    "contentMaxLength": "5000 caractères maximum"
+  },
+  "labels": {
+    "project": "Projet",
+    "receivers": "Destinataires",
+    "message": "Message"
+  },
+  "placeholders": {
+    "chooseProject": "Choisir un projet"
+  },
+  "actions": {
+    "send": "Envoyer",
+    "back": "Retour"
+  },
+  "messages": {
+  "loadMembersError": "Impossible de récupérer les membres du projet.",
+  "sent": "Message envoyé avec succès !",
+  "genericError": "Une erreur est survenue, l'action n'a pas été réalisée !"
+}
+}

@@ -1,0 +1,21 @@
+{
+  "goBack": "Accueil",
+  "title": "Mes messages reçus",
+  "status": {
+    "read": "Lu",
+    "unread": "Non lu"
+  },
+  "list": {
+    "empty": "Aucun message reçu pour le moment."
+  },
+  "thread": {
+    "title": "Discussion",
+    "loading": "Chargement de la discussion...",
+    "replies": "Réponses ({{ count }})",
+    "noReplies": "Aucune réponse dans ce fil pour l'instant."
+  },
+  "actions": {
+    "close": "Fermer",
+    "reply": "Répondre"
+  }
+}

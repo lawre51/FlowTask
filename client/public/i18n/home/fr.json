@@ -1,0 +1,72 @@
+{
+    "intro": {
+      "welcomeConnected": "BIENVENUE SUR VOTRE APPLICATION {{ firstname }}",
+      "subtitleConnected": "Gérez vos activités depuis la barre latérale >>",
+      "welcomeGuest": "BIENVENUE SUR VOTRE APPLICATION",
+      "subtitleGuest": "Un compte est nécessaire pour utiliser FlowTask. Connectez-vous si vous disposez déjà d'un compte"
+    },
+    "buttonProject":{
+      "create": " Créer mon premier projet",
+      "view" : "Voir mes projets"
+    },
+    "features": {
+      "titleStart": "Une manière",
+      "titleHighlight": "simple",
+      "titleEnd": "de gérer vos projets seul ou en équipe",
+      "kanban": {
+        "title": "KANBAN",
+        "imageAlt": "kanban",
+        "text": "GÉREZ ET PROGRAMMEZ VOS TÂCHES FACILEMENT"
+      },
+      "planning": {
+        "title": "PLANNING",
+        "imageAlt": "Planning",
+        "text": "PLANIFIEZ SIMPLEMENT VOS TRAVAUX"
+      },
+      "collaboration": {
+        "title": "COLLABORATION",
+        "imageAlt": "Travaille en équipe",
+        "text": "COLLABOREZ ET ÉCHANGEZ AVEC VOTRE ÉQUIPE EFFICACEMENT"
+      }
+    },
+    "promo": {
+      "flexible": {
+        "text": "Invitez ou révoquez vos collaborateurs, rétrocédez vos droits.Freelance: collaborez à plusieurs organisations pour vos projets. Une gestion souple de vos organisations pour votre activité.",
+        "title": "FLOWTASK, un outil souple pour s'adapter à vos besoins",
+        "signup": "Créez votre compte"
+      },
+      "performance": {
+        "title": "Gagnez en performance dans vos projets avec FLOWTASK",
+        "text": "Kanban et planning interactifs. Visualisez, planifiez toutes vos tâches d'un coup."
+      }
+    },
+    "why": {
+      "title": "Pourquoi choisir FLOWTASK ?",
+      "security": {
+        "title": "Une sécurité absolue pour vos données métiers et une performance accrue",
+        "text": "Transactions atomiques, vous êtes sûr que vos actions soient prises en compte même en cas de défaillance réseau."
+      },
+      "realtime": {
+        "title": "Une interface fluide, en temps réel et toujours à jour pour une expérience réussie",
+        "text": "FLOWTASK intègre les dernières technologies visant à assurer une parfaite synchronisation entre vos données en base et votre interface."
+      },
+      "traceability": {
+        "title": "Traçabilité de vos projets",
+        "text": "Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des droits, vous pouvez reprendre son activité."
+      },
+      "flexibility": {
+        "title": "FLOWTASK, un outil moderne pour le travail en équipe ou en solo",
+        "text": "Pensé pour être flexible et s'adapter à vos choix."
+      }
+    },
+    "faq": {
+      "badge": "Aide & Support",
+      "title": "Vous avez des questions ?",
+      "text": "Consultez notre foire aux questions pour trouver rapidement des réponses claires sur nos services, votre compte et nos offres.",
+      "button": "Accéder à la FAQ"
+    },
+    "contact": {
+      "imageAlt": "contact",
+      "button": "CONTACT"
+    }
+  }

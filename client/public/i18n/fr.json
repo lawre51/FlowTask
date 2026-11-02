@@ -1,0 +1,75 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "projectRoles": {
+      "manager": "Manager",
+      "contributeur": "Contributeur"
+    },
+    "untitled": "Sans titre",
+    "taskTypes": {
+      "tâche": "Tâche",
+      "bug": "Bug",
+      "amélioration": "Amélioration",
+      "depoiement": "Déploiement",
+      "relance": "Relance",
+      "facturation": "Facturation",
+      "suivi commande": "Suivi de commande"
+    },
+    "taskPriorities": {
+      "high": "Haute",
+      "medium": "Moyenne",
+      "low": "Basse"
+    },
+    "taskStatuses": {
+      "to do": "À faire",
+      "in progress": "En cours",
+      "completed": "Terminé",
+      "on hold": "En attente",
+      "scheduled": "Planifiée"
+    },
+    "project": "Projet",
+    "dateFormat": "dd/MM/yyyy",
+    "dateTimeFormat": "dd/MM/yyyy HH:mm"
+  },
+  "headersMain": {
+    "organizationList": {
+      "subtitle": "Mes organisations",
+      "title": "Gérez vos organisations et leurs membres",
+      "content": "L'administrateur est le seul à pouvoir gérer l'organisation. Vous pouvez rétrocéder vos droits à un autre membre ou même révoquer un collaborateur. Si vous n'êtes pas administrateur, vous pouvez consulter les membres de votre équipe."
+    },
+    "organizationMembers": {
+      "subtitle": "Membres de l'organisation",
+      "title": "Invitez, révoquez ou rétrocédez les droits de vos collaborateurs",
+      "content": "L'administrateur est le seul à pouvoir rétrograder un membre de l'équipe. Il peut distribuer les rôles entre les membres à tout moment."
+    },
+    "projectList": {
+      "subtitle": "Mes projets",
+      "title": "Créez vos projets et assignez vos collaborateurs selon vos besoins",
+      "content": "Seuls les managers ont le pouvoir de gérer les membres attachés au projet."
+    },
+    "calendar": {
+      "subtitle": "PLANNING",
+      "title": "Suivi du statut de mes tâches",
+      "content": "Une vue d'ensemble sur votre planning interactif. Modifiez vos tâches en un clin d'œil."
+    },
+    "kanban": {
+      "subtitle": "KANBAN",
+      "title": "Suivi du statut de mes tâches",
+      "content": "Vous pouvez assigner des tâches à vos collaborateurs, suivre leur avancement et gérer vos tâches en toute simplicité."
+    },
+    "messageForm": {
+      "subtitle": "Message",
+      "title": "Envoyez vos messages à vos collaborateurs",
+      "content": "Le ou les messages sont rattachés à un projet."
+    }
+  },
+  "headersSecond": {
+    "projectList": {
+      "title": "Liste de projets"
+    },
+    "kanban": {
+      "title": "Gestion de tâche",
+      "subtitle": "Planification des tâches et suivi de l'avancement"
+    }
+  }
+}

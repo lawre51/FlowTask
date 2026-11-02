@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { FullCalendarModule, CalendarOptions, EventInput } from "@fullcalendar/angular";
 import themePlugin from "@fullcalendar/angular/themes/monarch";
 import { TaskService } from "../../services/task.service";
-import {BlocHeaderMainComponent} from "../bloc-header-main.component/bloc-header-main.component";
+import { BlocHeaderMainComponent } from "../bloc-header-main.component/bloc-header-main.component";
 
 import dayGridPlugin from "@fullcalendar/angular/daygrid";
 import timeGridPlugin from "@fullcalendar/angular/timegrid";
@@ -13,13 +13,15 @@ import interactionPlugin from "@fullcalendar/angular/interaction";
 import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create-modal';
 import { Task } from "../../models/task.model";
 import { Dialog } from '@angular/cdk/dialog';
-
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 
 @Component({
   selector: "app-calendar",
   standalone: true,
-  imports: [CommonModule, FullCalendarModule, RouterLink, BlocHeaderMainComponent],
+  imports: [CommonModule, FullCalendarModule, RouterLink, BlocHeaderMainComponent, TranslocoPipe],
+  providers: [provideTranslocoScope('calendar')],
   templateUrl: "./calendar.html",
   styleUrls: ["./calendar.css"],
 })
@@ -30,6 +32,10 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   private observer!: MutationObserver;
 
   private dialog = inject(Dialog);
+
+  private transloco = inject(TranslocoService);
+  // Langue active en signal : les calculs qui la lisent se refont quand on change de langue
+  private lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
 
   // Angular injecte directement le paramètre :id de l'URL ici dès l'initialisation
   @Input() projectId!: string;
@@ -42,7 +48,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-   ngAfterViewInit(): void {
+  ngAfterViewInit(): void {
     this.observer = new MutationObserver(() => {
       const popover = document.querySelector(
         '.my-calendar-popover'
@@ -69,7 +75,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     switch (status) {
       case 'to do':
         return { bg: '#ffc107', border: '#d39e00', text: '#ffffff' }; // Jaune
-        case 'in progress':
+      case 'in progress':
         return { bg: '#ff4800', border: '#ff4800', text: '#ffffff' }; // Orange
       case 'completed':
         return { bg: '#28a745', border: '#1e7e34', text: '#ffffff' }; // Vert
@@ -82,6 +88,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // 1. Découpage propre des dates YYYY-MM-DD
   events = computed<EventInput[]>(() => {
+    this.lang(); // relance le calcul au changement de langue
     const tasks = this.taskService.myTasks() ?? [];
 
     return tasks.map((task) => {
@@ -89,7 +96,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
       return {
         id: task._id,
-        title: task.name || "Sans titre",
+        title: task.name || this.transloco.translate('common.untitled'),
         status: task.status,
         start: task.startAt/*startDate.toISOString().split('T')[0], // Format YYYY-MM-DD*/,
         end: task.dueAt/*endDate.toISOString().split('T')[0]*/,
@@ -120,7 +127,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
       center: "title",
       right: "multiMonthYear,dayGridMonth,timeGridDay",//timeGridWeek,
     },
-    locale: "fr",
+    locale: this.lang(),
     editable: true,
     popoverClass: 'my-calendar-popover',
     events: this.events(), // Liaison réactive du signal: tasks[]

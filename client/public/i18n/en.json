@@ -1,0 +1,75 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "projectRoles": {
+      "manager": "Manager",
+      "contributeur": "Contributor"
+    },
+    "untitled": "Untitled",
+    "taskTypes": {
+      "tâche": "Task",
+      "bug": "Bug",
+      "amélioration": "Improvement",
+      "depoiement": "Deployment",
+      "relance": "Follow-up",
+      "facturation": "Invoicing",
+      "suivi commande": "Order tracking"
+    },
+    "taskPriorities": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "taskStatuses": {
+      "to do": "To do",
+      "in progress": "In progress",
+      "completed": "Completed",
+      "on hold": "On hold",
+      "scheduled": "Scheduled"
+    },
+    "project": "Project",
+    "dateFormat": "MM/dd/yyyy",
+    "dateTimeFormat": "MM/dd/yyyy hh:mm a"
+  },
+  "headersMain": {
+    "organizationList": {
+      "subtitle": "My organizations",
+      "title": "Manage your organizations and their members",
+      "content": "The administrator is the only one who can manage the organization. You can transfer your rights to another member or even revoke a collaborator. If you are not an administrator, you can view the members of your team."
+    },
+    "organizationMembers": {
+      "subtitle": "Organization members",
+      "title": "Invite, revoke or transfer the rights of your collaborators",
+      "content": "The administrator is the only one who can demote a team member. They can assign roles among members at any time."
+    },
+    "projectList": {
+      "subtitle": "My projects",
+      "title": "Create your projects and assign your collaborators according to your needs",
+      "content": "Only managers can manage the members attached to the project."
+    },
+    "calendar": {
+      "subtitle": "PLANNING",
+      "title": "Follow the status of my tasks",
+      "content": "An overview of your interactive planning. Edit your tasks at a glance."
+    },
+    "kanban": {
+      "subtitle": "KANBAN",
+      "title": "Follow the status of my tasks",
+      "content": "You can assign tasks to your collaborators, track their progress and manage your tasks with ease."
+    },
+    "messageForm": {
+      "subtitle": "Message",
+      "title": "Send your messages to your collaborators",
+      "content": "Messages are attached to a project."
+    }
+  },
+  "headersSecond": {
+    "projectList": {
+      "title": "Project list"
+    },
+    "kanban": {
+      "title": "Task management",
+      "subtitle": "Task planning and progress tracking"
+    }
+  }
+}

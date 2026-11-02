@@ -13,12 +13,14 @@ import { Task } from '../../../models/task.model';
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent],
+  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent,TranslocoPipe],
+  providers:[provideTranslocoScope('projectList')],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
@@ -29,6 +31,7 @@ export class ProjectListComponent  {
   private notificationService = inject(NotificationService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private transloco = inject(TranslocoService);
 
 
   // 1. On récupère le signal réactif des projets de l'user directement depuis le service ou l'erreur
@@ -103,7 +106,7 @@ export class ProjectListComponent  {
     effect(() => {
       const err = this.projectService.myProjectsError() as any;
       if (err) {
-        const message = err.error?.message || err.message || "Impossible de récupérer vos projets lié à une erreur interne.";
+        const message = err.error?.message || err.message || this.transloco.translate('projectList.messages.loadProjectsError');
         this.notificationService.error(message);
       }
     });
@@ -116,7 +119,7 @@ export class ProjectListComponent  {
       // Le composant project-list est détruit, à ce moment activeProjectId est null -> on relance rxRessource qui renvoie une erreur
       //Pour éviter d'afficher cette erreur on conditionne.
       if (err && this.selectedProject()) {
-        const message = err.error?.message || err.message || "Impossible de récupérer les membres du projet lié à une erreur interne.";
+        const message = err.error?.message || err.message || this.transloco.translate('projectList.messages.loadMembersError');
         this.notificationService.error(message);
       }
     });
@@ -172,7 +175,7 @@ export class ProjectListComponent  {
 
   // 3. Passage en asynchrone pour attendre la confirmation de suppression de l'API
   async deleteProject(id: string) {
-    if (!confirm('Vous allez supprimer un projet dont vous êtes seul manager. Toutes vos tâches seront également supprimées. Voulez-vous vraiment supprimer ce projet ?')) {
+    if (!confirm(this.transloco.translate('projectList.messages.deleteConfirm'))) {
       return;
     }
     try {
@@ -181,7 +184,7 @@ export class ProjectListComponent  {
     } catch (err: any) {
       const message = err?.error?.message || err?.message;
       this.notificationService.error(
-        message ?? "Le projet n'a pu être supprimé, une erreur interne a été détectée!"
+        message ?? this.transloco.translate('projectList.messages.deleteError')
       );
     }
   }
@@ -195,7 +198,7 @@ export class ProjectListComponent  {
 
   createProject() {
     if (!this.user()) {
-      this.notificationService.error("Veuillez vous connecter ou créer un compte pour créer un projet.");
+      this.notificationService.error(this.transloco.translate('projectList.messages.loginRequired'));
       return;
     }
     this.router.navigate(['/project']);

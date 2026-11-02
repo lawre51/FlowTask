@@ -14,12 +14,14 @@ import { ProjectService } from '../../services/project.service';
 import { MessageService, ReplyPrefill } from '../../services/message.service';
 import { NotificationService } from '../../services/NotificationService';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-message-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, BlocHeaderMainComponent, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, BlocHeaderMainComponent, RouterLink, TranslocoPipe],
+  providers:[provideTranslocoScope('messageForm')],
   templateUrl: './message-form.html',
   styleUrl: './message-form.css'
 })
@@ -32,6 +34,7 @@ export class MessageForm implements OnInit {
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   submitted = signal(false);
   myId = this.authService.currentUser()?._id;
@@ -63,7 +66,7 @@ export class MessageForm implements OnInit {
     effect(() => {
       const err = this.projectService.projectMembersError() as any;
       if (err) {
-        const message = err.error?.message || err.message || "Impossible de récupérer les membres du projet.";
+        const message = err.error?.message || err.message || this.transloco.translate('messageForm.messages.loadMembersError');
         this.notificationService.error(message);
       }
     });
@@ -139,12 +142,12 @@ export class MessageForm implements OnInit {
         content,
         receivers,
         ...(this.parentMessageId ? { parentMessage: this.parentMessageId } : {}) });
-      this.notificationService.success('Message envoyé avec succès !');
+      this.notificationService.success(this.transloco.translate('messageForm.messages.sent'));
       // Une réponse ramène vers la liste des messages reçus (contexte de départ) ;
       // un nouveau message garde le comportement existant.
       this.router.navigate([''])
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!");
+      this.notificationService.error(err.error?.message ?? this.transloco.translate('messageForm.messages.genericError'));
     }
   }
 

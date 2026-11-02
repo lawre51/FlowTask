@@ -1,0 +1,32 @@
+{
+  "goBack": "Retour à mes projets",
+  "summary": {
+    "assignedSingular": "tâche assignée",
+    "assignedPlural": "tâches assignées",
+    "taskSingular": "tâche",
+    "taskPlural": "tâches"
+  },
+  "actions": {
+    "planningView": "Vue planning"
+  },
+  "hint": {
+    "touch": "Appuyez longuement sur mobile pour déplacer la tâche"
+  },
+  "columns": {
+    "todo": "A FAIRE",
+    "inProgress": "EN COURS",
+    "completed": "TERMINÉ",
+    "onHold": "EN ATTENTE"
+  },
+  "badges": {
+    "planned": "Tâche planifiée",
+    "periodic": "Tâche périodique",
+    "dueSoon": "Tâche arrive à échéance",
+    "overdue": "Date limite dépassée"
+  },
+  "labels": {
+    "createdAt": "Créée :",
+    "dueAt": "Terme :",
+    "duration": "Durée :"
+  }
+}

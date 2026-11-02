@@ -1,0 +1,48 @@
+{
+  "goBack": "Retour à la page d'accueil",
+  "form": {
+    "nameLabel": "Nom de l'organisation",
+    "namePlaceholder": "Nom de l'organisation",
+    "nameError": "Nom requis (2 caractères minimum)",
+    "create": "Créer",
+    "renameTitle": "Renommer l'organisation",
+    "save": "Enregistrer"
+  },
+  "summary": {
+    "organizationSingular": "organisation",
+    "organizationPlural": "organisations",
+    "projectSingular": "projet affilié dans vos organisations",
+    "projectPlural": "projets affiliés dans vos organisations"
+  },
+  "actions": {
+    "new": "Nouvelle organisation",
+    "cancel": "Annuler",
+    "view": "Voir",
+    "manageMembers": "Gérer les membres",
+    "viewMembers": "Voir les membres",
+    "edit": "Modifier",
+    "delete": "Supprimer"
+  },
+  "labels": {
+    "membersCount": "Nombre de membres",
+    "role": "Mon rôle :",
+    "createdAt": "Créée le :"
+  },
+  "warning": {
+    "title": "Attention :",
+    "intro": "Si vous souhaitez supprimer une organisation, cela n'est possible que :",
+    "condition1": "- si vous supprimez votre compte sous certaines conditions : être seul dans cette organisation.",
+    "condition2": "- si vous êtes seul dans cette organisation et si vous n'avez encore aucun projet.",
+    "consequence": "Dans ce cas vous ne pourrez plus créer de projet tant que vous n'aurez pas recréé une organisation."
+  },
+  "messages": {
+  "loadError": "Impossible de récupérer vos organisations.",
+  "created": "Organisation créée",
+  "createError": "L'organisation n'a pu être créée, une erreur interne a été détectée !",
+  "renamed": "Organisation renommée",
+  "renameError": "L'organisation n'a pu être renommée, une erreur interne a été détectée !",
+  "deleteConfirm": "Supprimer définitivement \"{{ name }}\" ? Cette action n'est possible que si aucun projet ou membre n'est associé.",
+  "deleted": "Organisation supprimée",
+  "deleteError": "L'organisation n'a pu être supprimée, une erreur interne a été détectée !"
+}
+}

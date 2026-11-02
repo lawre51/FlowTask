@@ -5,12 +5,13 @@ import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/NotificationService';
 import { NgOptimizedImage } from '@angular/common';
 import { ProjectService } from '../../services/project.service';
-import { Project } from '../../models/project.model';
+import { TranslocoPipe, provideTranslocoScope  } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, NgOptimizedImage, RouterLink],
+  imports: [CommonModule, NgOptimizedImage, RouterLink, TranslocoPipe],
+  providers: [provideTranslocoScope('home')],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
@@ -27,8 +28,9 @@ export class HomeComponent implements OnInit {
   isLoading = this.projectService.myProjectsStatus;
 
   btnName = computed(() => {
-    return this.projects() && this.projects()!.length > 0 ? "Voir mes projets" : "Créer mon premier projet"
- });
+    //return this.projects() && this.projects()!.length > 0 ? "Voir mes projets" : "Créer mon premier projet"
+    return this.projects() && this.projects()!.length > 0 ? 'home.buttonProject.view' : 'home.buttonProject.create'
+  });
 
   ngOnInit() {
   this.projectService.getMyProjects();

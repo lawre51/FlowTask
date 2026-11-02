@@ -1,0 +1,43 @@
+{
+  "goBack": "Back to my organizations",
+  "invite": {
+    "label": "Invite a member by email",
+    "send": "Send the invitation",
+    "emailError": "A valid email is required"
+  },
+  "status": {
+    "loading": "Loading members...",
+    "error": "An error occurred while loading the data."
+  },
+  "list": {
+    "activeTitle": "Active collaborators:",
+    "empty": "No members yet."
+  },
+  "labels": {
+    "avatarAlt": "Avatar",
+    "role": "Role:",
+    "email": "Email:",
+    "function": "Position:",
+    "changeRole": "Change role"
+  },
+  "roles": {
+    "admin": "Admin",
+    "membre": "Member"
+  },
+  "actions": {
+    "detail": "Details",
+    "confirm": "Confirm",
+    "revoke": "Revoke"
+  },
+  "messages": {
+  "loadMembersError": "Error while loading the members.",
+  "checkRightsError": "Unable to verify your administration rights.",
+  "invited": "Invitation sent",
+  "inviteError": "The invitation could not be sent, an internal error was detected!",
+  "revokeConfirm": "Revoke this member from the organization?",
+  "revoked": "Member revoked",
+  "revokeError": "The member could not be revoked, an internal error was detected!",
+  "roleUpdated": "Role updated",
+  "roleError": "The role could not be changed, an internal error was detected!"
+}
+}

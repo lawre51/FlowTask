@@ -9,12 +9,14 @@ import { NotificationService } from '../../services/NotificationService';
 import { Membership } from '../../models/organization.model';
 import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
 import { environment } from '../../../environments/environment.development';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-organization-members',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent, TranslocoPipe, TranslocoDirective],
+  providers:[provideTranslocoScope('organizationMembers')],
   templateUrl: './organization-members.component.html',
   styleUrl: './organization-members.component.css',
 })
@@ -24,6 +26,7 @@ export class OrganizationMembersComponent implements OnInit {
   private organizationService = inject(OrganizationService);
   private invitationService = inject(InvitationService);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   orgId!: string;
   //Exposer les signaux d'erreur et de statut des deux ressources
@@ -58,7 +61,7 @@ export class OrganizationMembersComponent implements OnInit {
       const memErr = this.membersError() as any;
       if (memErr) {
         this.notificationService.error(
-          memErr?.error?.message ?? "Erreur lors du chargement des membres."
+          memErr?.error?.message ?? this.transloco.translate('organizationMembers.messages.loadMembersError')
         );
       }
     });
@@ -67,7 +70,7 @@ export class OrganizationMembersComponent implements OnInit {
       const orgsErr = this.myOrgsError() as any;
       if (orgsErr) {
         this.notificationService.error(
-          orgsErr?.error?.message ?? "Impossible de vérifier vos droits d'administration."
+          orgsErr?.error?.message ?? this.transloco.translate('organizationMembers.messages.checkRightsError')
         );
       }
     });
@@ -83,10 +86,10 @@ export class OrganizationMembersComponent implements OnInit {
     if (this.inviteForm.invalid) return;
     try {
       await this.invitationService.inviteMember(this.orgId, this.inviteForm.value.email);
-      this.notificationService.success('Invitation envoyée');
+      this.notificationService.success(this.transloco.translate('organizationMembers.messages.invited'));
       this.inviteForm.reset();
     } catch (err:any) {
-      this.notificationService.error(err?.error?.message ?? "L'invitation n'a pu être envoyée, une erreur interne a été détectée!");
+      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationMembers.messages.inviteError'));
     }
   }
 
@@ -99,16 +102,16 @@ export class OrganizationMembersComponent implements OnInit {
   }
 
   async revoke(membershipId: string): Promise<void> {
-  if (confirm('Révoquer ce membre de l\'organisation ?')) {
+  if (confirm(this.transloco.translate('organizationMembers.messages.revokeConfirm'))) {
     try {
       await this.organizationService.revokeMember(this.orgId, membershipId);
-      this.notificationService.success('Membre révoqué');
+      this.notificationService.success(this.transloco.translate('organizationMembers.messages.revoked'));
       this.closeModal();
     } catch (err: any) {
       // HttpClient encapsule la réponse du serveur (message d'erreur précis (err.error.message)) dans un objet 'error',
       const serverMessage = err?.error?.message;
         // Si le backend envoie un message ("Impossible : Il existe au moins un projet..."), on l'affiche !
-        this.notificationService.error(serverMessage ?? "Le membre n'a pu être révoqué, une erreur interne a été détectée!");
+        this.notificationService.error(serverMessage ?? this.transloco.translate('organizationMembers.messages.revokeError'));
     }
   }
 }
@@ -116,20 +119,13 @@ export class OrganizationMembersComponent implements OnInit {
   async changeRole(membershipId: string, newRole: string): Promise<void> {
     try {
       await this.organizationService.changeMemberRole(this.orgId, membershipId, newRole as 'admin' | 'membre');
-      this.notificationService.success('Rôle mis à jour');
+      this.notificationService.success(this.transloco.translate('organizationMembers.messages.roleUpdated'));
       this.closeModal();
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? "Le rôle n'a pu être modifié, une erreur interne a été détectée!");
+      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationMembers.messages.roleError'));
     }
   }
 
-  /*toggleView() {
-    if (this.modeView === "Card") {
-      this.modeView = "list"
-    } else {
-      this.modeView = "Card"
-    }
-  }*/
 
 }
 

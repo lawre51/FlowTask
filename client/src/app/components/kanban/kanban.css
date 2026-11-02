@@ -169,7 +169,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
+  width: 90%;/*80px;*/
   height: 24px;
   padding: 0 0px;
   background: linear-gradient(135deg, #22c55e, #16a34a);
@@ -186,7 +186,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
+  width:  90%;/*80px;*/
   height: 24px;
   padding: 0 0px;
   background: linear-gradient(135deg, #466ac4, #163ea3);
@@ -211,7 +211,7 @@
 
 .task-group-badge {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 5px;

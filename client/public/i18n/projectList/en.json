@@ -1,0 +1,47 @@
+{
+  "goBack": "Home",
+  "summary": {
+    "projectSingular": "project",
+    "projectPlural": "projects",
+    "deadlineSingular": "task is due soon",
+    "deadlinePlural": "tasks are due soon",
+    "unreadSingular": "unread message",
+    "unreadPlural": "unread messages"
+  },
+  "actions": {
+    "create": "Create a project",
+    "details": "Details",
+    "load": "Open",
+    "delete": "Delete",
+    "edit": "Edit",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "progress": {
+    "none": "No tasks",
+    "taskSingular": "task",
+    "taskPlural": "tasks",
+    "on": "of",
+    "doneSingular": "completed",
+    "donePlural": "completed"
+  },
+  "labels": {
+    "role": "Role:",
+    "organization": "Organization:",
+    "createdAt": "Created on:",
+    "updatedAt": "Updated on:",
+    "myRole": "My role:",
+    "notes": "Notes:",
+    "members": "Members:"
+  },
+  "list": {
+    "empty": "No projects found."
+  },
+  "messages": {
+  "loadProjectsError": "Unable to retrieve your projects: an internal error occurred.",
+  "loadMembersError": "Unable to retrieve the project members: an internal error occurred.",
+  "deleteConfirm": "You are about to delete a project of which you are the only manager. All your tasks will also be deleted. Do you really want to delete this project?",
+  "deleteError": "The project could not be deleted, an internal error was detected!",
+  "loginRequired": "Please sign in or create an account to create a project."
+}
+}

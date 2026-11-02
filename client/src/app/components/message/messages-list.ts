@@ -4,12 +4,14 @@ import { CommonModule } from '@angular/common';
 import { MessageService, Message, MessageThread } from '../../services/message.service';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-messages-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslocoPipe],
+  providers: [provideTranslocoScope('messageList')],
   templateUrl: './messages-list.html',
   styleUrl: './messages-list.css'
 })
@@ -17,6 +19,7 @@ export class MessagesListComponent {
   public messageService = inject(MessageService);
   public authService = inject(AuthService);
   private router = inject(Router);
+  private transloco = inject(TranslocoService);
 
   // Signal pour alimenter la liste (messages reçus du rxResource)
   readonly messages = this.messageService.receivedMessages;
@@ -67,7 +70,9 @@ export class MessagesListComponent {
 
   // Helper pour extraire le nom du projet (objet ou string)
   getProjectName(project: any): string {
-    return typeof project === 'object' ? project?.name || 'Projet' : 'Projet';
+    // Si le projet n'a pas de nom, on affiche le mot "Projet" dans la langue active
+    const defaultName = this.transloco.translate('common.project');
+    return typeof project === 'object' ? project?.name || defaultName : defaultName;
   }
 
   //Badge sur la liste des messages

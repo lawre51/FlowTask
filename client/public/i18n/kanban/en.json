@@ -1,0 +1,32 @@
+{
+  "goBack": "Back to my projects",
+  "summary": {
+    "assignedSingular": "assigned task",
+    "assignedPlural": "assigned tasks",
+    "taskSingular": "task",
+    "taskPlural": "tasks"
+  },
+  "actions": {
+    "planningView": "Planning view"
+  },
+  "hint": {
+    "touch": "Long-press on mobile to move the task"
+  },
+  "columns": {
+    "todo": "TO DO",
+    "inProgress": "IN PROGRESS",
+    "completed": "COMPLETED",
+    "onHold": "ON HOLD"
+  },
+  "badges": {
+    "planned": "Scheduled task",
+    "periodic": "Recurring task",
+    "dueSoon": "Task due soon",
+    "overdue": "Deadline passed"
+  },
+  "labels": {
+    "createdAt": "Created:",
+    "dueAt": "Due:",
+    "duration": "Duration:"
+  }
+}

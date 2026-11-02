@@ -14,11 +14,13 @@ import { AuthService } from '../../../services/auth.service';
 import { OrganizationService } from '../../../services/organization.service';
 import { ProjectService } from '../../../services/project.service';
 import { NotificationService } from '../../../services/NotificationService';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
+  providers:[provideTranslocoScope('projectForm')],
   templateUrl: './project-form.component.html',
   styleUrl: './project-form.component.css'
 })
@@ -31,6 +33,7 @@ export class ProjectFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private location = inject(Location);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   submitted = signal(false);
   projectId = signal<string | null>(null);
@@ -72,7 +75,7 @@ export class ProjectFormComponent implements OnInit {
     effect(() => {
       const err = this.projectService.currentProjectError() as any;
       if (err) {
-        const message = err.error?.message || err.message || "Projet non trouvé ou erreur serveur.";
+        const message = err.error?.message || err.message || this.transloco.translate('projectForm.messages.projectNotFound');
         this.notificationService.error(message);
       }
     });
@@ -122,7 +125,7 @@ export class ProjectFormComponent implements OnInit {
      effect(() => {
      const err = this.projectService.currentProjectError() as any
     if (err) {
-      const message = err.error?.message || err.message || "Impossible de récupérer vos projets lié à une erreur interne.";
+      const message = err.error?.message || err.message || this.transloco.translate('projectForm.messages.loadProjectsError');
       this.notificationService.error(message);
     }
   });
@@ -217,7 +220,7 @@ export class ProjectFormComponent implements OnInit {
         try {
         await this.projectService.updateProject(id, { name, notes });
         } catch (err: any) {
-          blockedChanges.push(err.error?.message ?? 'La mise à jour du nom/des notes a échoué.');
+          blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.updateNameNotesFailed'));
         }
 
         const original = this.originalMembers();
@@ -235,7 +238,7 @@ export class ProjectFormComponent implements OnInit {
             await this.projectService.changeMemberRole(id, before.memberId, m.role as 'manager' | 'contributeur');
           }
           } catch (err: any) {
-            blockedChanges.push(err.error?.message ?? 'Un ajout ou changement de rôle a été refusé.');
+            blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.addOrRoleRefused'));
           }
         }
         // Retraits : chaque membre est une décision indépendante. Un retrait refusé (ex: tâche non terminée)
@@ -246,7 +249,7 @@ export class ProjectFormComponent implements OnInit {
             try {
             await this.projectService.removeMember(id, o.memberId);
             } catch (err: any) {
-              blockedChanges.push(err.error?.message ?? 'Retrait refusé pour un membre.');
+              blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.removeRefused'));
             }
           }
         }
@@ -259,7 +262,7 @@ export class ProjectFormComponent implements OnInit {
           await this.projectService.changeMemberRole(id, originalMe.memberId, myEntry.role as 'manager' | 'contributeur');
           } catch (err: any) {
             // Refus (ex: dernier manager) : rejoint la liste au lieu d'écraser les avertissements déjà collectés ci-dessus.
-            blockedChanges.push(err.error?.message ?? 'Votre changement de rôle a été refusé.');
+            blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.myRoleRefused'));
           }
         }
 
@@ -268,7 +271,7 @@ export class ProjectFormComponent implements OnInit {
         if (blockedChanges.length > 0) {
           this.notificationService.error(blockedChanges.join(' '));
         } else {
-          this.notificationService.success('Projet modifié avec succès !');
+          this.notificationService.success(this.transloco.translate('projectForm.messages.updated'));
         }
 
       } else {
@@ -287,11 +290,11 @@ export class ProjectFormComponent implements OnInit {
           await this.projectService.changeMemberRole(project._id, this.creatorMembershipId, myEntry.role as 'manager' | 'contributeur');
         }
 
-        this.notificationService.success('Projet créé avec succès !');
+        this.notificationService.success(this.transloco.translate('projectForm.messages.created'));
       }
       this.router.navigate(['/project_list']);
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? "Une erreur est survenue, l'action n'a pas été réalisée!");
+      this.notificationService.error(err.error?.message ?? this.transloco.translate('projectForm.messages.genericError'));
     }
   }
 

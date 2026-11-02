@@ -1,0 +1,48 @@
+{
+  "goBack": "Accueil",
+  "header": {
+    "title": "Foire aux questions",
+    "subtitle": "Retrouve ici les réponses aux questions les plus courantes."
+  },
+  "search": {
+    "placeholder": "Rechercher une question...",
+    "ariaLabel": "Rechercher dans la FAQ"
+  },
+  "list": {
+    "empty": "Aucune question ne correspond à votre recherche."
+  },
+  "items": {
+    "createProject": {
+      "question": "Comment créer un projet ?",
+      "answer": "Depuis la liste des projets, cliquez sur le bouton de création, donnez un nom au projet puis choisissez les membres que vous souhaitez faire collaborer."
+    },
+    "editProject": {
+      "question": "Comment modifier un projet ?",
+      "answer": "Depuis la liste des projets, cliquez sur le lien détails, puis modifiez dans la fenêtre flottante."
+    },
+    "deleteProject": {
+      "question": "Puis-je supprimer un projet ?",
+      "answer": "Pour supprimer un projet, il est nécessaire que vous soyez manager, et qu'aucun autre membre ne participe à ce projet. Si tel est le cas, il sera nécessaire de désactiver les membres : lien détails puis modifier, décochez les membres. Ces derniers ne pourront plus voir votre projet. Attention : si le membre a des tâches en cours, vous ne pourrez pas l'enlever du projet ; ce dernier devra réassigner ses tâches au manager."
+    },
+    "removeCollaborator": {
+      "question": "Puis-je enlever un collaborateur d'un projet ?",
+      "answer": "Tant que le collaborateur a des tâches propres ou assignées non terminées, vous ne pouvez pas l'enlever du projet. Il sera nécessaire soit qu'il termine ses tâches, soit qu'il les réassigne aux autres membres du projet afin d'être libéré."
+    },
+    "roles": {
+      "question": "Quelle est la différence entre manager et contributeur ?",
+      "answer": "Le manager gère le projet et ses membres. Le contributeur travaille sur les tâches qui lui sont assignées ou celles qu'il crée."
+    },
+    "inviteMember": {
+      "question": "Comment inviter un collaborateur dans mon organisation ?",
+      "answer": "Depuis la page de votre organisation, envoyez une invitation par e-mail. La personne recevra un lien pour créer son compte. Si la personne invitée a déjà un compte, elle sera invitée à se connecter et à accepter d'intégrer l'organisation."
+    },
+    "revokeMember": {
+      "question": "Comment révoquer un collaborateur dans mon organisation ?",
+      "answer": "Depuis la page de votre organisation, sélectionnez gérer les membres de votre organisation, puis révoquez. Cette action n'est disponible que pour les administrateurs. La révocation n'est pas possible si la personne est l'unique manager d'un projet. Elle devra soit supprimer son projet, soit ajouter ou rétrocéder son projet à un autre manager. ATTENTION : toute révocation supprime le collaborateur de l'organisation, les projets auxquels il est lié et ses tâches propres ou assignées. Cela ne supprime pas le compte de cet utilisateur."
+    },
+    "deleteAccount": {
+      "question": "Comment supprimer mon compte ?",
+      "answer": "Depuis la page profil, cliquez sur le lien supprimer mon compte. La suppression n'est possible que si vous êtes seul et administrateur dans l'organisation ET seul manager dans des projets. Toute suppression du compte entraîne la suppression de l'organisation, des projets et des tâches."
+    }
+  }
+}

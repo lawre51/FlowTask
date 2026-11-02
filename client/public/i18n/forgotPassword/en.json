@@ -1,0 +1,17 @@
+{
+  "title": "Forgot your password",
+  "form": {
+    "emailPlaceholder": "Enter your email address",
+    "emailRequired": "Email required",
+    "emailInvalid": "Invalid email"
+  },
+  "actions": {
+    "send": "SEND",
+    "sending": "Sending...",
+    "backToSignin": "Back to sign in"
+  },
+  "messages": {
+    "emailSent": "A reset email has been sent to you.",
+    "requestError": "An error occurred while processing the request."
+  }
+}

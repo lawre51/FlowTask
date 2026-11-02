@@ -1,42 +1,42 @@
 <div class="container-header">
   @if (user(); as currentUser) {
   <div class="intro">
-    <h1>BIENVENUE SUR VOTRE APPLICATION {{ currentUser.firstname }}</h1>
-    <h4>Gérez vos activités depuis la barre latérale >></h4>
+    <h1>{{'home.intro.welcomeConnected' | transloco}} {{ currentUser.firstname }}</h1>
+    <h4>{{'home.intro.subtitleConnected' | transloco}} >></h4>
   </div>
   } @else {
   <div class="intro">
-    <h1>BIENVENUE SUR VOTRE APPLICATION</h1>
-    <h4>Un compte est nécessaire pour utiliser FlowTask. Connectez-vous si vous disposez déjà d'un compte</h4>
+    <h1>{{'home.intro.welcomeGuest' | transloco}}</h1>
+    <h4>{{'home.intro.subtitleGuest' | transloco}}</h4>
   </div>
   }
 
   @if (isLoading() === 'loading') {
-  <button disabled>Chargement...</button>
+  <button disabled>{{ 'common.loading' | transloco}}</button>
   } @else {
-  <button (click)="viewProject()" [style.opacity]="user() ? 1 : 0.4">{{ btnName() }}</button>
+  <button (click)="viewProject()" [style.opacity]="user() ? 1 : 0.4">{{ btnName() | transloco}}</button>
   }
 
   <section>
     <div class="section_head">
-      <p class="section_title">Une manière <span class="animated">simple</span> de gérer vos projets seul ou en équipe
+      <p class="section_title">{{'home.features.titleStart' | transloco}} <span class="animated">{{'home.features.titleHighlight' | transloco}}</span> {{'home.features.titleEnd' | transloco}}
       </p>
       <div class="section-cards">
         <div class="section-card">
-          <h3>KANBAN</h3>
-          <img id="kanban" ngSrc="images/kanban.jpg" alt="kanban" width="200" height="200" priority>
-          <span class="section-card-text">GÉREZ ET PROGRAMMEZ VOS TÂCHES FACILEMENT </span>
+          <h3>{{'home.features.kanban.title' | transloco}}</h3>
+          <img id="kanban" ngSrc="images/kanban.jpg" alt="{{'home.features.kanban.imageAlt' | transloco}}" width="200" height="200" priority>
+          <span class="section-card-text">{{'home.features.kanban.text' | transloco}}" </span>
         </div>
         <div class="section-card">
-          <h3>PLANNING</h3>
-          <img id="planning" ngSrc="images/planning.png" alt="Planning" width="200" height="200" priority>
-          <span class="section-card-text">PLANNIFIEZ SIMPLEMENT VOS TRAVAUX </span>
+          <h3>{{'home.features.planning.title' | transloco}}</h3>
+          <img id="planning" ngSrc="images/planning.png" alt="{{'home.features.planning.imageAlt' | transloco}}" width="200" height="200" priority>
+          <span class="section-card-text">{{'home.features.planning.text' | transloco}} </span>
         </div>
         <div class="section-card">
-          <h3>COLLABORATION</h3>
-          <img id="collaborate" ngSrc="images/collaborate.webp" alt="Travaille en équipe" width="200" height="200"
+          <h3>{{'home.features.collaboration.title' | transloco}}</h3>
+          <img id="collaborate" ngSrc="images/collaborate.webp" alt="{{'home.features.collaboration.imageAlt' | transloco}}" width="200" height="200"
             priority>
-          <span class="section-card-text">COLLABOREZ ET ÉCHANGEZ AVEC VOTRE ÉQUIPE EFFICACEMENT</span>
+          <span class="section-card-text">{{'home.features.collaboration.text' | transloco}}</span>
         </div>
       </div>
     </div>
@@ -46,35 +46,32 @@
   <section class="promotion_main">
     <div class="section_promotion">
       <div class="text_promotion">
-        <p>Invitez ou révoquez vos collaborateurs, rétrocédez vos droits. <br>
-          Freelance: collaborez à plusieurs organisations pour vos projets.
-          Une gestion souple de vos organisations pour votre activité.</p>
+        <p>{{ 'home.promo.flexible.text' | transloco }}</p>
       </div>
       <div class="promotion">
-        <p>FLOWTASK, un outil souple pour s'adapter à vos besoins</p>
-        <button routerLink="/users/signup">Créez votre compte</button>
+        <p>{{ 'home.promo.flexible.title' | transloco }}</p>
+        <button routerLink="/users/signup">{{ 'home.promo.flexible.signup' | transloco }}</button>
       </div>
     </div>
     <div class="section_promotion">
       <div class="promotion_left">
-        <p>Gagnez en performance dans vos projets avec FLOWTASK</p>
+        <p>{{ 'home.promo.performance.title' | transloco }}</p>
       </div>
       <div class="text_promotion">
-        <p>Kanban et planning intéractifs. Visualisez, plannifiez toutes vos tâches d'un coup.</p>
+        <p>{{ 'home.promo.performance.text' | transloco }}</p>
       </div>
     </div>
   </section>
 
   <div class="infos">
-    <h1>Pourquoi choisir FLOWTASK ?</h1>
+    <h1>{{ 'home.why.title' | transloco }}</h1>
 
     <section class="section_promotion_bis">
       <div class="promotion_bis">
-        <p>Une sécurité absolue pour vos données métiers et une performance accrue</p>
+        <p>{{ 'home.why.security.title' | transloco }}</p>
       </div>
       <div class="text_promotion_bis">
-        <p>Transactions atomiques, vous êtes sûr que vos actions soient prises en compte même en cas de défaillance
-          réseau.</p>
+        <p>{{ 'home.why.security.text' | transloco }}</p>
       </div>
     </section>
 
@@ -82,11 +79,10 @@
 
     <section class="section_promotion_bis">
       <div class="promotion_bis">
-        <p>Une interface fluide, en temps réel et toujours à jour pour une expérience réussie</p>
+        <p>{{ 'home.why.realtime.title' | transloco }}</p>
       </div>
       <div class="text_promotion_bis">
-        <p>FLOWTASK intègre les dernières technologies visant à assurer une parfaite synchronisation entre vos données
-          en base et votre interface.</p>
+        <p>{{ 'home.why.realtime.text' | transloco }}</p>
       </div>
     </section>
 
@@ -94,11 +90,10 @@
 
     <section class="section_promotion_bis">
       <div class="promotion_bis">
-        <p>Traçabilité de vos projets</p>
+        <p>{{ 'home.why.traceability.title' | transloco }}</p>
       </div>
       <div class="text_promotion_bis">
-        <p>Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des
-          droits, vous pouvez reprendre son activité.</p>
+        <p>{{ 'home.why.traceability.text' | transloco }}</p>
       </div>
     </section>
 
@@ -106,10 +101,10 @@
 
     <section class="section_promotion_bis">
       <div class="promotion_bis">
-        <p>FLOWTASK, un outil moderne pour le travail en équipe ou en solo</p>
+        <p>{{ 'home.why.flexibility.title' | transloco }}</p>
       </div>
       <div class="text_promotion_bis">
-        <p>Pensé pour être flexible et s'adapté à vos choix.</p>
+        <p>{{ 'home.why.flexibility.text' | transloco }}</p>
       </div>
     </section>
   </div>
@@ -117,17 +112,17 @@
   <section class="faq-banner-section">
   <div class="faq-container">
     <div class="faq-content">
-      <span class="faq-badge">Aide & Support</span>
-      <h2>Vous avez des questions ?</h2>
+      <span class="faq-badge">{{ 'home.faq.badge' | transloco }}</span>
+      <h2>{{ 'home.faq.title' | transloco }}</h2>
       <p>
-        Consultez notre foire aux questions pour trouver rapidement des réponses claires sur nos services, votre compte et nos offres.
+        {{ 'home.faq.text' | transloco }}
       </p>
     </div>
 
     <div class="faq-action">
       <!-- Routing Angular avec routerLink -->
       <a routerLink="/faq" class="faq-btn">
-        <span>Accéder à la FAQ</span>
+        <span>{{ 'home.faq.button' | transloco }}</span>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
@@ -139,8 +134,8 @@
 
 
   <div class="contact">
-    <img ngSrc="images/contact.png" alt="contact" width="200" height="200">
-    <button class="btn ">CONTACT</button>
+    <img ngSrc="images/contact.png" alt="{{ 'home.contact.imageAlt' | transloco }}" width="200" height="200">
+    <button class="btn ">{{ 'home.contact.button' | transloco }}</button>
   </div>
 
 </div>

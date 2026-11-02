@@ -1,16 +1,16 @@
-<a routerLink="/" class="go_back">Accueil</a>
+<a routerLink="/" class="go_back">{{'faq.goBack' | transloco }}</a>
 
 <!-- Page FAQ : titre + liste de questions en accordéon -->
 <section class="faq">
   <header class="faq__header">
-    <h1>Foire aux questions</h1>
-    <p>Retrouve ici les réponses aux questions les plus courantes.</p>
+    <h1>{{'faq.header.title' | transloco}}</h1>
+    <p>{{'faq.header.subtitle' | transloco}}</p>
   </header>
 
   <!-- Champ de recherche : à chaque lettre tapée, on appelle onSearch avec le texte saisi -->
   <div class="faq__search">
-    <input #box type="search" class="faq__search-input" placeholder="Rechercher une question..."
-      aria-label="Rechercher dans la FAQ" [value]="search()" (input)="onSearch(box.value)" />
+    <input #box type="search" class="faq__search-input" placeholder="{{'faq.search.placeholder' | transloco}}"
+      aria-label="{{'faq.search.ariaLabel' | transloco}}" [value]="search()" (input)="onSearch(box.value)" />
   </div>
 
   <div class="faq__list">
@@ -21,7 +21,7 @@
 
       <!-- Un vrai <button> : accessible au clavier (Tab + Entrée) -->
       <button type="button" class="faq__question" [attr.aria-expanded]="openIndex() === i" (click)="toggle(i)">
-        <span>{{ item.question }}</span>
+        <span>{{ item.question |transloco}}</span>
         <!-- Petite flèche, qu'on fera pivoter en CSS quand c'est ouvert -->
         <span class="faq__icon" aria-hidden="true">▾</span>
       </button>
@@ -29,13 +29,13 @@
       <!-- Deux div imbriquées : cela permettra une animation douce d'ouverture/fermeture en CSS -->
       <div class="faq__answer">
         <div class="faq__answer-inner">
-          <p>{{ item.answer }}</p>
+          <p>{{ item.answer |transloco}}</p>
         </div>
       </div>
     </article>
     } @empty {
     <!-- Affiché seulement quand la liste filtrée est vide -->
-    <p class="faq__empty">Aucune question ne correspond à votre recherche.</p>
+    <p class="faq__empty">{{'faq.list.empty' | transloco}}</p>
     }
   </div>
 </section>

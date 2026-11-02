@@ -1,65 +1,64 @@
 <div class="container-main">
-  <h2>{{ projectId() ? 'Modifier le projet' : 'Créer un projet' }}</h2>
+  <h2>{{ (projectId() ? 'projectForm.title.edit' : 'projectForm.title.create') | transloco }}</h2>
 
   @if (submitted() && assigned.errors?.['noManager']) {
-  <small class="error">Au moins un manager est requis</small>
+  <small class="error">{{ 'projectForm.errors.noManager' | transloco }}</small>
   }
 
   @if (projectForm.get('name')?.invalid && projectForm.get('name')?.touched) {
-    @if (projectForm.get('name')?.errors?.['required']) {
-    <small class="error"> Le nom est requis</small>
-    }
-    @if (projectForm.get('name')?.errors?.['minlength']) {
-    <small class="error">Le nom doît comporter plus de 2 caractères</small>
-    }
+  @if (projectForm.get('name')?.errors?.['required']) {
+  <small class="error">{{ 'projectForm.errors.nameRequired' | transloco }}</small>
+  }
+  @if (projectForm.get('name')?.errors?.['minlength']) {
+  <small class="error">{{ 'projectForm.errors.nameMinLength' | transloco }}</small>
+  }
   }
 
   @if (projectForm.get('notes')?.invalid && projectForm.get('notes')?.touched) {
-    @if(projectForm.get('notes')?.errors?.['required']) {
-    <small class="error">Les notes sont requises</small>
-    }
-    @if (projectForm.get('notes')?.errors?.['maxlength']) {
-    <small class="error">Les notes ne peuvent pas dépasser 500 caractères</small>
-    }
+  @if(projectForm.get('notes')?.errors?.['required']) {
+  <small class="error">{{ 'projectForm.errors.notesRequired' | transloco }}</small>
+  }
+  @if (projectForm.get('notes')?.errors?.['maxlength']) {
+  <small class="error">{{ 'projectForm.errors.notesMaxLength' | transloco }}</small>
+  }
   }
 
   <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
 
     <div class="form-group">
-      <label>Nom du projet</label>
+      <label>{{ 'projectForm.labels.name' | transloco }}</label>
       <input type="text" formControlName="name" class="form-control">
     </div>
 
     <div class="form-group">
-      <label>Organisation</label>
-      <select formControlName="orgId" class="form-control" >
-        <option value="" disabled>Choisir une organisation</option>
+      <label>{{ 'projectForm.labels.organization' | transloco }}</label>
+      <select formControlName="orgId" class="form-control">
+        <option value="" disabled>{{ 'projectForm.placeholders.chooseOrganization' | transloco }}</option>
         @for (org of organizations(); track org._id) {
         <option [value]="org._id">{{ org.name }}</option>
         }
       </select>
       @if (submitted() && projectForm.get('orgId')?.errors?.['required']) {
-      <small class="error">Une organisation doit être sélectionnée</small>
+      <small class="error">{{ 'projectForm.errors.orgRequired' | transloco }}</small>
       }
     </div>
 
     <div class="form-group">
-      <label>Notes</label>
+      <label>{{ 'projectForm.labels.notes' | transloco }}</label>
       <textarea formControlName="notes" class="form-control"></textarea>
     </div>
 
     @if (candidateMembers() && candidateMembers()!.length > 0) {
     <div class="form-group members">
-      <label>Membres</label>
+      <label>{{ 'projectForm.labels.members' | transloco }}</label>
       @for (member of candidateMembers(); track member.userId._id) {
       <div class="user-row">
         @if (isMe(member.userId._id)) {
-        <span>{{ member.userId.firstname }} {{ member.userId.lastname }} (moi)</span>
-        <select
-          [value]="getRole(member.userId._id)"
-          (change)="setRole(member.userId._id, $any($event.target).value)">
-          <option value="contributeur">Contributeur</option>
-          <option value="manager">Manager</option>
+        <span>{{ member.userId.firstname }} {{ member.userId.lastname }} ({{ 'projectForm.labels.me' | transloco
+          }})</span>
+        <select [value]="getRole(member.userId._id)" (change)="setRole(member.userId._id, $any($event.target).value)">
+          <option value="contributeur">{{ 'common.projectRoles.contributeur' | transloco }}</option>
+          <option value="manager">{{ 'common.projectRoles.manager' | transloco }}</option>
         </select>
         } @else {
         <input type="checkbox" [checked]="isAssigned(member.userId._id)" (change)="toggleUser(member.userId._id)">
@@ -67,8 +66,8 @@
 
         @if (isAssigned(member.userId._id)) {
         <select [value]="getRole(member.userId._id)" (change)="setRole(member.userId._id, $any($event.target).value)">
-          <option value="contributeur">Contributeur</option>
-          <option value="manager">Manager</option>
+          <option value="contributeur">{{ 'common.projectRoles.contributeur' | transloco }}</option>
+          <option value="manager">{{ 'common.projectRoles.manager' | transloco }}</option>
         </select>
         }
         }
@@ -78,8 +77,9 @@
     }
 
     <div class="btn-group">
-      <button type="submit">{{ projectId() ? 'Modifier' : 'Créer' }}</button>
-      <button type="button" (click)="goBack()">Retour</button>
+      <button type="submit">{{ (projectId() ? 'projectForm.actions.edit' : 'projectForm.actions.create') | transloco
+        }}</button>
+      <button type="button" (click)="goBack()">{{ 'projectForm.actions.back' | transloco }}</button>
     </div>
 
   </form>

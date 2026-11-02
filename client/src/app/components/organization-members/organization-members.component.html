@@ -1,11 +1,11 @@
 <div class="go_back">
-  <a routerLink="/organizations/mine" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour à mes
-    organisations</a>
+  <a routerLink="/organizations/mine" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'organizationMembers.goBack' | transloco}}</a>
 </div>
 
-<app-bloc-header-main image="images/membres.png" subtitle="Membres de l'organisation"
-  title="Invitez, révoquez ou rétrocédez les droits de vos collaborateurs" content="L'administrateur est le seul à pouvoir rétrograder un membre de l'équipe.
-    Il peut distribuer les rôles entre les membres à tout moment.">
+<!--On envoie des chaînes simples au composant enfant qui traduit-->
+<app-bloc-header-main image="images/membres.png" subtitle="headersMain.organizationMembers.subtitle"
+title="headersMain.organizationMembers.title"
+content="headersMain.organizationMembers.content">
 </app-bloc-header-main>
 
 
@@ -14,66 +14,28 @@
 
   @if (isAdmin()) {
   <form [formGroup]="inviteForm" (ngSubmit)="onInvite()" class="form-group">
-    <label>Inviter un membre par email</label>
+    <label>{{ 'organizationMembers.invite.label' | transloco}}</label>
     <div class="row1">
       <input type="email" formControlName="email" class="form-control" placeholder="email@exemple.com">
-      <button type="submit" class="btn btn-send" [disabled]="inviteForm.invalid">Envoyer l'invitation</button>
+      <button type="submit" class="btn btn-send" [disabled]="inviteForm.invalid">{{ 'organizationMembers.invite.send' | transloco}}</button>
     </div>
     @if (inviteForm.get('email')?.invalid && inviteForm.get('email')?.touched) {
-    <small class="error">Email valide requis</small>
+    <small class="error">{{ 'organizationMembers.invite.emailError' | transloco}}</small>
     }
   </form>
   }
 
   @if (membersStatus() === 'loading') {
-  <p>Chargement des membres en cours...</p>
+  <p>{{ 'organizationMembers.status.loading' | transloco}}</p>
   }
 
   <!-- 2. En cas d'erreur de chargement (le toast TS avertit déjà l'utilisateur) -->
   @if (membersStatus() === 'error') {
-  <p class="error-text">Une erreur est survenue lors du chargement des données.</p>
+  <p class="error-text">{{ 'organizationMembers.status.error' | transloco}}</p>
   }
 
-  <!--<button class="btn btn-primary" (click)="toggleView()">
-    @if (modeView == 'Card'){
-    Affichage en liste
-    } @else {
-    Affichage en card
-    }
-  </button>-->
-
   @if (members() && members()!.length > 0) {
-  <!--@if(modeView === "list"){
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Prénom</th>
-        <th>Nom</th>
-        <th>Email</th>
-        <th>Rôle</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (member of members(); track member._id) {
-      <tr>
-        <td>{{ member.userId.firstname }}</td>
-        <td>{{ member.userId.lastname }}</td>
-        <td>{{ member.userId.email }}</td>
-        <td>{{ member.role }}</td>
-        <td>
-          <div class="btn-group">
-            <button (click)="viewMember(member)" class="btn btn-view">Voir</button>
-          </div>
-        </td>
-      </tr>
-      }
-    </tbody>
-  </table>
-  }-->
-  <!--@if(modeView === "Card"){-->
-  <!--CARDS-->
-  <span>Les collaborateurs actifs :</span>
+  <span>{{ 'organizationMembers.list.activeTitle' | transloco}}</span>
   <div class="cards">
     @for (member of members(); track member._id) {
     <div class="card">
@@ -83,16 +45,16 @@
       <p><strong>{{ member.userId.firstname }} {{ member.userId.lastname }}</strong></p>
       <p>{{ member.userId.email }}</p>
       <p> {{member.userId.function}}</p>
-      <p><em>Rôle:</em> {{ member.role }}</p>
+      <p><em>{{ 'organizationMembers.labels.role' | transloco}}</em> {{ member.role }}</p>
       <div class="btn-group">
-        <a (click)="viewMember(member)" class="view">Détail</a>
+        <a (click)="viewMember(member)" class="view">{{ 'organizationMembers.actions.detail' | transloco}}</a>
       </div>
     </div>
     }
   </div>
   <!--}-->
   } @else {
-  <p>Aucun membre pour le moment.</p>
+  <p>{{ 'organizationMembers.list.empty' | transloco}}</p>
   }
 </div>
 
@@ -104,21 +66,21 @@
 
     <div class="content-modal">
       <h2>{{ selMember.userId.firstname }} {{ selMember.userId.lastname }}</h2>
-      <p><strong>Email :</strong> {{ selMember.userId.email }}</p>
-      <p><strong>Fonction :</strong> {{ selMember.userId.function }}</p>
-      <p><strong>Rôle :</strong> {{ selMember.role }}</p>
+      <p><strong>{{ 'organizationMembers.labels.email' | transloco}}</strong> {{ selMember.userId.email }}</p>
+      <p><strong>{{ 'organizationMembers.labels.function' | transloco}}</strong> {{ selMember.userId.function }}</p>
+      <p><strong>{{ 'organizationMembers.labels.role' | transloco}}</strong> {{ selMember.role }}</p>
       @if (isAdmin()) {
       <div class="form-group">
-        <label>Changer le rôle</label>
+        <label>{{ 'organizationMembers.labels.changeRole' | transloco}}</label>
         <div class="row1">
           <select #roleSelect [value]="selMember.role">
-            <option value="admin">Admin</option>
-            <option value="membre">Membre</option>
+            <option value="admin">{{ 'organizationMembers.roles.admin' | transloco}}</option>
+            <option value="membre">{{ 'organizationMembers.roles.membre' | transloco}}</option>
           </select>
         </div>
         <div class="modal-actions">
-          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-primary">Valider</button>
-          <button (click)="revoke(selMember._id)" class="btn btn-danger">Révoquer</button>
+          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-primary">{{ 'organizationMembers.actions.detail' | transloco}}</button>
+          <button (click)="revoke(selMember._id)" class="btn btn-danger">{{ 'organizationMembers.actions.revoke' | transloco}}</button>
         </div>
       </div>
       }

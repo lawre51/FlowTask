@@ -1,0 +1,10 @@
+{
+  "logo": {
+    "alt": "Logo"
+  },
+  "auth": {
+    "signin": "Connexion",
+    "signup": "Inscription",
+    "signout": "Déconnexion"
+  }
+}
