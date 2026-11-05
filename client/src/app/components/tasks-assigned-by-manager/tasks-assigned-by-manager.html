@@ -1,27 +1,30 @@
 <div class="go_back">
-  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> Retour au
-    kanban</a>
+  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{
+    'tasksAssigned.goBack' | transloco }}</a>
 </div>
-<app-bloc-header-main class="bloc" image="images/task assigned.png" subtitle="TASKS ASSIGNÉES"
-  title="Suivi du status des tâches que j'ai assignées à mes collaborateurs "
-  content="">
+
+<app-bloc-header-main class="bloc" image="images/task assigned.png" subtitle="headersMain.tasksAssigned.subtitle"
+  title="headersMain.tasksAssigned.title" content="">
 </app-bloc-header-main>
+
 <div class="container-main">
   <!--<app-bloc-header [items]="tasksAssignedByManager" [title]="'Tâches assignées'"-->
-  <app-bloc-header  [title]="'Tâches assignées'"
-    [subtitle]="'Supervisez les tâches que vous avez déléguées à vos collaborateurs et suivez leur avancement'">
+  <app-bloc-header title="headersSecond.tasksAssigned.title"
+    [subtitle]="'headersSecond.tasksAssigned.subtitle' | transloco">
   </app-bloc-header>
   <div class="cards">
     @for (task of taskService.tasksAssignedByManager(); track task._id) {
     <div class="card" [class.completed]="task.status === 'completed'">
       <p class="task-title">{{ task.name }}</p>
-      <p>Assignée à : {{ task.assigned[0]?.firstname }} {{ task.assigned[0]?.lastname }}</p>
-      <p>Statut : {{ task.status }}</p>
-      <p>Échéance : {{ task.dueAt | date:'dd/MM/yyyy' }}</p>
-      <p>Priorité : {{ task.priority }}</p>
+      <p>{{ 'tasksAssigned.labels.assignedTo' | transloco }} {{ task.assigned[0]?.firstname }} {{
+        task.assigned[0]?.lastname }}</p>
+      <p>{{ 'tasksAssigned.labels.status' | transloco }} {{ ('common.taskStatuses.' + task.status) | transloco }}</p>
+      <p>{{ 'tasksAssigned.labels.dueAt' | transloco }} {{ task.dueAt | date: ('common.dateFormat' | transloco) }}</p>
+      <p>{{ 'tasksAssigned.labels.priority' | transloco }} {{ ('common.taskPriorities.' + task.priority) | transloco }}
+      </p>
     </div>
     } @empty {
-    <p>Aucune tâche assignée à quelqu'un d'autre pour ce projet.</p>
+    <p>{{ 'tasksAssigned.list.empty' | transloco }}</p>
     }
   </div>
 </div>

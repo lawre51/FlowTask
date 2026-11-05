@@ -1,0 +1,31 @@
+{
+  "goBack": "Retour à la page d'accueil",
+  "title": "Connexion",
+  "form": {
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié"
+  },
+  "errors": {
+    "emailRequired": "Email requis",
+    "emailInvalid": "Email invalide",
+    "passwordRequired": "Mot de passe requis",
+    "passwordMinLength": "Minimum 8 caractères",
+    "lowercase": "Au moins une minuscule.",
+    "uppercase": "Au moins une majuscule.",
+    "digit": "Au moins un chiffre.",
+    "special": "Au moins un caractère spécial."
+  },
+  "actions": {
+    "signin": "CONNEXION"
+  },
+  "afterForm": {
+    "noAccount": "Pas de compte ?",
+    "signup": "Inscrivez-vous"
+  },
+  "messages": {
+  "connected": "Utilisateur connecté",
+  "wrongCredentials": "Email ou mot de passe incorrect",
+  "genericError": "Une erreur est survenue lors de la connexion"
+}
+}

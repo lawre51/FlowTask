@@ -1,0 +1,15 @@
+{
+  "goBack": "Retour au kanban",
+  "labels": {
+    "assignedTo": "Assignée à :",
+    "status": "Statut :",
+    "dueAt": "Échéance :",
+    "priority": "Priorité :"
+  },
+  "list": {
+    "empty": "Aucune tâche assignée à quelqu'un d'autre pour ce projet."
+  },
+  "messages": {
+    "loadError": "Impossible de récupérer les tâches."
+  }
+}

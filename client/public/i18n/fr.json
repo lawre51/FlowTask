@@ -61,6 +61,14 @@
       "subtitle": "Message",
       "title": "Envoyez vos messages à vos collaborateurs",
       "content": "Le ou les messages sont rattachés à un projet."
+    },
+    "tasksAssigned": {
+      "subtitle": "TÂCHES ASSIGNÉES",
+      "title": "Suivi du statut des tâches que j'ai assignées à mes collaborateurs"
+    },
+    "tasksScheduled": {
+      "subtitle": "TÂCHES PROGRAMMÉES",
+      "title": "Gérez vos tâches planifiées, modifiez la périodicité, la date limite de programmation..."
     }
   },
   "headersSecond": {
@@ -70,6 +78,81 @@
     "kanban": {
       "title": "Gestion de tâche",
       "subtitle": "Planification des tâches et suivi de l'avancement"
+    },
+    "tasksAssigned": {
+      "title": "Tâches assignées",
+      "subtitle": "Supervisez les tâches que vous avez déléguées à vos collaborateurs et suivez leur avancement"
+    },
+    "tasksScheduled": {
+      "title": "Tâches planifiées"
+    }
+  },
+  "footer": {
+    "copyright": "Copyright © 2026 FlowTask Organizer. Tous droits réservés.",
+    "legal": "Mentions légales",
+    "terms": "CGU",
+    "about": "À propos",
+    "version": "Version",
+    "createdBy": "Créé par",
+    "contact": "Contact :"
+  },
+  "sidebar": {
+    "personal": "MES INFORMATIONS PERSONNELLES",
+    "profile": "Mon profil",
+    "received": "Messages reçus",
+    "sent": "Messages envoyés",
+    "workspace": "MON ESPACE DE TRAVAIL",
+    "organizations": "Mes organisations",
+    "projects": "Mes projets",
+    "exchange": "ÉCHANGER ENTRE MEMBRES",
+    "createAlert": "Créer une alerte",
+    "sendMessage": "Envoyer un message",
+    "signout": "Se déconnecter",
+    "noUser": "Pas d'utilisateur connecté"
+  },
+  "taskModal": {
+    "title": {
+      "create": "Nouvelle tâche",
+      "edit": "Modifier la tâche"
+    },
+    "errors": {
+      "nameRequired": "Le titre est requis",
+      "nameMinLength": "Le titre doit comporter plus de 2 caractères",
+      "dueBeforeStart": "La date d'échéance doit être postérieure à la date de début",
+      "recurrenceEndRequired": "Une date de fin est requise pour une tâche récurrente",
+      "notesMaxLength": "5000 caractères maximum"
+    },
+    "labels": {
+      "name": "Titre",
+      "assigned": "Assigné à",
+      "type": "Type",
+      "priority": "Priorité",
+      "startAt": "Date de début",
+      "dueAt": "Date d'échéance",
+      "duration": "Durée (heures)",
+      "isRecurring": "Se répète",
+      "frequency": "Fréquence",
+      "recurrenceEnd": "Se termine le",
+      "notes": "Notes"
+    },
+    "placeholders": {
+      "selfAssigned": "Auto-assigné (moi-même par défaut)"
+    },
+    "frequencies": {
+      "daily": "Quotidienne",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuelle",
+      "yearly": "Annuelle"
+    },
+    "actions": {
+      "delete": "Supprimer",
+      "cancel": "Annuler",
+      "create": "Créer",
+      "edit": "Modifier"
+    },
+    "messages": {
+      "genericError": "Une erreur est survenue.",
+      "deleteConfirm": "Supprimer cette tâche ?"
     }
   }
 }

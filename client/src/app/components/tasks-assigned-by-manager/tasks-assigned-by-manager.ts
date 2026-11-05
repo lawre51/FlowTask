@@ -6,11 +6,14 @@ import { NotificationService } from '../../services/NotificationService';
 import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
 import { Task } from '../../models/task.model';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+
 
 @Component({
   selector: 'app-tasks-assigned-by-manager',
   standalone: true,
-  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent],
+  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent, TranslocoPipe],
+  providers:[provideTranslocoScope('tasksAssigned')],
   templateUrl: './tasks-assigned-by-manager.html',
   styleUrl: './tasks-assigned-by-manager.css',
 })
@@ -18,6 +21,7 @@ export class TasksAssignedByManagerComponent {
   private route = inject(ActivatedRoute);
   private notificationService = inject(NotificationService);
   public taskService = inject(TaskService);
+  private transloco = inject(TranslocoService);
   public tasksAssignedByManager: Task[] = [];
   projectId: string | null = null;
 
@@ -27,7 +31,7 @@ export class TasksAssignedByManagerComponent {
       this.taskService.getTasksAssignedByManager(this.projectId).then((tasks: Task[]) => {
         this.tasksAssignedByManager = tasks;
       }).catch((err: any) => {
-        this.notificationService.error(err?.error?.message ?? 'Impossible de récupérer les tâches.');
+        this.notificationService.error(err?.error?.message ?? this.transloco.translate('tasksAssigned.messages.loadError'));
       });
     }
   }

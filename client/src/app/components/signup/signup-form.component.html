@@ -1,13 +1,13 @@
 <!-- user-form.component.html -->
 <div class="go_back">
-  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> Retour à la page d'accueil</a>
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> {{ 'signup.goBack' | transloco }}</a>
 </div>
 
 <div class="container-main">
 
   @if (isInvitationMode && invitedOrgName()) {
   <div class="form-group">
-    <small>Vous êtes invité(e) à rejoindre l'organisation <strong>{{ invitedOrgName() }}</strong></small>
+    <small>{{ 'signup.invite.joinPrefix' | transloco }} <strong>{{ invitedOrgName() }}</strong></small>
   </div>
   }
 
@@ -16,91 +16,90 @@
 
   @if (invitationAlreadyAccepted()) {
   <div class="form-group">
-    <small>Cette invitation a déjà été acceptée. Connectez-vous pour continuer.</small>
+    <small>{{ 'signup.invite.alreadyAccepted' | transloco }}</small>
   </div>
   }
 
   @if (isMatchingLoggedInUser()) {
   <!-- Connecté avec le bon compte : juste un bouton pour rejoindre -->
-  <h2>Rejoindre l'organisation</h2>
-  <p>Vous êtes connecté(e) avec le compte associé à cette invitation.</p>
+  <h2>{{ 'signup.invite.joinTitle' | transloco }}</h2>
+  <p>{{ 'signup.invite.connectedMatching' | transloco }}</p>
   <div class="btn-group">
-    <button (click)="onJoinOrganization()" class="btn btn-primary">Rejoindre {{ invitedOrgName() }}</button>
+    <button (click)="onJoinOrganization()" class="btn btn-primary">{{ 'signup.invite.joinButton' | transloco: { name: invitedOrgName() } }}</button>
   </div>
   } @else if (isWrongLoggedInUser()) {
   <!-- Connecté avec un AUTRE compte -->
-  <h2>Compte différent connecté</h2>
-  <p>Cette invitation a été envoyée à une autre adresse email. Déconnectez-vous puis reconnectez-vous avec le bon compte
-    pour l'accepter.</p>
+  <h2>{{ 'signup.invite.wrongAccountTitle' | transloco }}</h2>
+  <p>{{ 'signup.invite.wrongAccountText' | transloco }}</p>
   } @else {
   <!-- Pas connecté du tout : formulaire de connexion inline -->
-  <h2>Un compte existe déjà</h2>
-  <p>Connectez-vous pour rejoindre l'organisation.</p>
+  <h2>{{ 'signup.invite.existingTitle' | transloco }}</h2>
+  <p>{{ 'signup.invite.existingText' | transloco }}</p>
   <form [formGroup]="loginForm" (ngSubmit)="onInlineLogin()">
     <div class="form-group">
-      <label>Email</label>
+      <label>{{ 'signup.labels.email' | transloco }}</label>
       <input type="email" formControlName="email" class="form-control" readonly>
     </div>
     <div class="form-group">
-      <label>Mot de passe</label>
+      <label>{{ 'signup.labels.password' | transloco }}</label>
       <input type="password" formControlName="password" class="form-control">
       @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
-      <small class="error">Mot de passe requis</small>
+      <small class="error">{{ 'signup.errors.passwordRequired' | transloco }}</small>
       }
     </div>
     <div class="btn-group">
-      <button type="submit" class="btn btn-primary" [disabled]="loginForm.invalid">Se connecter</button>
+      <button type="submit" class="btn btn-primary" [disabled]="loginForm.invalid">{{ 'signup.invite.signin' | transloco }}</button>
     </div>
   </form>
   }
 
   } @else {
   <!-- CAS 2 : inscription classique (nouveau compte, avec ou sans invitation) -->
-  <h2>{{ isEditMode ? 'Modifier' : 'Créer' }} mon compte</h2>
+  <h2>{{ (isEditMode ? 'signup.title.edit' : 'signup.title.create') | transloco }}</h2>
 
   @if (currentProfil() && currentProfil()?.avatar) {
   <div class="avatar">
-    <img [src]="avatarUrl()" alt="AVATAR">
+    <img [src]="avatarUrl()" alt="{{ 'signup.avatarAlt' | transloco }}">
   </div>
   }
 
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
     <div class="row1">
       <div class="form-group">
-        <label>Nom</label>
+        <label>{{ 'signup.labels.lastname' | transloco }}</label>
         <input type="text" formControlName="lastname" class="form-control">
         @if (userForm.get('lastname')?.invalid && userForm.get('lastname')?.touched) {
         @if (userForm.get('lastname')?.errors?.['required']) {
-        <small class="error">Votre nom est requis</small>
+        <small class="error">{{ 'signup.errors.lastnameRequired' | transloco }}</small>
         }
         @if (userForm.get('lastname')?.errors?.['minlength']) {
-        <small class="error">Minimum 3 caractères</small>
+        <small class="error">{{ 'signup.errors.minLength3' | transloco }}</small>
         }
         }
       </div>
       <div class="form-group">
-        <label>Prénom</label>
+        <label>{{ 'signup.labels.firstname' | transloco }}</label>
         <input type="text" formControlName="firstname" class="form-control">
         @if (userForm.get('firstname')?.invalid && userForm.get('firstname')?.touched) {
         @if (userForm.get('firstname')?.errors?.['required']) {
-        <small class="error">Votre prénom est requis</small>
+        <small class="error">{{ 'signup.errors.firstnameRequired' | transloco }}</small>
         }
         @if (userForm.get('firstname')?.errors?.['minlength']) {
-        <small class="error">Minimum 3 caractères</small>
+        <small class="error">{{ 'signup.errors.minLength3' | transloco }}</small>
         }
         }
       </div>
     </div>
 
     <div class="form-group">
-      <label>Email</label>
+      <label>{{ 'signup.labels.email' | transloco }}</label>
       <input type="email" formControlName="email" class="form-control">
       @if (userForm.get('email')?.invalid && userForm.get('email')?.touched) {
       @if (userForm.get('email')?.errors?.['required']) {
-      <small class="error">Email requis</small>
+      <small class="error">{{ 'signup.errors.emailRequired' | transloco }}</small>
       }
       @if (userForm.get('email')?.errors?.['email']) {
-      <small class="error">Email invalide</small>
+      <small class="error">{{ 'signup.errors.emailInvalid' | transloco }}</small>
       }
       }
     </div>
@@ -109,31 +108,31 @@
     <div class="form-group">
       <!-- Champ Mot de Passe sécurisé dans son propre conteneur -->
       <div class="password-wrapper">
-        <label>Mot de passe</label>
+        <label>{{ 'signup.labels.password' | transloco }}</label>
         <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" />
         <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
       </div>
       @if (userForm.get('password')?.invalid && userForm.get('password')?.touched) {
       @if (userForm.get('password')?.errors?.['required']) {
-      <small class="error">Mot de passe requis</small>
+      <small class="error">{{ 'signup.errors.passwordRequired' | transloco }}</small>
       }
       @if (userForm.get('password')?.errors?.['minlength']) {
-      <small class="error">Minimum 8 caractères</small>
+      <small class="error">{{ 'signup.errors.passwordMinLength' | transloco }}</small>
       }
       <!-- AJOUT : messages de complexité, un par élément manquant.
      errors?.['passwordComplexity'] est l'objet renvoyé par passwordComplexityValidator -->
       @if (userForm.get('password')?.touched && userForm.get('password')?.errors?.['passwordComplexity']) {
       @if (userForm.get('password')?.errors?.['passwordComplexity'].missingLowercase) {
-      <div><small class="error">Au moins une minuscule.</small></div>
+      <div><small class="error">{{ 'signup.errors.lowercase' | transloco }}</small></div>
       }
       @if (userForm.get('password')?.errors?.['passwordComplexity'].missingUppercase) {
-      <div><small class="error">Au moins une majuscule.</small></div>
+      <div><small class="error">{{ 'signup.errors.uppercase' | transloco }}</small></div>
       }
       @if (userForm.get('password')?.errors?.['passwordComplexity'].missingDigit) {
-      <div><small class="error">Au moins un chiffre.</small></div>
+      <div><small class="error">{{ 'signup.errors.digit' | transloco }}</small></div>
       }
       @if (userForm.get('password')?.errors?.['passwordComplexity'].missingSpecial) {
-      <div><small class="error">Au moins un caractère spécial.</small></div>
+      <div><small class="error">{{ 'signup.errors.special' | transloco }}</small></div>
       }
       }
       }
@@ -141,43 +140,43 @@
 
     <div class="form-group">
       <div class="password-wrapper">
-      <label>Confirmation</label>
+      <label>{{ 'signup.labels.confirmPassword' | transloco }}</label>
       <input [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" class="form-control">
       <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
       </div>
       @if (userForm.hasError('mismatch')) {
-      <small class="error">Mots de passe différents</small>
+      <small class="error">{{ 'signup.errors.mismatch' | transloco }}</small>
       }
     </div>
     }
 
     <div class="row1">
       <div class="form-group">
-        <label>Fonction</label>
+        <label>{{ 'signup.labels.function' | transloco }}</label>
         <input type="text" formControlName="function" class="form-control">
       </div>
     </div>
 
     <div class="row1">
       <div class="form-group">
-        <label>Avatar</label>
+        <label>{{ 'signup.labels.avatar' | transloco }}</label>
         <!--Pas formControlName="avatar" car la liaison ts->html plante si on renvoie la valeur
         de la propriété de userForm dans un champ type file -->
         <input type="file" accept="image/jpeg, image/png" (change)="onFileSelected($event)"
           class="form-control">
         @if (userForm.get('avatar')?.invalid && userForm.get('avatar')?.touched) {
-        <small class="error">Seuls les fichiers JPG et PNG sont autorisés.</small>
+        <small class="error">{{ 'signup.errors.avatarType' | transloco }}</small>
         }
       </div>
     </div>
 
     <div class="btn-group">
-      <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">Enregistrer</button>
-      <button routerLink="/" class="btn btn-secondary">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="userForm.invalid">{{ 'signup.actions.save' | transloco }}</button>
+      <button routerLink="/" class="btn btn-secondary">{{ 'signup.actions.cancel' | transloco }}</button>
     </div>
     @if (isEditMode) {
-    <a href="javascript:void(0)" (click)="delete()" class="delete-link">Supprimer mon compte</a>
-    <span>Modifiez votre mot de passe <a class="forgot-password-link" routerLink="/users/forgot-password">ici</a></span>
+    <a href="javascript:void(0)" (click)="delete()" class="delete-link">{{ 'signup.actions.deleteAccount' | transloco }}</a>
+    <span>{{ 'signup.actions.changePasswordText' | transloco }} <a class="forgot-password-link" routerLink="/users/forgot-password">{{ 'signup.actions.changePasswordLink' | transloco }}</a></span>
     }
   </form>
   }

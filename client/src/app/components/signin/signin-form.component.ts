@@ -7,12 +7,14 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/NotificationService';
 import { passwordComplexityValidator } from '../../Validators/signup.validator';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-signup-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe],
+  providers:[provideTranslocoScope('signin')],
   templateUrl: './signin-form.component.html',
   styleUrl: './signin-form.component.css'
 })
@@ -22,6 +24,7 @@ export class SigninFormComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   userForm: FormGroup;
   errorMessage: string = '';
@@ -43,14 +46,14 @@ export class SigninFormComponent implements OnInit {
 
     try {
       const response = await this.userService.signin({ email, password });
-      this.notificationService.success('Utilisateur connecté');
+      this.notificationService.success(this.transloco.translate('signin.messages.connected'));
       this.authService.setUser(response);
       this.router.navigate(['/']);
     } catch (err: any) {
       if (err.error?.message === "Password or username is incorrect") {
-        this.notificationService.error('Email ou mot de passe incorrect');
+        this.notificationService.error(this.transloco.translate('signin.messages.wrongCredentials'));
       } else {
-        this.notificationService.error(err?.error?.message || 'Une erreur est survenue lors de la connexion');
+        this.notificationService.error(err?.error?.message || this.transloco.translate('signin.messages.genericError'));
       }
     }
   }

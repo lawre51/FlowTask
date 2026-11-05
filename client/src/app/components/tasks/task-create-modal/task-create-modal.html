@@ -1,7 +1,7 @@
 <div class="container-main">
   <div class="modal-backdrop" (click)="close()">
     <div class="modal-content" (click)="$event.stopPropagation()">
-      <h2>{{ isEditMode ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h2>
+      <h2>{{ (isEditMode ? 'taskModal.title.edit' : 'taskModal.title.create') | transloco }}</h2>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <div class="errors">
@@ -11,38 +11,38 @@
 
           @if (form.get('name')?.invalid && form.get('name')?.touched) {
           @if (form.get('name')?.errors?.['required']) {
-          <small class="error">Le titre est requis</small>
+          <h2>{{ (isEditMode ? 'taskModal.title.edit' : 'taskModal.title.create') | transloco }}</h2>
           }
           @if (form.get('name')?.errors?.['minlength']) {
-          <small class="error">Le titre doit comporter plus de 2 caractères</small>
+          <small class="error">{{ 'taskModal.errors.nameMinLength' | transloco }}</small>
           }
           }
 
           @if (form.errors?.['dueBeforeStart'] && form.get('dueAt')?.touched) {
-          <small class="error">La date d'échéance doit être postérieure à la date de début</small>
+          <small class="error">{{ 'taskModal.errors.dueBeforeStart' | transloco }}</small>
           }
 
           @if (form.errors?.['recurrenceEndRequired'] && form.get('recurrenceEndDate')?.touched) {
-          <small class="error">Une date de fin est requise pour une tâche récurrente</small>
+          <small class="error">{{ 'taskModal.errors.recurrenceEndRequired' | transloco }}</small>
           }
 
           @if (form.get('notes')?.errors?.['maxlength']) {
-          <small class="error">5000 caractères maximum</small>
+          <small class="error">{{ 'taskModal.errors.notesMaxLength' | transloco }}</small>
           }
         </div>
 
         <div class="row">
           <div class="form-group">
-            <label>Titre</label>
+            <label>{{ 'taskModal.labels.name' | transloco }}</label>
             <input type="text" formControlName="name" />
           </div>
 
           <!-- Visible uniquement si le membre connecté a le rôle manager sur le projet -->
           <!--@if (isManager()) {-->
           <div class="form-group">
-            <label>Assigné à</label>
+            <label>{{ 'taskModal.labels.assigned' | transloco }}</label>
             <select formControlName="assigned">
-              <option value="">Auto-assigné (moi-même par défaut)</option>
+              <option value="">{{ 'taskModal.placeholders.selfAssigned' | transloco }}</option>
               @for (m of members(); track m._id) {
               <option [value]="m.userId._id">{{ m.userId.firstname }} {{ m.userId.lastname }}</option>
               }
@@ -53,19 +53,19 @@
 
         <div class="row">
           <div class="form-group">
-            <label>Type</label>
+            <label>{{ 'taskModal.labels.type' | transloco }}</label>
             <select formControlName="type">
               @for (t of types; track t) {
-              <option [value]="t">{{ t }}</option>
+              <option [value]="t">{{ ('common.taskTypes.' + t) | transloco }}</option>
               }
             </select>
           </div>
 
           <div class="form-group">
-            <label>Priorité</label>
+            <label>{{ 'taskModal.labels.priority' | transloco }}</label>
             <select formControlName="priority">
               @for (p of priorities; track p) {
-              <option [value]="p">{{ p }}</option>
+              <option [value]="p">{{ ('common.taskPriorities.' + p) | transloco }}</option>
               }
             </select>
           </div>
@@ -73,19 +73,19 @@
 
         <div class="row">
           <div class="form-group">
-            <label>Date de début</label>
+            <label>{{ 'taskModal.labels.startAt' | transloco }}</label>
             <input type="datetime-local" formControlName="startAt" />
           </div>
 
           <div class="form-group">
-            <label>Date d'échéance</label>
+            <label>{{ 'taskModal.labels.dueAt' | transloco }}</label>
             <input type="datetime-local" formControlName="dueAt" />
           </div>
 
 
 
           <div class="form-group">
-            <label>Durée (heures)</label>
+            <label>{{ 'taskModal.labels.duration' | transloco }}</label>
             <input type="number" formControlName="duration" />
           </div>
         </div>
@@ -95,40 +95,41 @@
           <div class="form-group">
             <label>
               <input type="checkbox" formControlName="isRecurring" />
-              Se répète
+              {{ 'taskModal.labels.isRecurring' | transloco }}
             </label>
           </div>
 
           @if (form.get('isRecurring')?.value) {
           <div class="form-group">
-            <label>Fréquence</label>
+            <label>{{ 'taskModal.labels.frequency' | transloco }}</label>
             <select formControlName="recurrenceFrequency">
-              <option value="daily">Quotidienne</option>
-              <option value="weekly">Hebdomadaire</option>
-              <option value="monthly">Mensuelle</option>
-              <option value="yearly">Annuelle</option>
+              <option value="daily">{{ 'taskModal.frequencies.daily' | transloco }}</option>
+              <option value="weekly">{{ 'taskModal.frequencies.weekly' | transloco }}</option>
+              <option value="monthly">{{ 'taskModal.frequencies.monthly' | transloco }}</option>
+              <option value="yearly">{{ 'taskModal.frequencies.yearly' | transloco }}</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label>Se termine le</label>
+            <label>{{ 'taskModal.labels.recurrenceEnd' | transloco }}</label>
             <input type="datetime-local" formControlName="recurrenceEndDate" />
           </div>
           }
         </div>
 
         <div class="form-group">
-          <label>Notes</label>
+          <label>{{ 'taskModal.labels.notes' | transloco }}</label>
           <textarea formControlName="notes"></textarea>
 
         </div>
 
         <div class="actions btn-group">
           @if (isEditMode) {
-          <button type="button" (click)="onDelete()">Supprimer</button>
+          <button type="button" (click)="onDelete()">{{ 'taskModal.actions.delete' | transloco }}</button>
           }
-          <button type="button" (click)="close()">Annuler</button>
-          <button type="submit" [disabled]="form.invalid">{{ isEditMode ? 'Modifier' : 'Créer' }}</button>
+          <button type="button" (click)="close()">{{ 'taskModal.actions.cancel' | transloco }}</button>
+          <button type="submit" [disabled]="form.invalid">{{ (isEditMode ? 'taskModal.actions.edit' :
+            'taskModal.actions.create') | transloco }}</button>
         </div>
       </form>
     </div>

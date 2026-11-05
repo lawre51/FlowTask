@@ -5,11 +5,12 @@ import { AuthService } from '../../../services/auth.service';
 import { MessageService } from '../../../services/message.service';
 import { environment } from '../../../../environments/environment.development';
 import { UserService } from '../../../services/user.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslocoPipe],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css'
 })

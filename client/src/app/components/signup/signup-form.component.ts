@@ -9,12 +9,14 @@ import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
 import { allowedImageTypeValidator, passwordComplexityValidator } from '../../Validators/signup.validator';
 import { environment } from '../../../environments/environment';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-signup-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe],
+  providers:[provideTranslocoScope('signup')],
   templateUrl: './signup-form.component.html',
   styleUrl: './signup-form.component.css'
 })
@@ -26,6 +28,7 @@ export class SignupFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   userForm: FormGroup;
   isEditMode = false;
@@ -115,7 +118,7 @@ export class SignupFormComponent implements OnInit {
       //Elle évite d'afficher une fausse alerte si l'utilisateur est en mode création ou s'il quitte le composant
       // (quand activeUserId repasse à null).
       if (err && this.isEditMode) {
-        const message = err.error?.message || err.message || "Impossible de charger le profil de l'utilisateur.";
+        const message = err.error?.message || err.message || this.transloco.translate('signup.messages.loadProfileError');
         this.notificationService.error(message);
       }
     });
@@ -127,7 +130,7 @@ export class SignupFormComponent implements OnInit {
       //Pour les vraies erreurs du backend
       if (status === 'error' && this.isInvitationMode) {
         const message = (this.invitationService.invitationError() as any)?.error?.message
-          ?? "Cette invitation est invalide ou a expiré.";
+          ?? this.transloco.translate('signup.messages.invitationInvalid');
         this.notificationService.error(message);
         this.router.navigate(['/users/signup']);
         return;
@@ -136,7 +139,7 @@ export class SignupFormComponent implements OnInit {
       //Cas où activeToken() est vide, donc pas invitation, on utilise un message en dur
       if (status === 'resolved' && this.isInvitationMode) {
         if (!invitation) {
-          this.notificationService.error("Cette invitation est invalide ou a expiré.");
+          this.notificationService.error(this.transloco.translate('signup.messages.invitationInvalid'));
           this.router.navigate(['/users/signup']);
           return;
         }
@@ -225,10 +228,10 @@ export class SignupFormComponent implements OnInit {
         // on ignore l'erreur (.catch) pour ne pas afficher un échec, et clearUser() ci-dessous vide quand même le client.
         await this.userService.signout().catch(() => { });
         this.authService.clearUser();
-        this.notificationService.success('Compte modifié avec succès ! Veuillez-vous reconnecter');
+        this.notificationService.success(this.transloco.translate('signup.messages.updated'));
         this.router.navigate(['/']);
       } catch (err: any) {
-        this.notificationService.error(err?.error?.message ?? "Le compte n'a pu être mis à jour, une erreur interne a été détectée!");
+        this.notificationService.error(err?.error?.message ?? this.transloco.translate('signup.messages.updateError'));
       }
       //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
     } else {
@@ -243,10 +246,10 @@ export class SignupFormComponent implements OnInit {
       try {
         const result = await this.userService.createUser(formData);
         this.authService.setUser(result.user);
-        this.notificationService.success('Compte créé avec succès !');
+        this.notificationService.success(this.transloco.translate('signup.messages.created'));
         this.router.navigate(['/']);
       } catch (err: any) {
-        this.notificationService.error(err?.error?.message ?? "Le compte n'a pu être créé, une erreur interne a été détectée!");
+        this.notificationService.error(err?.error?.message ?? this.transloco.translate('signup.messages.createError'));
       }
     }
   }
@@ -260,9 +263,9 @@ export class SignupFormComponent implements OnInit {
     try {
       const user = await this.userService.signin({ email, password });
       this.authService.setUser(user);
-      this.notificationService.success('Connecté avec succès');
+      this.notificationService.success(this.transloco.translate('signup.messages.connected'));
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? 'Email ou mot de passe incorrect');
+      this.notificationService.error(err?.error?.message ?? this.transloco.translate('signup.messages.wrongCredentials'));
     }
   }
 
@@ -270,25 +273,25 @@ export class SignupFormComponent implements OnInit {
     if (!this.invitationToken) return;
     try {
       await this.invitationService.acceptInvitation(this.invitationToken);
-      this.notificationService.success('Organisation rejointe avec succès !');
+      this.notificationService.success(this.transloco.translate('signup.messages.joined'));
       this.router.navigate(['/']);
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? "Impossible de rejoindre l'organisation, une erreur interne a été détectée!");
+      this.notificationService.error(err.error?.message ?? this.transloco.translate('signup.messages.joinError'));
     }
   }
 
   async delete(): Promise<void> {
-    if (confirm('Cette action est irreversible. Voulez-vous vraiment supprimer votre compte ?')) {
+    if (confirm(this.transloco.translate('signup.messages.deleteConfirm'))) {
       try {
         await this.userService.deleteUser(this.userId!);
         // Même principe que updateUser, le compte est supprimé : on invalide la session serveur sans bloquer en cas d'erreur
         await this.userService.signout().catch(() => { });
         this.authService.clearUser();
-        this.notificationService.success('Compte supprimé avec succès');
+        this.notificationService.success(this.transloco.translate('signup.messages.deleted'));
         this.router.navigate(['/']);
       } catch (err: any) {
         this.notificationService.error(
-          err?.error?.message ?? "Le compte n'a pu être supprimé, une erreur interne a été détectée!"
+          err?.error?.message ?? this.transloco.translate('signup.messages.deleteError')
         );
       }
     }

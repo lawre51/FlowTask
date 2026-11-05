@@ -1,13 +1,15 @@
 {
   "goBack": "Back to my projects",
   "summary": {
-    "assignedSingular": "assigned task",
-    "assignedPlural": "assigned tasks",
-    "taskSingular": "task",
-    "taskPlural": "tasks"
+    "assignedSingular": "Assigned task",
+    "assignedPlural": "Assigned tasks",
+    "taskSingular": "All category task",
+    "taskPlural": "All category tasks"
   },
   "actions": {
-    "planningView": "Planning view"
+    "planningView": "Planning view",
+    "scheduledViewSingular": "Scheduled task",
+    "scheduledViewPlural": "Scheduled tasks"
   },
   "hint": {
     "touch": "Long-press on mobile to move the task"

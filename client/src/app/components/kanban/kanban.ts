@@ -43,11 +43,9 @@ export class KanbanComponent {
   constructor() {
 
     // Lecture SYNCHRONE au moment précis où le composant est créé
-    //this.projectId = this.route.snapshot.paramMap.get('id');
     this.projectId = this.route.snapshot.params['projectId'];
     if (this.projectId) {
       this.taskService.getTasksByProject(this.projectId);
-      //this.projectService.getProjectById(this.projectId);
     }
 
     this.taskService.getTasksAssignedByManager(this.projectId);
@@ -90,6 +88,11 @@ export class KanbanComponent {
       .filter(t => t.status === 'on hold')
       .sort((a, b) => a.order - b.order)
   );
+
+  public scheduledTasks = computed(() => {
+    const tasks = this.taskService.myTasks() ?? [];
+    return tasks.filter(t => !!t.recurrence);
+  });
 
   // Méthode appelée quand une tâche est déposée dans une colonne
   /*

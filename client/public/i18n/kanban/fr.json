@@ -1,13 +1,15 @@
 {
   "goBack": "Retour à mes projets",
   "summary": {
-    "assignedSingular": "tâche assignée",
-    "assignedPlural": "tâches assignées",
-    "taskSingular": "tâche",
-    "taskPlural": "tâches"
+    "assignedSingular": "Tâche assignée",
+    "assignedPlural": "Tâches assignées",
+    "taskSingular": "Tâche toute catégorie  ",
+    "taskPlural": "Tâches toutes catégories"
   },
   "actions": {
-    "planningView": "Vue planning"
+    "planningView": "Vue planning",
+    "scheduledViewSingular": "Tâche planifiée",
+    "scheduledViewPlural": "Tâches planifiées"
   },
   "hint": {
     "touch": "Appuyez longuement sur mobile pour déplacer la tâche"

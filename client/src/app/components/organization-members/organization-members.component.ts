@@ -9,13 +9,13 @@ import { NotificationService } from '../../services/NotificationService';
 import { Membership } from '../../models/organization.model';
 import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
 import { environment } from '../../../environments/environment.development';
-import { TranslocoPipe, TranslocoService, provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-organization-members',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent, TranslocoPipe, TranslocoDirective],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent, TranslocoPipe],
   providers:[provideTranslocoScope('organizationMembers')],
   templateUrl: './organization-members.component.html',
   styleUrl: './organization-members.component.css',

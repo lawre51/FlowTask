@@ -8,27 +8,27 @@ import { Task } from '../../models/task.model';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { Dialog } from '@angular/cdk/dialog';
 import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create-modal';
-
-
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-tasks-scheduled',
   standalone: true,
-  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent],
+  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent, TranslocoPipe],
+  providers: [provideTranslocoScope('tasksScheduled')],
   templateUrl: './tasks-scheduled.html',
   styleUrl: './tasks-scheduled.css',
 })
 export class TasksScheduled {
   private route = inject(ActivatedRoute);
   public taskService = inject(TaskService);
-   private dialog = inject(Dialog);
+  private dialog = inject(Dialog);
 
   projectId: string | null = null;
 
   // Signal dérivé qui filtre automatiquement les tâches au statut 'scheduled'
   public scheduledTasks = computed(() => {
     const tasks = this.taskService.myTasks() ?? [];
-    return tasks.filter(t => t.status === 'scheduled');
+    return tasks.filter(t => !!t.recurrence);
   });
 
   constructor() {

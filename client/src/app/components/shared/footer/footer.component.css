@@ -54,6 +54,8 @@
 
 a {
   cursor: pointer;
+  color: white;
+  text-decoration: none;
 }
 
 /* 1. Grand écran */

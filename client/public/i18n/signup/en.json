@@ -1,0 +1,66 @@
+{
+  "goBack": "Back to the home page",
+  "invite": {
+    "joinPrefix": "You are invited to join the organization",
+    "alreadyAccepted": "This invitation has already been accepted. Sign in to continue.",
+    "joinTitle": "Join the organization",
+    "connectedMatching": "You are signed in with the account linked to this invitation.",
+    "joinButton": "Join {{ name }}",
+    "wrongAccountTitle": "A different account is signed in",
+    "wrongAccountText": "This invitation was sent to another email address. Sign out, then sign in again with the right account to accept it.",
+    "existingTitle": "An account already exists",
+    "existingText": "Sign in to join the organization.",
+    "signin": "Sign in"
+  },
+  "title": {
+    "create": "Create my account",
+    "edit": "Edit my account"
+  },
+  "labels": {
+    "lastname": "Last name",
+    "firstname": "First name",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirmation",
+    "function": "Position",
+    "avatar": "Avatar"
+  },
+  "avatarAlt": "Avatar",
+  "errors": {
+    "lastnameRequired": "Your last name is required",
+    "firstnameRequired": "Your first name is required",
+    "minLength3": "Minimum 3 characters",
+    "emailRequired": "Email required",
+    "emailInvalid": "Invalid email",
+    "passwordRequired": "Password required",
+    "passwordMinLength": "Minimum 8 characters",
+    "lowercase": "At least one lowercase letter.",
+    "uppercase": "At least one uppercase letter.",
+    "digit": "At least one digit.",
+    "special": "At least one special character.",
+    "mismatch": "Passwords do not match",
+    "avatarType": "Only JPG and PNG files are allowed."
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteAccount": "Delete my account",
+    "changePasswordText": "Change your password",
+    "changePasswordLink": "here"
+  },
+  "messages": {
+  "loadProfileError": "Unable to load the user profile.",
+  "invitationInvalid": "This invitation is invalid or has expired.",
+  "updated": "Account updated successfully! Please sign in again.",
+  "updateError": "The account could not be updated, an internal error was detected!",
+  "created": "Account created successfully!",
+  "createError": "The account could not be created, an internal error was detected!",
+  "connected": "Signed in successfully",
+  "wrongCredentials": "Incorrect email or password",
+  "joined": "Organization joined successfully!",
+  "joinError": "Unable to join the organization, an internal error was detected!",
+  "deleteConfirm": "This action is irreversible. Do you really want to delete your account?",
+  "deleted": "Account deleted successfully",
+  "deleteError": "The account could not be deleted, an internal error was detected!"
+}
+}

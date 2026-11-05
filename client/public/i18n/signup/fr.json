@@ -1,0 +1,66 @@
+{
+  "goBack": "Retour à la page d'accueil",
+  "invite": {
+    "joinPrefix": "Vous êtes invité(e) à rejoindre l'organisation",
+    "alreadyAccepted": "Cette invitation a déjà été acceptée. Connectez-vous pour continuer.",
+    "joinTitle": "Rejoindre l'organisation",
+    "connectedMatching": "Vous êtes connecté(e) avec le compte associé à cette invitation.",
+    "joinButton": "Rejoindre {{ name }}",
+    "wrongAccountTitle": "Compte différent connecté",
+    "wrongAccountText": "Cette invitation a été envoyée à une autre adresse email. Déconnectez-vous puis reconnectez-vous avec le bon compte pour l'accepter.",
+    "existingTitle": "Un compte existe déjà",
+    "existingText": "Connectez-vous pour rejoindre l'organisation.",
+    "signin": "Se connecter"
+  },
+  "title": {
+    "create": "Créer mon compte",
+    "edit": "Modifier mon compte"
+  },
+  "labels": {
+    "lastname": "Nom",
+    "firstname": "Prénom",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmation",
+    "function": "Fonction",
+    "avatar": "Avatar"
+  },
+  "avatarAlt": "Avatar",
+  "errors": {
+    "lastnameRequired": "Votre nom est requis",
+    "firstnameRequired": "Votre prénom est requis",
+    "minLength3": "Minimum 3 caractères",
+    "emailRequired": "Email requis",
+    "emailInvalid": "Email invalide",
+    "passwordRequired": "Mot de passe requis",
+    "passwordMinLength": "Minimum 8 caractères",
+    "lowercase": "Au moins une minuscule.",
+    "uppercase": "Au moins une majuscule.",
+    "digit": "Au moins un chiffre.",
+    "special": "Au moins un caractère spécial.",
+    "mismatch": "Mots de passe différents",
+    "avatarType": "Seuls les fichiers JPG et PNG sont autorisés."
+  },
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "deleteAccount": "Supprimer mon compte",
+    "changePasswordText": "Modifiez votre mot de passe",
+    "changePasswordLink": "ici"
+  },
+  "messages": {
+  "loadProfileError": "Impossible de charger le profil de l'utilisateur.",
+  "invitationInvalid": "Cette invitation est invalide ou a expiré.",
+  "updated": "Compte modifié avec succès ! Veuillez vous reconnecter.",
+  "updateError": "Le compte n'a pu être mis à jour, une erreur interne a été détectée !",
+  "created": "Compte créé avec succès !",
+  "createError": "Le compte n'a pu être créé, une erreur interne a été détectée !",
+  "connected": "Connecté avec succès",
+  "wrongCredentials": "Email ou mot de passe incorrect",
+  "joined": "Organisation rejointe avec succès !",
+  "joinError": "Impossible de rejoindre l'organisation, une erreur interne a été détectée !",
+  "deleteConfirm": "Cette action est irréversible. Voulez-vous vraiment supprimer votre compte ?",
+  "deleted": "Compte supprimé avec succès",
+  "deleteError": "Le compte n'a pu être supprimé, une erreur interne a été détectée !"
+}
+}

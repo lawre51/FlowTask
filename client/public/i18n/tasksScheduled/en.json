@@ -1,0 +1,14 @@
+{
+  "goBack": "Back to the kanban",
+  "badges": {
+    "scheduled": "Scheduled task"
+  },
+  "labels": {
+    "status": "Status:",
+    "deadline": "Deadline:",
+    "priority": "Priority:"
+  },
+  "list": {
+    "empty": "No scheduled task for this project."
+  }
+}

@@ -6,11 +6,13 @@ import { TaskService } from '../../../services/task.service';
 import { ProjectService } from '../../../services/project.service';
 import { AuthService } from '../../../services/auth.service';
 import { CreateTaskPayload, TaskPriority, TaskType } from '../../../models/task.model';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+
 
 @Component({
   selector: 'app-task-create-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './task-create-modal.html',
   styleUrl: './task-create-modal.css'
 })
@@ -21,6 +23,7 @@ export class TaskCreateModalComponent implements OnInit {
   private authService = inject(AuthService);
   private dialogRef = inject(DialogRef<boolean>);
   public data = inject<{ projectId: string; taskId?: string }>(DIALOG_DATA); // taskId optionnel : présent uniquement en mode édition
+  private transloco = inject(TranslocoService);
 
   // Mode édition si un taskId a été fourni via DIALOG_DATA (même pattern que project-form)
   isEditMode = !!this.data.taskId;
@@ -146,14 +149,14 @@ export class TaskCreateModalComponent implements OnInit {
       this.dialogRef.close(true);
     } catch (err: any) {
       console.error(`Erreur ${this.isEditMode ? 'modification' : 'création'} tâche:`, err);
-      this.errorMessage.set(err?.error?.message ?? 'Une erreur est survenue.');
+      this.errorMessage.set(err?.error?.message ?? this.transloco.translate('taskModal.messages.genericError'));
     }
   }
 
   // Suppression directe de la tâche (cas simple, hors cascade compte/projet)
   async onDelete(): Promise<void> {
     if (!this.data.taskId) return;
-    if (!confirm('Supprimer cette tâche ?')) return;
+    if (!confirm(this.transloco.translate('taskModal.messages.deleteConfirm'))) return;
 
     try {
       await this.taskService.deleteTask(this.data.taskId);

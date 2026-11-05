@@ -61,6 +61,14 @@
       "subtitle": "Message",
       "title": "Send your messages to your collaborators",
       "content": "Messages are attached to a project."
+    },
+    "tasksAssigned": {
+      "subtitle": "ASSIGNED TASKS",
+      "title": "Follow the status of the tasks I have assigned to my collaborators"
+    },
+    "tasksScheduled": {
+      "subtitle": "SCHEDULED TASKS",
+      "title": "Manage your scheduled tasks, change the recurrence, the scheduling deadline..."
     }
   },
   "headersSecond": {
@@ -70,6 +78,81 @@
     "kanban": {
       "title": "Task management",
       "subtitle": "Task planning and progress tracking"
+    },
+    "tasksAssigned": {
+      "title": "Assigned tasks",
+      "subtitle": "Oversee the tasks you have delegated to your collaborators and track their progress"
+    },
+    "tasksScheduled": {
+      "title": "Scheduled tasks"
+    }
+  },
+  "footer": {
+    "copyright": "Copyright © 2026 FlowTask Organizer. All rights reserved.",
+    "legal": "Legal notice",
+    "terms": "Terms of use",
+    "about": "About",
+    "version": "Version",
+    "createdBy": "Created by",
+    "contact": "Contact:"
+  },
+  "sidebar": {
+    "personal": "MY PERSONAL INFORMATION",
+    "profile": "My profile",
+    "received": "Received messages",
+    "sent": "Sent messages",
+    "workspace": "MY WORKSPACE",
+    "organizations": "My organizations",
+    "projects": "My projects",
+    "exchange": "COMMUNICATE WITH MEMBERS",
+    "createAlert": "Create an alert",
+    "sendMessage": "Send a message",
+    "signout": "Sign out",
+    "noUser": "No user signed in"
+  },
+  "taskModal": {
+    "title": {
+      "create": "New task",
+      "edit": "Edit the task"
+    },
+    "errors": {
+      "nameRequired": "The title is required",
+      "nameMinLength": "The title must be longer than 2 characters",
+      "dueBeforeStart": "The due date must be after the start date",
+      "recurrenceEndRequired": "An end date is required for a recurring task",
+      "notesMaxLength": "5000 characters maximum"
+    },
+    "labels": {
+      "name": "Title",
+      "assigned": "Assigned to",
+      "type": "Type",
+      "priority": "Priority",
+      "startAt": "Start date",
+      "dueAt": "Due date",
+      "duration": "Duration (hours)",
+      "isRecurring": "Repeats",
+      "frequency": "Frequency",
+      "recurrenceEnd": "Ends on",
+      "notes": "Notes"
+    },
+    "placeholders": {
+      "selfAssigned": "Self-assigned (me by default)"
+    },
+    "frequencies": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "actions": {
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "create": "Create",
+      "edit": "Edit"
+    },
+    "messages": {
+      "genericError": "An error occurred.",
+      "deleteConfirm": "Delete this task?"
     }
   }
 }

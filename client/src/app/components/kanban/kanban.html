@@ -18,28 +18,36 @@
 </app-bloc-header>
 
 
-
 <!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
 <section class="summary-card">
   <div class="summary-stats">
 
-    <!-- Projets -->
+    <!-- Toutes les tâches -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-address-card" ></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ taskService.myTasks()?.length }}</span>
+        <span class="stat-label">{{ (taskService.myTasks()?.length != 1 ? 'kanban.summary.taskPlural' : 'kanban.summary.taskSingular') | transloco }}</span>
+      </div>
+    </div>
+
+    <!-- Tâches assignées -->
     <a class="stat" [routerLink]="['/tasks-assigned-by-manager', projectId]">
-      <span class="stat-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <span class="stat-icon"><i class="fa-solid fa-user"></i></span>
       <div class="stat-text">
         <span class="stat-value">{{ tasksAssignedByManager()!.length }}</span>
         <span class="stat-label">{{ (tasksAssignedByManager()!.length > 1 ? 'kanban.summary.assignedPlural' : 'kanban.summary.assignedSingular') | transloco }}</span>
       </div>
     </a>
 
-    <!-- Tâches à échéance : la classe stat-alert passe le bloc en rouge s'il y en a -->
-    <div class="stat">
+    <!-- Tâches planifiées -->
+    <a class="stat" [routerLink]="['/tasks-scheduled', projectId]">
       <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
       <div class="stat-text">
-        <span class="stat-value">{{ taskService.myTasks()?.length }}</span>
-        <span class="stat-label">{{ (taskService.myTasks()?.length != 1 ? 'kanban.summary.taskPlural' : 'kanban.summary.taskSingular') | transloco }}</span>
+        <span class="stat-value">{{ scheduledTasks().length }}</span>
+        <span class="stat-label">{{ (scheduledTasks().length != 1 ? 'kanban.actions.scheduledViewPlural' : 'kanban.actions.scheduledViewSingular') | transloco }}</span>
       </div>
-    </div>
+    </a>
 
 
   </div>

@@ -4,11 +4,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '../../services/NotificationService';
 import { UserService } from '../../services/user.service';
 import { passwordComplexityValidator } from '../../Validators/signup.validator';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-change-password',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslocoPipe],
+  providers:[provideTranslocoScope('resetPassword')],
   templateUrl: './reset-password.html',
   styleUrls: ['./reset-password.css']
 })
@@ -18,6 +20,7 @@ export class ChangePasswordComponent {
   private router = inject(Router);
   private notification = inject(NotificationService);
   private userService = inject(UserService);
+  private transloco = inject(TranslocoService);
 
   readonly token = signal<string | null>(this.route.snapshot.paramMap.get('token'));
 
@@ -41,10 +44,10 @@ export class ChangePasswordComponent {
     if (this.passwordForm.valid && tokenValue && passwordValue) {
       try {
         await this.userService.resetPassword(tokenValue, passwordValue);
-        this.notification.success('Mot de passe réinitialisé avec succès !');
+        this.notification.success(this.transloco.translate('resetPassword.messages.success'));
         this.router.navigate(['/users/signin']);
       } catch (err: any) {
-        this.notification.error(err.error?.message || 'Une erreur est survenue ou le lien a expiré.');
+        this.notification.error(err.error?.message || this.transloco.translate('resetPassword.messages.error'));
       }
     }
   }
