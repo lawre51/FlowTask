@@ -1,7 +1,7 @@
 {
     "intro": {
       "welcomeConnected": "BIENVENUE SUR VOTRE APPLICATION {{ firstname }}",
-      "subtitleConnected": "Gérez vos activités depuis la barre latérale >>",
+      "subtitleConnected": "Gérez vos activités depuis le menu ",
       "welcomeGuest": "BIENVENUE SUR VOTRE APPLICATION",
       "subtitleGuest": "Un compte est nécessaire pour utiliser FlowTask. Connectez-vous si vous disposez déjà d'un compte"
     },
@@ -43,18 +43,22 @@
     "why": {
       "title": "Pourquoi choisir FLOWTASK ?",
       "security": {
+        "badge": "Sécurité",
         "title": "Une sécurité absolue pour vos données métiers et une performance accrue",
         "text": "Transactions atomiques, vous êtes sûr que vos actions soient prises en compte même en cas de défaillance réseau."
       },
       "realtime": {
+        "badge": "Synchronisation en temps réel",
         "title": "Une interface fluide, en temps réel et toujours à jour pour une expérience réussie",
         "text": "FLOWTASK intègre les dernières technologies visant à assurer une parfaite synchronisation entre vos données en base et votre interface."
       },
       "traceability": {
+        "badge": "Traçabilité",
         "title": "Traçabilité de vos projets",
         "text": "Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des droits, vous pouvez reprendre son activité."
       },
       "flexibility": {
+        "badge": "Flexibilité",
         "title": "FLOWTASK, un outil moderne pour le travail en équipe ou en solo",
         "text": "Pensé pour être flexible et s'adapter à vos choix."
       }
@@ -62,7 +66,7 @@
     "faq": {
       "badge": "Aide & Support",
       "title": "Vous avez des questions ?",
-      "text": "Consultez notre foire aux questions pour trouver rapidement des réponses claires sur nos services, votre compte et nos offres.",
+      "text": "Consultez la foire aux questions pour trouver rapidement des réponses claires sur les services, votre compte et les offres.",
       "button": "Accéder à la FAQ"
     },
     "contact": {

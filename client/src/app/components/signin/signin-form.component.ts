@@ -14,7 +14,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-signup-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe],
-  providers:[provideTranslocoScope('signin')],
+  providers: [provideTranslocoScope('signin')],
   templateUrl: './signin-form.component.html',
   styleUrl: './signin-form.component.css'
 })
@@ -50,11 +50,11 @@ export class SigninFormComponent implements OnInit {
       this.authService.setUser(response);
       this.router.navigate(['/']);
     } catch (err: any) {
-      if (err.error?.message === "Password or username is incorrect") {
-        this.notificationService.error(this.transloco.translate('signin.messages.wrongCredentials'));
-      } else {
-        this.notificationService.error(err?.error?.message || this.transloco.translate('signin.messages.genericError'));
-      }
+      // Le serveur envoie une clé (ex. 'errors.controllers.user.invalidCredentials')
+      const key = err?.error?.message;
+      this.notificationService.error(key ? this.notificationService.translateError(key)
+        : this.transloco.translate('signin.messages.genericError')
+      );
     }
   }
 

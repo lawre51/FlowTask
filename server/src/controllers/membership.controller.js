@@ -9,14 +9,14 @@ const Task = require('../models/task.model');
 const getOrgMembers = async (req, res) => {
   try {
     const members = await Membership.find({ orgId: req.params.orgId })
-      .populate('userId', 'firstname lastname email function avatar' )
+      .populate('userId', 'firstname lastname email function avatar')
       .lean();
 
     //Pas de mise en cache cette liste de membres par le client, car elle peut changer à tout moment (révocation, changement de rôle, etc.)    
     res.set('Cache-Control', 'no-store');
     res.status(200).json(members);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -30,7 +30,7 @@ const revokeMember = async (req, res) => {
     });
 
     if (!target) {
-      return res.status(404).json({ message: 'Membre non trouvé dans cette organisation' });
+      return res.status(404).json({ message: 'errors.controllers.membership.memberNotFound' });
     }
 
     /*Etape 1: On recherche s'il existe d'autres admins dans l'organisation de l'user qu'on révoque*/
@@ -41,7 +41,7 @@ const revokeMember = async (req, res) => {
       });
       if (adminCount <= 1) {
         return res.status(400).json({
-          message: 'Impossible : cette organisation doit conserver au moins un admin.'
+          message: 'errors.controllers.membership.lastAdmin'
         });
       }
     }
@@ -62,7 +62,7 @@ const revokeMember = async (req, res) => {
       _id: { $in: projectIds },
       orgId: req.params.orgId
     }, '_id name'); // On ne récupère que l'ID et le Name pour être léger
-    
+
     // 3. On ne boucle QUE sur les projets validés de l'organisation
     for (const project of activeOrgProjects) {
       const otherActiveManagers = await ProjectMember.countDocuments({
@@ -72,8 +72,10 @@ const revokeMember = async (req, res) => {
       });
 
       if (otherActiveManagers === 0) {
+        // On envoie la clé ET le nom du projet (le front remplira {{ name }})
         return res.status(400).json({
-          message: `Impossible : ce membre est l'unique manager du projet "${project.name}".`
+          message: 'errors.controllers.membership.soleManagerOfProject',
+          params: { name: project.name }
         });
       }
     }
@@ -82,17 +84,17 @@ const revokeMember = async (req, res) => {
     //Recherche des projectmembers via l'userId à révoquer et enfin les projets
     const memberProjects = await ProjectMember.find({ userId: target.userId }, 'projectId');
     const memberProjects_projetId = memberProjects.map(mp => mp.projectId.toString());
-    const projectResult = await Project.find({_id:{ $in:memberProjects_projetId} });
-    const taskToDelete =  await Task.deleteMany({project:{$in:projectResult},assigned:target.userId});
+    const projectResult = await Project.find({ _id: { $in: memberProjects_projetId } });
+    const taskToDelete = await Task.deleteMany({ project: { $in: projectResult }, assigned: target.userId });
     console.log('TROUVÉS :', taskToDelete);
 
     await Membership.findByIdAndDelete(target._id);
     await deleteRelationProjectMember(target.userId, req.params.orgId);
-    return res.status(200).json({ message: 'Membre révoqué', membership: target });
+    return res.status(200).json({ message: 'success.controllers.membership.revoked', membership: target });
 
-} catch (error) {
-  return res.status(400).json({ error: error.message });
-}
+  } catch (error) {
+    return res.status(500).json({ message: 'errors.server.internal' });
+  }
 };
 
 // Nettoie ProjectMember lors d'une révocation : retire le user de tous les
@@ -115,7 +117,7 @@ const changeMemberRole = async (req, res) => {
     });
 
     if (!target) {
-      return res.status(404).json({ message: 'Membre non trouvé dans cette organisation' });
+      return res.status(404).json({ message: 'errors.controllers.membership.memberNotFound' });
     }
 
     if (target.role === 'admin' && req.body.role === 'membre') {
@@ -125,7 +127,7 @@ const changeMemberRole = async (req, res) => {
       });
       if (adminCount <= 1) {
         return res.status(400).json({
-          message: 'Impossible : cette organisation doit conserver au moins un admin.'
+          message: 'errors.controllers.membership.lastAdmin'
         });
       }
     }
@@ -133,9 +135,9 @@ const changeMemberRole = async (req, res) => {
     target.role = req.body.role;
     await target.save();
 
-    res.status(200).json({ message: 'Rôle mis à jour', membership: target });
+    res.status(200).json({ message: 'success.controllers.membership.roleUpdated', membership: target });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 

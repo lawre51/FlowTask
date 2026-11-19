@@ -27,7 +27,7 @@ const createInvitation = async (req, res) => {
   try {
     const organization = await Organization.findById(req.params.orgId);
     if (!organization) {
-      return res.status(404).json({ message: 'Organisation non trouvée' });
+      return res.status(404).json({ message: 'errors.controllers.organization.notFound' });
     }
 
     const token = crypto.randomBytes(20).toString('hex');
@@ -59,11 +59,19 @@ const createInvitation = async (req, res) => {
       if (invitation) {
         await Invitation.findByIdAndDelete(invitation._id);
       }
-      throw new Error(`Échec de l'envoi de l'email : ${mailError.message}`);
+      // Le texte technique reste dans la console du serveur, il n'est plus envoyé au front
+      console.error('Erreur envoi email invitation:', mailError);
+      const sendError = new Error('errors.controllers.invitation.emailSendFailed');
+      sendError.status = 500;
+      throw sendError;
     }
-    res.status(201).json({ message: 'Invitation envoyée', invitation });
+    res.status(201).json({ message: 'success.controllers.invitation.sent', invitation });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    // Erreur lancée volontairement ci-dessus (échec d'envoi de l'email) : on renvoie sa clé
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -74,11 +82,11 @@ const getInvitationByToken = async (req, res) => {
     const invitation = await Invitation.findOne({ token: req.params.token }).populate('orgId', 'name');
 
     if (!invitation) {
-      return res.status(400).json({ message: 'Invitation invalide ou expirée' });
+      return res.status(400).json({ message: 'errors.controllers.user.invitationInvalid' });
     }
 
     if (invitation.status === 'pending' && invitation.expiresAt < new Date()) {
-      return res.status(400).json({ message: 'Invitation invalide ou expirée' });
+      return res.status(400).json({ message: 'errors.controllers.user.invitationInvalid' });
     }
 
     const existingUser = await User.findOne({ email: invitation.email, isDeleted: false });
@@ -88,7 +96,7 @@ const getInvitationByToken = async (req, res) => {
       emailAlreadyRegistered: !!existingUser
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -100,16 +108,16 @@ const acceptInvitation = async (req, res) => {
     const invitation = await Invitation.findOne({ token: req.params.token });
 
     if (invitation && invitation.status === 'accepted') {
-      return res.status(400).json({ message: 'Vous avez déjà rejoint cette organisation' });
+      return res.status(400).json({ message: 'errors.controllers.invitation.alreadyJoined' });
     }
 
     if (!invitation || invitation.status !== 'pending' || invitation.expiresAt < new Date()) {
-      return res.status(400).json({ message: 'Invitation invalide ou expirée' });
+      return res.status(400).json({ message: 'errors.controllers.user.invitationInvalid' });
     }
 
     if (req.user.email !== invitation.email) {
       return res.status(403).json({
-        message: "Cette invitation a été envoyée à une autre adresse email. Déconnectez-vous et reconnectez-vous avec le bon compte."
+        message: 'errors.controllers.invitation.wrongAccount'
       });
     }
 
@@ -121,7 +129,7 @@ const acceptInvitation = async (req, res) => {
     if (existingMembership) {
       invitation.status = 'accepted';
       await invitation.save();
-      return res.status(200).json({ message: 'Vous êtes déjà membre de cette organisation', membership: existingMembership });
+      return res.status(200).json({ message: 'success.controllers.invitation.alreadyMember', membership: existingMembership });
     }
 
     const membership = await Membership.create({
@@ -133,9 +141,9 @@ const acceptInvitation = async (req, res) => {
     invitation.status = 'accepted';
     await invitation.save();
 
-    res.status(200).json({ message: 'Organisation rejointe avec succès', membership });
+    res.status(200).json({ message: 'success.controllers.invitation.joined', membership });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 

@@ -5,13 +5,14 @@
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <div class="errors">
+          <!--Affiche les erreurs du serveur ou génériques-->
           @if (errorMessage()) {
           <small class="error">{{ errorMessage() }}</small>
           }
 
           @if (form.get('name')?.invalid && form.get('name')?.touched) {
           @if (form.get('name')?.errors?.['required']) {
-          <h2>{{ (isEditMode ? 'taskModal.title.edit' : 'taskModal.title.create') | transloco }}</h2>
+          <small class="error">{{ 'taskModal.errors.nameRequired' | transloco }}</small>
           }
           @if (form.get('name')?.errors?.['minlength']) {
           <small class="error">{{ 'taskModal.errors.nameMinLength' | transloco }}</small>

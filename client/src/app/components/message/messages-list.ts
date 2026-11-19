@@ -5,7 +5,7 @@ import { MessageService, Message, MessageThread } from '../../services/message.s
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-
+import { NotificationService } from '../../services/NotificationService';
 
 @Component({
   selector: 'app-messages-list',
@@ -20,6 +20,7 @@ export class MessagesListComponent {
   public authService = inject(AuthService);
   private router = inject(Router);
   private transloco = inject(TranslocoService);
+  private notificationService = inject(NotificationService);
 
   // Signal pour alimenter la liste (messages reçus du rxResource)
   readonly messages = this.messageService.receivedMessages;
@@ -46,8 +47,15 @@ export class MessagesListComponent {
       if (myReceiver && !myReceiver.isRead) {
         await this.messageService.markAsRead(message._id);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Erreur chargement fil:', err);
+      // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+      const key = err?.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('messageList.messages.loadThreadError')
+      );
     } finally {
       this.isLoadingThread.set(false);
     }

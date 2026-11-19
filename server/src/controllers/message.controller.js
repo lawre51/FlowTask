@@ -12,7 +12,7 @@ const ProjectMember = require('../models/projectMember.model');
  */
 async function validateReceivers(receiverIds, projectId, senderId) {
     if (!Array.isArray(receiverIds) || receiverIds.length === 0) {
-        const err = new Error('Au moins un destinataire est requis.');
+        const err = new Error('errors.controllers.message.receiversRequired');
         err.status = 400;
         throw err;
     }
@@ -22,7 +22,7 @@ async function validateReceivers(receiverIds, projectId, senderId) {
         .filter(id => id !== senderId.toString());
 
     if (uniqueIds.length === 0) {
-        const err = new Error('Vous ne pouvez pas vous envoyer un message à vous-même.');
+        const err = new Error('errors.controllers.message.cannotMessageSelf');
         err.status = 400;
         throw err;
     }
@@ -30,7 +30,7 @@ async function validateReceivers(receiverIds, projectId, senderId) {
     //.some() = méthode de tableau qui renvoie true dès qu'au moins un élément vérifie la condition (s'arrête au premier trouvé).
     //ObjectId.isValid(id) = vérifie que la string a le bon format d'un ObjectId Mongo.
     if (uniqueIds.some(id => !mongoose.Types.ObjectId.isValid(id))) {
-        const err = new Error('Identifiant de destinataire invalide.');
+        const err = new Error('errors.controllers.message.invalidReceiverId');
         err.status = 400;
         throw err;
     }
@@ -42,7 +42,7 @@ async function validateReceivers(receiverIds, projectId, senderId) {
     }).select('userId');
 
     if (members.length !== uniqueIds.length) {
-        const err = new Error('Un ou plusieurs destinataires ne sont pas membres de ce projet.');
+        const err = new Error('errors.controllers.message.receiversNotMembers');
         err.status = 400;
         throw err;
     }
@@ -58,19 +58,19 @@ async function validateReceivers(receiverIds, projectId, senderId) {
  */
 async function resolveReplyContext(parentMessageId, projectId, senderId) {
     if (!mongoose.Types.ObjectId.isValid(parentMessageId)) {
-        const err = new Error('Identifiant de message parent invalide.');
+        const err = new Error('errors.controllers.message.invalidParentId');
         err.status = 400;
         throw err;
     }
 
     const parent = await Message.findById(parentMessageId).select('project rootMessage sender receivers');
     if (!parent) {
-        const err = new Error('Message parent introuvable.');
+        const err = new Error('errors.controllers.message.parentNotFound');
         err.status = 404;
         throw err;
     }
     if (parent.project.toString() !== projectId.toString()) {
-        const err = new Error('Le message parent n\'appartient pas à ce projet.');
+        const err = new Error('errors.controllers.message.parentWrongProject');
         err.status = 400;
         throw err;
     }
@@ -111,7 +111,7 @@ exports.createMessage = async (req, res) => {
         const { content, receivers, parentMessage } = req.body;
 
         if (!content || !content.trim()) {
-            return res.status(400).json({ message: 'Le contenu du message est requis.' });
+            return res.status(400).json({ message: 'errors.controllers.message.contentRequired' });
         }
 
         //une réponse hérite tout du fil (destinataires, racine); un nouveau message garde le choix manuel des destinataires 
@@ -141,12 +141,15 @@ exports.createMessage = async (req, res) => {
     } catch (error) {
         console.error('Erreur createMessage:', error);
         if (error.status) {
+            //error.message = les erreurs jetées par throw err ci-avant et placé dans l'objet error de JS
+            //Donc ici, on envoie une clé, car message= clé (ex:errors.controllers.message.parentWrongProject)
+            //le front traitera cela dans err.message.message
             return res.status(error.status).json({ message: error.message });
         }
         if (error.name === 'ValidationError') {
-            return res.status(400).json({ message: error.message });
+            return res.status(400).json({ message: 'errors.controllers.message.invalidData' });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors de l\'envoi du message.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -177,7 +180,7 @@ exports.getMyMessagesByProject = async (req, res) => {
         if (error.status) {
             return res.status(error.status).json({ message: error.message });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des messages.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -210,7 +213,7 @@ exports.markMessageAsRead = async (req, res) => {
         if (error.status) {
             return res.status(error.status).json({ message: error.message });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors du marquage du message.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 
 };
@@ -239,7 +242,7 @@ exports.getReceivedMessages = async (req, res) => {
 
     } catch (error) {
         console.error('Erreur getReceivedMessages:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des messages reçus.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -266,7 +269,7 @@ exports.getSentMessages = async (req, res) => {
 
     } catch (error) {
         console.error('Erreur getSentMessages:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des messages envoyés.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -278,12 +281,12 @@ exports.getMessageThread = async (req, res) => {
         const { messageId } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(messageId)) {
-            return res.status(400).json({ message: 'Identifiant de message invalide.' });
+            return res.status(400).json({ message: 'errors.controllers.message.invalidMessageId' });
         }
 
         const clicked = await Message.findById(messageId).select('rootMessage');
         if (!clicked) {
-            return res.status(404).json({ message: 'Message introuvable.' });
+            return res.status(404).json({ message: 'errors.controllers.message.notFound' });
         }
 
         const rootId = clicked.rootMessage || clicked._id;
@@ -303,7 +306,7 @@ exports.getMessageThread = async (req, res) => {
 
     } catch (error) {
         console.error('Erreur getMessageThread:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors du chargement de la discussion.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 

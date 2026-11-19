@@ -1,7 +1,7 @@
 {
     "intro": {
       "welcomeConnected": "WELCOME TO YOUR APPLICATION {{ firstname }}",
-      "subtitleConnected": "Manage your activities from the sidebar >>",
+      "subtitleConnected": "Manage your activities from the menu",
       "welcomeGuest": "WELCOME TO YOUR APPLICATION",
       "subtitleGuest": "An account is required to use FlowTask. Sign in if you already have an account"
     },
@@ -43,18 +43,22 @@
     "why": {
       "title": "Why choose FLOWTASK?",
       "security": {
+        "badge": "Security",
         "title": "Absolute security for your business data and improved performance",
         "text": "Atomic transactions: you can be sure your actions are saved even if the network fails."
       },
       "realtime": {
+        "badge": "Synchronization in real time",
         "title": "A smooth, real-time, always up-to-date interface for a great experience",
         "text": "FLOWTASK uses the latest technologies to keep your database and your interface perfectly in sync."
       },
       "traceability": {
+        "badge": "Traceability",
         "title": "Traceability of your projects",
         "text": "Even if your collaborators leave your organization, their work stays intact. With the transfer of rights, you can take over their activity."
       },
       "flexibility": {
+        "badge": "Flexibility",
         "title": "FLOWTASK, a modern tool for teamwork or solo work",
         "text": "Designed to be flexible and adapt to your choices."
       }
@@ -62,7 +66,7 @@
     "faq": {
       "badge": "Help & Support",
       "title": "Do you have questions?",
-      "text": "Check our frequently asked questions to quickly find clear answers about our services, your account and our offers.",
+      "text": "Check our frequently asked questions to quickly find clear answers about services, your account and offers.",
       "button": "Go to the FAQ"
     },
     "contact": {

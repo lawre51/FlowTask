@@ -18,7 +18,7 @@ import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
   selector: 'app-kanban',
   imports: [CdkDrag, CdkDropList, CdkDropListGroup,
     DatePipe, BlocHeaderComponent, BlocHeaderMainComponent, RouterLink, TranslocoPipe],
-  providers:[provideTranslocoScope('kanban')],
+  providers: [provideTranslocoScope('kanban')],
   templateUrl: './kanban.html',
   styleUrl: './kanban.css',
 })
@@ -32,7 +32,7 @@ export class KanbanComponent {
   public projectId: string | null = null;
 
   // Utilisé pour le badge "Date valeur dépassée" (l'échéance de demain vient maintenant du serveur)
-  dayNow = new Date();
+  //dayNow = new Date();
 
   //Badge pour les tâches assignées par le manager
   tasksAssignedByManager = computed(() => this.taskService.tasksAssignedByManager() ?? [])
@@ -61,6 +61,25 @@ export class KanbanComponent {
   tasksFinishIds = computed(() =>
     new Set((this.taskService.myTasksFinish() ?? []).map(t => t._id))
   );
+
+  //Dit si la tâche est en retard (échéance avant aujourd'hui)
+  isOverdue(task: Task): boolean {
+    // Pas d'échéance → pas de retard
+    if (!task?.dueAt) return false;
+
+    // On transforme dueAt en vraie date (et non en texte)
+    const due = new Date(task.dueAt);
+
+    // Aujourd'hui
+    const today = new Date();
+
+    // On remet les deux à 00:00 pour ne comparer que les jours, pas les heures
+    today.setHours(0, 0, 0, 0);
+    due.setHours(0, 0, 0, 0);
+
+    // En retard seulement si l'échéance est strictement avant aujourd'hui
+    return due < today;
+  }
 
   // ─── LISTES DÉRIVÉES PAR COLONNE ──────────────────────────────────────
   // Chaque colonne se recalcule automatiquement quand myTasks() change

@@ -25,12 +25,13 @@ const createProject = async (req, res) => {
     );
 
     await session.commitTransaction();
-    res.status(201).json({ message: 'Projet créé', project: project[0], creatorMembership: creatorMembership[0] });
+    res.status(201).json({ message: 'success.controllers.project.created', project: project[0], creatorMembership: creatorMembership[0] });
   } catch (error) {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(400).json({ message: error.message });
+    // On n'envoie plus le texte technique de l'erreur : une clé générique à la place
+    res.status(500).json({ message: 'errors.server.internal' });
   } finally {
     session.endSession();
   }
@@ -54,7 +55,7 @@ const getMyProjects = async (req, res) => {
       .map((m) => ({ ...m.projectId, myRole: m.role }));
     res.status(200).json(projects);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -65,11 +66,11 @@ const getProjectById = async (req, res) => {
       .populate('orgId')
       .lean();
     if (!project) {
-      return res.status(404).json({ message: 'Projet non trouvé' });
+      return res.status(404).json({ message: 'errors.controllers.project.notFound' });
     }
     res.status(200).json({ ...project, myRole: req.projectMembership.role });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -83,12 +84,12 @@ const updateProject = async (req, res) => {
     );
 
     if (!project) {
-      return res.status(404).json({ message: 'Projet non trouvé' });
+      return res.status(404).json({ message: 'errors.controllers.project.notFound' });
     }
 
-    res.status(200).json({ message: 'Projet mis à jour', project });
+    res.status(200).json({ message: 'success.controllers.project.updated', project });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -104,7 +105,7 @@ const deleteProject = async (req, res) => {
       if (session.inTransaction()) {
         await session.abortTransaction();
       }
-      return res.status(404).json({ message: 'Projet non trouvé' });
+      return res.status(404).json({ message: 'errors.controllers.project.notFound' });
     }
 
     //On vérifie si l'user est seul sur le projet à supprimer.
@@ -119,7 +120,7 @@ const deleteProject = async (req, res) => {
         await session.abortTransaction();
       }
       return res.status(400).json({
-        message: "Impossible de supprimer ce projet : d'autres membres y sont encore rattachés.",
+        message: 'errors.controllers.project.hasOtherMembers',
       });
     }
 
@@ -130,12 +131,12 @@ const deleteProject = async (req, res) => {
     await Project.findByIdAndDelete(req.params.id).session(session);
 
     await session.commitTransaction();
-    res.status(200).json({ message: 'Projet supprimé' });
+    res.status(200).json({ message: 'success.controllers.project.deleted' });
   } catch (error) {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   } finally {
     session.endSession();
   }
@@ -150,7 +151,7 @@ const getProjectMembers = async (req, res) => {
 
     res.status(200).json(members);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -160,7 +161,7 @@ const addMember = async (req, res) => {
   try {
     const project = await Project.findById(req.params.id).lean();
     if (!project) {
-      return res.status(404).json({ message: 'Projet non trouvé' });
+      return res.status(404).json({ message: 'errors.controllers.project.notFound' });
     }
     const membership = await Membership.findOne({
       userId: req.body.userId,
@@ -169,7 +170,7 @@ const addMember = async (req, res) => {
 
     if (!membership) {
       return res.status(400).json({
-        message: "Ce user n'appartient pas à l'organisation de ce projet."
+        message: 'errors.controllers.project.userNotInOrg'
       });
     }
 
@@ -201,15 +202,15 @@ const addMember = async (req, res) => {
       );
     } else {
       // Cas 3 : Déjà membre actif
-      return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
+      return res.status(409).json({ message: 'errors.controllers.project.alreadyMember' });
     }
 
-    res.status(201).json({ message: 'Membre ajouté ou actualisé au projet', projectMember });
+    res.status(201).json({ message: 'success.controllers.project.memberAdded', projectMember });
   } catch (error) {
     if (error.code === 11000) {
-      return res.status(409).json({ message: 'Ce user est déjà membre de ce projet.' });
+      return res.status(409).json({ message: 'errors.controllers.project.alreadyMember' });
     }
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -224,7 +225,7 @@ const changeMemberRole = async (req, res) => {
     });
 
     if (!target) {
-      return res.status(404).json({ message: 'Membre non trouvé dans ce projet' });
+      return res.status(404).json({ message: 'errors.controllers.project.memberNotFound' });
     }
 
     if (target.role === 'manager' && req.body.role === 'contributeur') {
@@ -235,7 +236,7 @@ const changeMemberRole = async (req, res) => {
       });
       if (managerCount <= 1) {
         return res.status(400).json({
-          message: 'Impossible : ce projet doit conserver au moins un manager.'
+          message: 'errors.controllers.project.lastManager'
         });
       }
     }
@@ -243,9 +244,9 @@ const changeMemberRole = async (req, res) => {
     target.role = req.body.role;
     await target.save();
 
-    res.status(200).json({ message: 'Rôle mis à jour', projectMember: target });
+    res.status(200).json({ message: 'success.controllers.project.roleUpdated', projectMember: target });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -261,7 +262,7 @@ const removeMember = async (req, res) => {
     });
 
     if (!target) {
-      return res.status(404).json({ message: 'Membre non trouvé dans ce projet' });
+      return res.status(404).json({ message: 'errors.controllers.project.memberNotFound' });
     }
 
     if (target.role === 'manager') {
@@ -272,7 +273,7 @@ const removeMember = async (req, res) => {
       });
       if (managerCount <= 1) {
         return res.status(400).json({
-          message: 'Impossible : ce projet doit conserver au moins un manager.'
+          message: 'errors.controllers.project.lastManager'
         });
       }
     }
@@ -287,7 +288,7 @@ const removeMember = async (req, res) => {
     });
     if (activeTaskCount > 0) {
       return res.status(400).json({
-        message: 'Impossible : ce membre a encore une tâche non terminée sur ce projet. Réaffectez-la avant de le retirer.'
+        message: 'errors.controllers.project.memberHasActiveTasks'
       });
     }
 
@@ -296,9 +297,9 @@ const removeMember = async (req, res) => {
     target.removedAt = new Date();
     await target.save();
 
-    res.status(200).json({ message: 'Membre retiré du projet' });
+    res.status(200).json({ message: 'success.controllers.project.memberRemoved' });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 

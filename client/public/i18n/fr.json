@@ -3,7 +3,9 @@
     "loading": "Chargement...",
     "projectRoles": {
       "manager": "Manager",
-      "contributeur": "Contributeur"
+      "contributeur": "Contributeur",
+      "sessionChanged": "Le compte connecté a changé : vous êtes maintenant connecté en tant que {{ name }}.",
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
     },
     "untitled": "Sans titre",
     "taskTypes": {
@@ -153,6 +155,125 @@
     "messages": {
       "genericError": "Une erreur est survenue.",
       "deleteConfirm": "Supprimer cette tâche ?"
+    }
+  },
+  "BACKEND": "Traitement des réponses et erreurs du backend",
+  "errors": {
+    "server": {
+      "internal": "Erreur serveur."
+    },
+    "limiters": {
+      "forgotPasswordEmail": "Trop de demandes de réinitialisation pour cette adresse. Réessayez dans une heure.",
+      "forgotPasswordIp": "Trop de demandes de réinitialisation. Réessayez dans une heure.",
+      "signupIp": "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure.",
+      "loginAttempts": "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+    },
+    "controllers": {
+      "user": {
+        "invalidCredentials": "Email ou mot de passe incorrect.",
+        "accountLocked": "Compte verrouillé suite à trop de tentatives échouées. Réessayez dans 15 minutes.",
+        "attemptTooSoon": "Compte temporairement verrouillé. Patientez quelques instants avant de réessayer.",
+        "invalidTimezone": "Fuseau horaire invalide.",
+        "accountDeleted": "Ce compte a été supprimé.",
+        "logoutFailed": "Erreur lors de la déconnexion.",
+        "emailAlreadyUsed": "Un compte existe déjà avec cet email.",
+        "invitationInvalid": "Invitation invalide ou expirée.",
+        "invitationWrongEmail": "Cette invitation a été envoyée à une autre adresse email.",
+        "notFound": "Utilisateur non trouvé.",
+        "sessionInvalid": "Session invalide.",
+        "forgotPasswordFailed": "Une erreur interne est survenue lors de la demande.",
+        "resetLinkInvalid": "Le lien de réinitialisation est invalide ou a expiré.",
+        "resetPasswordFailed": "Erreur lors de la réinitialisation du mot de passe.",
+        "soleAdminSharedOrg": "Impossible de supprimer ce compte : il est l'unique admin d'une organisation qui compte d'autres membres.",
+        "soleManagerSharedProject": "Impossible de supprimer ce compte : il est l'unique manager d'un projet qui compte d'autres membres.",
+        "deleteImpossible": "Suppression impossible."
+      },
+      "project": {
+        "notFound": "Projet non trouvé.",
+        "hasOtherMembers": "Impossible de supprimer ce projet : d'autres membres y sont encore rattachés.",
+        "userNotInOrg": "Ce user n'appartient pas à l'organisation de ce projet.",
+        "alreadyMember": "Ce user est déjà membre de ce projet.",
+        "memberNotFound": "Membre non trouvé dans ce projet.",
+        "lastManager": "Impossible : ce projet doit conserver au moins un manager.",
+        "memberHasActiveTasks": "Impossible : ce membre a encore une tâche non terminée sur ce projet. Réaffectez-la avant de le retirer."
+      },
+      "organization": {
+        "notFound": "Organisation non trouvée.",
+        "hasMembersOrProjects": "Cette organisation ne peut pas être supprimée : il existe au moins un membre ou un projet associé."
+      },
+      "task": {
+        "previousTaskNotFound": "Tâche précédente introuvable dans cette colonne.",
+        "nextTaskNotFound": "Tâche suivante introuvable dans cette colonne.",
+        "invalidDates": "Date de début ou d'échéance invalide.",
+        "dueBeforeStart": "La date d'échéance doit être postérieure à la date de début.",
+        "assignedNotMember": "L'utilisateur assigné n'est pas membre de ce projet.",
+        "invalidProjectId": "Identifiant de projet invalide.",
+        "roleCannotCreate": "Votre rôle ne permet pas de créer de tâche.",
+        "invalidAssigned": "Utilisateur assigné invalide.",
+        "statusRequired": "Le statut cible est requis.",
+        "invalidData": "Données de la tâche invalides."
+      },
+      "message": {
+        "receiversRequired": "Au moins un destinataire est requis.",
+        "cannotMessageSelf": "Vous ne pouvez pas vous envoyer un message à vous-même.",
+        "invalidReceiverId": "Identifiant de destinataire invalide.",
+        "receiversNotMembers": "Un ou plusieurs destinataires ne sont pas membres de ce projet.",
+        "invalidParentId": "Identifiant de message parent invalide.",
+        "parentNotFound": "Message parent introuvable.",
+        "parentWrongProject": "Le message parent n'appartient pas à ce projet.",
+        "contentRequired": "Le contenu du message est requis.",
+        "invalidData": "Données du message invalides.",
+        "invalidMessageId": "Identifiant de message invalide.",
+        "notFound": "Message introuvable."
+      },
+      "membership": {
+        "memberNotFound": "Membre non trouvé dans cette organisation.",
+        "lastAdmin": "Impossible : cette organisation doit conserver au moins un admin.",
+        "soleManagerOfProject": "Impossible : ce membre est l'unique manager du projet « {{ name }} »."
+      },
+      "invitation": {
+        "emailSendFailed": "Échec de l'envoi de l'email.",
+        "alreadyJoined": "Vous avez déjà rejoint cette organisation.",
+        "wrongAccount": "Cette invitation a été envoyée à une autre adresse email. Déconnectez-vous et reconnectez-vous avec le bon compte."
+      }
+    }
+  },
+  "success": {
+    "controllers": {
+      "user": {
+        "signedIn": "Utilisateur connecté.",
+        "signedOut": "Utilisateur déconnecté.",
+        "created": "Utilisateur créé et connecté.",
+        "updated": "Utilisateur mis à jour.",
+        "deleted": "Compte supprimé.",
+        "resetEmailSent": "Un email de réinitialisation vous a été envoyé.",
+        "passwordUpdated": "Mot de passe mis à jour avec succès."
+      },
+      "project": {
+        "created": "Projet créé.",
+        "updated": "Projet mis à jour.",
+        "deleted": "Projet supprimé.",
+        "memberAdded": "Membre ajouté ou actualisé au projet.",
+        "roleUpdated": "Rôle mis à jour.",
+        "memberRemoved": "Membre retiré du projet."
+      },
+      "organization": {
+        "created": "Organisation créée.",
+        "renamed": "Organisation renommée.",
+        "deleted": "Organisation supprimée."
+      },
+      "task": {
+        "deleted": "Tâche supprimée avec succès."
+      },
+      "membership": {
+        "revoked": "Membre révoqué.",
+        "roleUpdated": "Rôle mis à jour."
+      },
+      "invitation": {
+        "sent": "Invitation envoyée.",
+        "alreadyMember": "Vous êtes déjà membre de cette organisation.",
+        "joined": "Organisation rejointe avec succès."
+      }
     }
   }
 }

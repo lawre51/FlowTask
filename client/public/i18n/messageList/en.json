@@ -17,5 +17,8 @@
   "actions": {
     "close": "Close",
     "reply": "Reply"
+  },
+  "messages":{
+    "loadThreadError": "Unable to load the conversation."
   }
 }

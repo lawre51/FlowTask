@@ -9,8 +9,8 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [ReactiveFormsModule,RouterLink, TranslocoPipe],
-  providers:[provideTranslocoScope('forgotPassword')],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoPipe],
+  providers: [provideTranslocoScope('forgotPassword')],
   templateUrl: './forgot-password.html',
   styleUrls: ['./forgot-password.css']
 })
@@ -44,7 +44,12 @@ export class ForgotPasswordComponent {
       setTimeout(() => this.router.navigate(['/users/signin']), 4000);
     } catch (err: any) {
       this.isLoading = false;
-      this.notification.error(err.error?.message || this.transloco.translate('forgotPassword.messages.requestError'));
+      const key = err.error?.message;
+      this.notification.error(
+        key
+          ? this.notification.translateError(key)
+          : this.transloco.translate('forgotPassword.messages.requestError')
+      );
     }
   }
 }

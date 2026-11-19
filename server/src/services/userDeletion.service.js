@@ -113,11 +113,11 @@ async function deleteUserAccount(userId) {
         if (!impact.allowed) {
             const messages = {
                 SOLE_ADMIN_SHARED_ORG:
-                    "Impossible de supprimer ce compte : il est l'unique admin d'une organisation qui compte d'autres membres.",
+                    'errors.controllers.user.soleAdminSharedOrg',
                 SOLE_MANAGER_SHARED_PROJECT:
-                    "Impossible de supprimer ce compte : il est l'unique manager d'un projet qui compte d'autres membres.",
+                    'errors.controllers.user.soleManagerSharedProject',
             };
-            const error = new Error(messages[impact.reason] ?? 'Suppression impossible.');
+            const error = new Error(messages[impact.reason] ?? 'errors.controllers.user.deleteImpossible');
             error.status = 400;
             error.code = impact.reason;
             throw error;

@@ -6,10 +6,11 @@ import { UserService } from '../../../services/user.service';
 // Service Transloco (changer de langue) et conversion d'un flux en signal
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { SidebarService } from '../../../services/sidebar.service';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, TranslocoPipe ],
+  imports: [RouterLink, TranslocoPipe],
   providers: [provideTranslocoScope('header')],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
@@ -18,7 +19,10 @@ export class HeaderComponent {
   private authService = inject(AuthService);
   private userService = inject(UserService);
   private route = inject(Router);
+  private sidebarService = inject(SidebarService);
   user = this.authService.currentUser;
+
+
 
   private transloco = inject(TranslocoService);
   // Langue active sous forme de signal : il se met à jour à chaque changement de langue
@@ -28,6 +32,10 @@ export class HeaderComponent {
   // Au clic : on bascule vers l'autre langue
   switchLang() {
     this.transloco.setActiveLang(this.targetLang());
+  }
+
+  toggleSidebar() {
+    this.sidebarService.toggle();
   }
 
   avatarUrl = computed(() => {

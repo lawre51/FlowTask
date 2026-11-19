@@ -10,7 +10,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-change-password',
   standalone: true,
   imports: [ReactiveFormsModule, TranslocoPipe],
-  providers:[provideTranslocoScope('resetPassword')],
+  providers: [provideTranslocoScope('resetPassword')],
   templateUrl: './reset-password.html',
   styleUrls: ['./reset-password.css']
 })
@@ -27,7 +27,7 @@ export class ChangePasswordComponent {
   showPassword = false;
 
   passwordForm = this.fb.group({
-    password: ['', [Validators.required, Validators.minLength(8) , passwordComplexityValidator()]],
+    password: ['', [Validators.required, Validators.minLength(8), passwordComplexityValidator()]],
     confirmPassword: ['', [Validators.required]]
   }, { validators: this.passwordMatchValidator });
 
@@ -47,7 +47,12 @@ export class ChangePasswordComponent {
         this.notification.success(this.transloco.translate('resetPassword.messages.success'));
         this.router.navigate(['/users/signin']);
       } catch (err: any) {
-        this.notification.error(err.error?.message || this.transloco.translate('resetPassword.messages.error'));
+        const key = err.error?.message;
+        this.notification.error(
+          key
+            ? this.notification.translateError(key)
+            : this.transloco.translate('resetPassword.messages.error')
+        );
       }
     }
   }

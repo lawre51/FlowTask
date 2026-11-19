@@ -13,7 +13,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-tasks-assigned-by-manager',
   standalone: true,
   imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent, TranslocoPipe],
-  providers:[provideTranslocoScope('tasksAssigned')],
+  providers: [provideTranslocoScope('tasksAssigned')],
   templateUrl: './tasks-assigned-by-manager.html',
   styleUrl: './tasks-assigned-by-manager.css',
 })
@@ -31,7 +31,12 @@ export class TasksAssignedByManagerComponent {
       this.taskService.getTasksAssignedByManager(this.projectId).then((tasks: Task[]) => {
         this.tasksAssignedByManager = tasks;
       }).catch((err: any) => {
-        this.notificationService.error(err?.error?.message ?? this.transloco.translate('tasksAssigned.messages.loadError'));
+        const key = err?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('tasksAssigned.messages.loadError')
+        );
       });
     }
   }

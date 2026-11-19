@@ -45,7 +45,8 @@ export const unauthorizedInterceptor: HttpInterceptorFn = (req, next) => {
       // les autres 401 reçus en même temps sont ignorés (une seule notification, une seule redirection).
       if (error.status === 401 && !isSignin && !isSessionCheck && authService.currentUser()) {
         authService.clearUser(); // vide l'utilisateur, sans appeler le serveur : la session n'existe déjà plus
-        injector.get(NotificationService).error('Votre session a expiré. Veuillez vous reconnecter.');
+        const notification = injector.get(NotificationService);
+        notification.error(notification.translateError('common.sessionExpired'));
         injector.get(Router).navigate(['/users/signin']);
       }
 

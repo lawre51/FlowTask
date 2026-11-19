@@ -25,7 +25,8 @@ const forgotPasswordLimiterByEmail = rateLimit({
   legacyHeaders: false,
   skip: (req) => !req.body?.email,   // sans email la requête est invalide : le validateur s'en charge
   keyGenerator: (req) => String(req.body.email).trim().toLowerCase(),
-  handler: tooMany('forgot-password email', 'Trop de demandes de réinitialisation pour cette adresse. Réessayez dans une heure.'),
+  // forgotPasswordLimiterByEmail
+  handler: tooMany('forgot-password email', 'errors.limiters.forgotPasswordEmail'),
 });
 
 // forgot-password, par IP : protège ton quota d'envoi (Brevo) contre quelqu'un qui testerait de nombreuses adresses.
@@ -34,7 +35,8 @@ const forgotPasswordLimiterByIp = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  handler: tooMany('forgot-password IP', 'Trop de demandes de réinitialisation. Réessayez dans une heure.'),
+  // forgotPasswordLimiterByIp
+  handler: tooMany('forgot-password IP', 'errors.limiters.forgotPasswordIp')
 });
 
 // Inscription, par IP : limite la création de comptes en masse (base de données et disque pour les avatars).
@@ -43,7 +45,8 @@ const signupLimiterByIp = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  handler: tooMany('inscription IP', "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure."),
+  // signupLimiterByIp
+  handler: tooMany('inscription IP', 'errors.limiters.signupIp'),
 });
 
 module.exports = { forgotPasswordLimiterByEmail, forgotPasswordLimiterByIp, signupLimiterByIp };

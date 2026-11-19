@@ -21,7 +21,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-message-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, BlocHeaderMainComponent, RouterLink, TranslocoPipe],
-  providers:[provideTranslocoScope('messageForm')],
+  providers: [provideTranslocoScope('messageForm')],
   templateUrl: './message-form.html',
   styleUrl: './message-form.css'
 })
@@ -66,8 +66,13 @@ export class MessageForm implements OnInit {
     effect(() => {
       const err = this.projectService.projectMembersError() as any;
       if (err) {
-        const message = err.error?.message || err.message || this.transloco.translate('messageForm.messages.loadMembersError');
-        this.notificationService.error(message);
+        // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+        const key = err.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('messageForm.messages.loadMembersError')
+        );
       }
     });
 
@@ -141,13 +146,19 @@ export class MessageForm implements OnInit {
       await this.messageService.createMessage(project, {
         content,
         receivers,
-        ...(this.parentMessageId ? { parentMessage: this.parentMessageId } : {}) });
+        ...(this.parentMessageId ? { parentMessage: this.parentMessageId } : {})
+      });
       this.notificationService.success(this.transloco.translate('messageForm.messages.sent'));
       // Une réponse ramène vers la liste des messages reçus (contexte de départ) ;
       // un nouveau message garde le comportement existant.
       this.router.navigate([''])
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? this.transloco.translate('messageForm.messages.genericError'));
+      const key = err.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('messageForm.messages.genericError')
+      );
     }
   }
 

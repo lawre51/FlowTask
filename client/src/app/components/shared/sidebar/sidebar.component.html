@@ -1,6 +1,6 @@
 <div class="sidebar" [class.closed]="!isOpen()">
-  <button class="toggle-btn" (click)="toggle()">
-    {{ isOpen() ? '<<' : '>>' }} </button>
+  <!--<button class="toggle-btn" (click)="toggle()">
+    {{ isOpen() ? '<<' : '>>' }} </button>-->
       <div class="sidebar-content">
         @if (user()){
         <ul>
@@ -8,9 +8,11 @@
           <p>{{ 'sidebar.personal' | transloco }}</p>
           <div class="avatar"><img [src]=" avatarUrl()"></div>
 
-          <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">{{ 'sidebar.profile' | transloco }}</a></li>
+          <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">{{ 'sidebar.profile' |
+              transloco }}</a></li>
           <li>
-            <img src="/icones/message reçu.png"><a routerLink="/messages" [queryParams]="{ folder: 'received' }">{{ 'sidebar.received' | transloco }}</a>
+            <img src="/icones/message reçu.png"><a routerLink="/messages" [queryParams]="{ folder: 'received' }">{{
+              'sidebar.received' | transloco }}</a>
             @if (totalUnreadReceived() > 0) {
             <span class="badge-unread">{{ totalUnreadReceived() }}</span>
             }
@@ -21,15 +23,16 @@
             <span class="badge-sent">{{ totalSent() }}</span>
             }
           </li>
-          <hr>
+
           <p>{{ 'sidebar.workspace' | transloco }}</p>
-          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">{{ 'sidebar.organizations' | transloco }}</a></li>
+          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">{{ 'sidebar.organizations' |
+              transloco }}</a></li>
           <li><img src="/icones/projet.png"><a routerLink="/project_list">{{ 'sidebar.projects' | transloco }}</a></li>
-          <hr>
+
           <p>{{ 'sidebar.exchange' | transloco }}</p>
           <li><img src="/icones/alerte.png"><a routerLink=''>{{ 'sidebar.createAlert' | transloco }}</a></li>
           <li><img src="/icones/email.png"><a routerLink='/message'>{{ 'sidebar.sendMessage' | transloco }}</a></li>
-          <hr>
+
           <li><img src="/icones/signout.png"><a (click)="signout()">{{ 'sidebar.signout' | transloco }}</a></li>
         </ul>
         }

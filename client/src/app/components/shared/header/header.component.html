@@ -1,10 +1,11 @@
 <div class="menu">
-  <div class="logo">
-    <img src="/logos/logo3.png" alt="{{ 'header.logo.alt' | transloco}}">
-  </div>
 
-  <div class="title">
-    <h1 class="title_flashy">FLOWTASK </h1>
+  <button class="hamburger-btn" (click)="toggleSidebar()">
+    ☰
+  </button>
+
+  <div class="logo">
+    <a routerLink="/"><img src="/logos/Logo FLOWTASK 2.png" alt="{{ 'header.logo.alt' | transloco}}"></a>
   </div>
 
   <div class="langue">

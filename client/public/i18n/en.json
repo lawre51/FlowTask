@@ -3,7 +3,9 @@
     "loading": "Loading...",
     "projectRoles": {
       "manager": "Manager",
-      "contributeur": "Contributor"
+      "contributeur": "Contributor",
+      "sessionChanged": "The signed-in account has changed: you are now signed in as {{ name }}.",
+      "sessionExpired": "Your session has expired. Please sign in again."
     },
     "untitled": "Untitled",
     "taskTypes": {
@@ -153,6 +155,125 @@
     "messages": {
       "genericError": "An error occurred.",
       "deleteConfirm": "Delete this task?"
+    }
+  },
+  "BACKEND": "Traitement des réponses et erreurs du backend",
+  "errors": {
+    "server": {
+      "internal": "Server error."
+    },
+    "limiters": {
+      "forgotPasswordEmail": "Too many reset requests for this address. Try again in an hour.",
+      "forgotPasswordIp": "Too many reset requests. Try again in an hour.",
+      "signupIp": "Too many sign-ups from this connection. Try again in an hour.",
+      "loginAttempts": "Too many login attempts. Try again in 15 minutes."
+    },
+    "controllers": {
+      "user": {
+        "invalidCredentials": "Incorrect email or password.",
+        "accountLocked": "Account locked after too many failed attempts. Try again in 15 minutes.",
+        "attemptTooSoon": "Account temporarily locked. Please wait a moment before trying again.",
+        "invalidTimezone": "Invalid time zone.",
+        "accountDeleted": "This account has been deleted.",
+        "logoutFailed": "Error while signing out.",
+        "emailAlreadyUsed": "An account already exists with this email.",
+        "invitationInvalid": "Invalid or expired invitation.",
+        "invitationWrongEmail": "This invitation was sent to a different email address.",
+        "notFound": "User not found.",
+        "sessionInvalid": "Invalid session.",
+        "forgotPasswordFailed": "An internal error occurred while processing your request.",
+        "resetLinkInvalid": "The reset link is invalid or has expired.",
+        "resetPasswordFailed": "Error while resetting the password.",
+        "soleAdminSharedOrg": "Unable to delete this account: it is the only admin of an organization that has other members.",
+        "soleManagerSharedProject": "Unable to delete this account: it is the only manager of a project that has other members.",
+        "deleteImpossible": "Unable to delete this account."
+      },
+      "project": {
+        "notFound": "Project not found.",
+        "hasOtherMembers": "Unable to delete this project: other members are still attached to it.",
+        "userNotInOrg": "This user does not belong to this project's organization.",
+        "alreadyMember": "This user is already a member of this project.",
+        "memberNotFound": "Member not found in this project.",
+        "lastManager": "Not possible: this project must keep at least one manager.",
+        "memberHasActiveTasks": "Not possible: this member still has an unfinished task on this project. Reassign it before removing them."
+      },
+      "organization": {
+        "notFound": "Organization not found.",
+        "hasMembersOrProjects": "This organization cannot be deleted: at least one member or project is still associated with it."
+      },
+      "task": {
+        "previousTaskNotFound": "Previous task not found in this column.",
+        "nextTaskNotFound": "Next task not found in this column.",
+        "invalidDates": "Invalid start or due date.",
+        "dueBeforeStart": "The due date must be after the start date.",
+        "assignedNotMember": "The assigned user is not a member of this project.",
+        "invalidProjectId": "Invalid project identifier.",
+        "roleCannotCreate": "Your role does not allow you to create tasks.",
+        "invalidAssigned": "Invalid assigned user.",
+        "statusRequired": "The target status is required.",
+        "invalidData": "Invalid task data."
+      },
+      "message": {
+        "receiversRequired": "At least one recipient is required.",
+        "cannotMessageSelf": "You cannot send a message to yourself.",
+        "invalidReceiverId": "Invalid recipient identifier.",
+        "receiversNotMembers": "One or more recipients are not members of this project.",
+        "invalidParentId": "Invalid parent message identifier.",
+        "parentNotFound": "Parent message not found.",
+        "parentWrongProject": "The parent message does not belong to this project.",
+        "contentRequired": "The message content is required.",
+        "invalidData": "Invalid message data.",
+        "invalidMessageId": "Invalid message identifier.",
+        "notFound": "Message not found."
+      },
+      "membership": {
+        "memberNotFound": "Member not found in this organization.",
+        "lastAdmin": "Not possible: this organization must keep at least one admin.",
+        "soleManagerOfProject": "Not possible: this member is the only manager of the project \"{{ name }}\"."
+      },
+      "invitation": {
+        "sent": "Invitation sent.",
+        "alreadyMember": "You are already a member of this organization.",
+        "joined": "Organization joined successfully."
+      }
+    }
+  },
+  "success": {
+    "controllers": {
+      "user": {
+        "signedIn": "User signed in.",
+        "signedOut": "User signed out.",
+        "created": "User created and signed in.",
+        "updated": "User updated.",
+        "deleted": "Account deleted.",
+        "resetEmailSent": "A password reset email has been sent to you.",
+        "passwordUpdated": "Password updated successfully."
+      },
+      "project": {
+        "created": "Project created.",
+        "updated": "Project updated.",
+        "deleted": "Project deleted.",
+        "memberAdded": "Member added or updated in the project.",
+        "roleUpdated": "Role updated.",
+        "memberRemoved": "Member removed from the project."
+      },
+      "organization": {
+        "created": "Organization created.",
+        "renamed": "Organization renamed.",
+        "deleted": "Organization deleted."
+      },
+      "task": {
+        "deleted": "Task deleted successfully."
+      },
+      "membership": {
+        "revoked": "Member revoked.",
+        "roleUpdated": "Role updated."
+      },
+      "invitation": {
+        "sent": "Invitation sent.",
+        "alreadyMember": "You are already a member of this organization.",
+        "joined": "Organization joined successfully."
+      }
     }
   }
 }

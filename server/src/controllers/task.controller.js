@@ -26,7 +26,7 @@ async function computeOrder(projectId, status, prevTaskId, nextTaskId, excludeTa
             status
         }).select('order');
         if (!prevTask) {
-            const err = new Error('Tâche précédente introuvable dans cette colonne.');
+            const err = new Error('errors.controllers.task.previousTaskNotFound');
             err.status = 400;
             throw err;
         }
@@ -40,7 +40,7 @@ async function computeOrder(projectId, status, prevTaskId, nextTaskId, excludeTa
             status
         }).select('order');
         if (!nextTask) {
-            const err = new Error('Tâche suivante introuvable dans cette colonne.');
+            const err = new Error('errors.controllers.task.nextTaskNotFound');
             err.status = 400;
             throw err;
         }
@@ -87,13 +87,13 @@ function validateDates(startAt, dueAt) {
     const due = new Date(dueAt);
 
     if (isNaN(start.getTime()) || isNaN(due.getTime())) {
-        const err = new Error('startAt ou dueAt invalide.');
+        const err = new Error('errors.controllers.task.invalidDates');
         err.status = 400;
         throw err;
     }
 
     if (due <= start) {
-        const err = new Error('dueAt doit être postérieur à startAt.');
+        const err = new Error('errors.controllers.task.dueBeforeStart');
         err.status = 400;
         throw err;
     }
@@ -107,7 +107,7 @@ async function validateAssignedUser(userId, projectId) {
     //console.log('validateAssignedUser : userId =', userId, 'projectId =', projectId);
     const member = await ProjectMember.findOne({ userId: userId, projectId: projectId });
     if (!member) {
-        const err = new Error('L\'utilisateur assigné n\'est pas membre de ce projet.');
+        const err = new Error('errors.controllers.task.assignedNotMember');
         err.status = 400;
         throw err;
     }
@@ -137,7 +137,7 @@ exports.createTask = async (req, res) => {
         const requesterMember = req.projectMembership;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
-            return res.status(400).json({ message: 'Identifiant de projet invalide.' });
+            return res.status(400).json({ message: 'errors.controllers.task.invalidProjectId' });
         }
         const {
             name,
@@ -155,9 +155,8 @@ exports.createTask = async (req, res) => {
         //const status = recurrence ? 'scheduled' : 'to do';
         const status = 'to do';
 
-
-        let { assigned } = req.body; // Un contributeur ne peut créer que pour lui-même : toute valeur
-        // d'assigned envoyée par un contributeur est écrasée.
+        // Un contributeur ne peut créer que pour lui-même : toute valeur d'assigned envoyée par un contributeur est écrasée.
+        let { assigned } = req.body; 
         if (requesterMember.role === 'contributeur') {
             assigned = userId;
         } else if (requesterMember.role === 'manager') {
@@ -168,11 +167,11 @@ exports.createTask = async (req, res) => {
             }
         } else {
             // Rôle inattendu sur ce projet (ex: 'membre' seul, sans droits de création)
-            return res.status(403).json({ message: 'Votre rôle ne permet pas de créer de tâche.' });
+            return res.status(403).json({ message: 'errors.controllers.task.roleCannotCreate' });
         }
 
         if (!mongoose.Types.ObjectId.isValid(assigned)) {
-            return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
+            return res.status(400).json({ message: 'errors.controllers.task.invalidAssigned' });
         }
         // Vérifie que l'assigné est bien membre du projet
         await validateAssignedUser(assigned, projectId);
@@ -207,9 +206,10 @@ exports.createTask = async (req, res) => {
             return res.status(error.status).json({ message: error.message });
         }
         if (error.name === 'ValidationError') {
-            return res.status(400).json({ message: error.message });
+            //ValidationError est un objet Mongoose, on traduit le message en clé i18n pour le front
+            return res.status(400).json({ message: 'errors.controllers.task.invalidData' });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors de la création de la tâche.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -255,11 +255,8 @@ exports.updateTask = async (req, res) => {
         if (progress !== undefined) updateData.progress = progress;
 
         if (assigned !== undefined && assigned.toString() !== task.assigned.toString()) {
-            /*if (requesterMember.role !== 'manager') {
-                return res.status(403).json({ message: 'Seul un manager peut réassigner une tâche.' });
-            }*/
             if (!mongoose.Types.ObjectId.isValid(assigned)) {
-                return res.status(400).json({ message: 'Utilisateur assigné invalide.' });
+                return res.status(400).json({ message: 'errors.controllers.task.invalidAssigned' });
             }
             await validateAssignedUser(assigned, task.project);//Renvoie une erreur 400 si l'assigné n'est pas membre du projet
             updateData.assigned = assigned;
@@ -291,10 +288,10 @@ exports.updateTask = async (req, res) => {
             return res.status(error.status).json({ message: error.message });
         }
         if (error.name === 'ValidationError') {
-            return res.status(400).json({ message: error.message });
+            return res.status(400).json({ message: 'errors.controllers.task.invalidData' });
         }
         console.error('Erreur updateTask:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors de la modification de la tâche.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -318,7 +315,7 @@ exports.moveTask = async (req, res) => {
         const { status, prevTaskId, nextTaskId } = req.body;
 
         if (!status) {
-            return res.status(400).json({ message: 'Le status cible est requis.' });
+            return res.status(400).json({ message: 'errors.controllers.task.statusRequired' });
         }
 
         const updateData = {
@@ -354,10 +351,10 @@ exports.moveTask = async (req, res) => {
             return res.status(error.status).json({ message: error.message });
         }
         if (error.name === 'ValidationError') {
-            return res.status(400).json({ message: error.message });
+            return res.status(400).json({ message: 'errors.controllers.task.invalidData' });
         }
         console.error('Erreur moveTask:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors du déplacement de la tâche.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -394,7 +391,7 @@ exports.approveTask = async (req, res) => {
             return res.status(error.status).json({ message: error.message });
         }
         console.error('Erreur approveTask:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors de l\'approbation de la tâche.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -417,14 +414,14 @@ exports.deleteTask = async (req, res) => {
             await Task.deleteOne({ _id: task._id }, { session });
         });
 
-        return res.status(200).json({ message: 'Tâche supprimée avec succès.' });
+        return res.status(200).json({ message: 'success.controllers.task.deleted' });
 
     } catch (error) {
         if (error.status) {
             return res.status(error.status).json({ message: error.message });
         }
         console.error('Erreur deleteTask:', error);
-        return res.status(500).json({ message: 'Erreur serveur lors de la suppression de la tâche.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     } finally {
         session.endSession();
     }
@@ -448,7 +445,7 @@ exports.getTasksByProjectAndUser = async (req, res) => {
         const userId = req.user._id;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
-            return res.status(400).json({ message: 'Identifiant de projet invalide.' });
+            return res.status(400).json({ message: 'errors.controllers.task.invalidProjectId' });
         }
 
         const tasks = await Task.find({
@@ -460,7 +457,6 @@ exports.getTasksByProjectAndUser = async (req, res) => {
             .populate('createdBy', 'firstname lastname email')
             .populate('approvedBy', 'firstname lastname email');
 
-        //console.log('getTasksByProjectAndUser :', tasks.length, 'tâches trouvées pour le projet', projectId, 'et l\'utilisateur', userId);    
         return res.status(200).json(tasks);
 
     } catch (error) {
@@ -468,7 +464,7 @@ exports.getTasksByProjectAndUser = async (req, res) => {
         if (error.status) {
             return res.status(error.status).json({ message: error.message });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des tâches.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -476,13 +472,7 @@ exports.getTasksByProjectAndUser = async (req, res) => {
 exports.getAllTasks = async (req, res) => {
     try {
         const userId = req.user._id;
-        /*const targetDate = new Date();
-        targetDate.setDate(targetDate.getDate() + 1); // Aujourd'hui + 24h
-        // Début de la journée (00:00:00)
-        const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
-        // Fin de la journée (23:59:59)
-        const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));*/
-        
+                
         // Fenêtre glissante : de maintenant jusqu'à maintenant + 24h (instants UTC)
         const now = new Date();
         const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
@@ -498,7 +488,7 @@ exports.getAllTasks = async (req, res) => {
         if (error.status) {
             return res.status(error.status).json({ message: error.message });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des tâches.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 
 }
@@ -522,7 +512,7 @@ exports.getTasksByProjectAndByAssigne = async (req, res) => {
         const { id: projectId } = req.params;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
-            return res.status(400).json({ message: 'Identifiant de projet invalide.' });
+            return res.status(400).json({ message: 'errors.controllers.task.invalidProjectId' });
         }
 
         // isProjectManager a déjà vérifié que req.user est manager actif de ce projet.
@@ -542,7 +532,7 @@ exports.getTasksByProjectAndByAssigne = async (req, res) => {
         if (error.status) {
             return res.status(error.status).json({ message: error.message });
         }
-        return res.status(500).json({ message: 'Erreur serveur lors de la récupération des tâches.' });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 
@@ -556,7 +546,7 @@ exports.getProjectTaskStats = async (req, res) => {
         ]);
         return res.status(200).json({ completed, total });
     } catch (error) {
-        return res.status(500).json({ message: error.message });
+        return res.status(500).json({ message: 'errors.server.internal' });
     }
 };
 

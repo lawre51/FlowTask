@@ -6,7 +6,7 @@ const FIFTEEN_MIN = 15 * 60 * 1000;
 // Réponse commune quand une limite est atteinte (et trace dans le terminal pour repérer les attaques)
 const tooManyAttempts = (label) => (req, res, next, options) => {
   console.warn(`[RATE LIMIT] ${label} | ip=${req.ip} | email=${req.body?.email ?? '-'}`);
-  res.status(options.statusCode).json({ message: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.' });
+  res.status(options.statusCode).json({ message: 'errors.limiters.loginAttempts' });
 };
 
 // COUCHE 1 : 3 échecs par couple IP + email.

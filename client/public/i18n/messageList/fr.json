@@ -17,5 +17,8 @@
   "actions": {
     "close": "Fermer",
     "reply": "Répondre"
+  },
+  "messages":{
+    "loadThreadError": "Impossible de charger la discussion."
   }
 }

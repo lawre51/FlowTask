@@ -21,12 +21,12 @@ const createOrganization = async (req, res) => {
     );
 
     await session.commitTransaction();
-    res.status(201).json({ message: 'Organisation créée', organization: organization[0] });
+    res.status(201).json({ message: 'success.controllers.organization.created', organization: organization[0] });
   } catch (error) {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   } finally {
     session.endSession();
   }
@@ -42,12 +42,12 @@ const renameOrganization = async (req, res) => {
     );
 
     if (!organization) {
-      return res.status(404).json({ message: 'Organisation non trouvée' });
+      return res.status(404).json({ message: 'errors.controllers.organization.notFound' });
     }
 
-    res.status(200).json({ message: 'Organisation renommée', organization });
+    res.status(200).json({ message: 'success.controllers.organization.renamed', organization });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
@@ -62,7 +62,7 @@ const deleteOrganization = async (req, res) => {
       if (session.inTransaction()) {
         await session.abortTransaction();
       }
-      return res.status(404).json({ message: 'Organisation non trouvée' });
+      return res.status(404).json({ message: 'errors.controllers.organization.notFound' });
     }
 
 
@@ -70,19 +70,19 @@ const deleteOrganization = async (req, res) => {
     const existMember = await Membership.find({ orgId: req.params.orgId, userId: { $ne: req.user._id } }).session(session)
     const existProject = await Project.find({ orgId: req.params.orgId }).session(session)
     if (existMember.length > 0 || existProject.length > 0) {
-      return res.status(400).json({ message: 'Cette organisation ne peut être supprimer car il existe au moins un membre ou projet associé !' });
+      return res.status(400).json({ message: 'errors.controllers.organization.hasMembersOrProjects' });
     }
 
     await Membership.deleteMany({ orgId: req.params.orgId }).session(session);
     await Organization.findByIdAndDelete(req.params.orgId).session(session);
 
     await session.commitTransaction();
-    res.status(200).json({ message: 'Organisation supprimée' });
+    res.status(200).json({ message: 'success.controllers.organization.deleted' });
   } catch (error) {
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   } finally {
     session.endSession();
   }
@@ -116,7 +116,7 @@ const getMyOrganizations = async (req, res) => {
 
     res.status(200).json(organizations);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 

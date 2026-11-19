@@ -15,7 +15,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-organization-list',
   standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent, TranslocoPipe],
-  providers:[provideTranslocoScope('organizationList')],
+  providers: [provideTranslocoScope('organizationList')],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.css',
 })
@@ -55,8 +55,13 @@ export class OrganizationListComponent {
     effect(() => {
       const err = this.organizationService.myOrganizationsError() as any;
       if (err) {
-        const message = err.error?.message || err.message || this.transloco.translate('organizationList.messages.loadError');
-        this.notificationService.error(message);
+        // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+        const key = err.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('organizationList.messages.loadError')
+        );
       }
     });
   }
@@ -75,7 +80,12 @@ export class OrganizationListComponent {
       this.isCreating.set(false);
       this.createForm.reset();
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationList.messages.createError'));
+      const key = err?.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('organizationList.messages.createError')
+      );
     }
   }
 
@@ -118,7 +128,12 @@ export class OrganizationListComponent {
       this.closeModal();
       this.isEditing.set(false);
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationList.messages.renameError'));
+      const key = err?.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('organizationList.messages.renameError')
+      );
     }
   }
 
@@ -133,7 +148,12 @@ export class OrganizationListComponent {
         this.notificationService.success(this.transloco.translate('organizationList.messages.deleted'));
         this.closeModal();
       } catch (err: any) {
-        this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationList.messages.deleteError'));
+        const key = err?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('organizationList.messages.deleteError')
+        );
       }
     }
   }

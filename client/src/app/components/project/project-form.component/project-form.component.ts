@@ -20,7 +20,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-project-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, TranslocoPipe],
-  providers:[provideTranslocoScope('projectForm')],
+  providers: [provideTranslocoScope('projectForm')],
   templateUrl: './project-form.component.html',
   styleUrl: './project-form.component.css'
 })
@@ -75,8 +75,13 @@ export class ProjectFormComponent implements OnInit {
     effect(() => {
       const err = this.projectService.currentProjectError() as any;
       if (err) {
-        const message = err.error?.message || err.message || this.transloco.translate('projectForm.messages.projectNotFound');
-        this.notificationService.error(message);
+        // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+        const key = err.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('projectForm.messages.projectNotFound')
+        );
       }
     });
 
@@ -122,13 +127,18 @@ export class ProjectFormComponent implements OnInit {
     });
 
     //Si une erreur est détectée lors de la recherche des membres
-     effect(() => {
-     const err = this.projectService.currentProjectError() as any
-    if (err) {
-      const message = err.error?.message || err.message || this.transloco.translate('projectForm.messages.loadProjectsError');
-      this.notificationService.error(message);
-    }
-  });
+    effect(() => {
+      const err = this.projectService.currentProjectError() as any
+      if (err) {
+        // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+        const key = err.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('projectForm.messages.loadProjectsError')
+        );
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -218,9 +228,15 @@ export class ProjectFormComponent implements OnInit {
         const blockedChanges: string[] = [];//Pour stocker les messages d'erreur.
 
         try {
-        await this.projectService.updateProject(id, { name, notes });
+          await this.projectService.updateProject(id, { name, notes });
         } catch (err: any) {
-          blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.updateNameNotesFailed'));
+          blockedChanges.push(
+            err.error?.message
+              // le serveur a envoyé une clé : on la traduit
+              ? this.notificationService.translateError(err.error.message)
+              // sinon, texte par défaut déjà traduit
+              : this.transloco.translate('projectForm.messages.updateNameNotesFailed')
+          );
         }
 
         const original = this.originalMembers();
@@ -231,14 +247,20 @@ export class ProjectFormComponent implements OnInit {
         //    pour ne jamais faire passer le compteur de managers à 0 transitoirement.
         for (const m of others) {
           const before = originalOthers.find(o => o.userId === m.userId);
-           try {
-          if (!before) {
-            await this.projectService.addMember(id, m.userId, m.role as 'manager' | 'contributeur');
-          } else if (before.role !== m.role) {
-            await this.projectService.changeMemberRole(id, before.memberId, m.role as 'manager' | 'contributeur');
-          }
+          try {
+            if (!before) {
+              await this.projectService.addMember(id, m.userId, m.role as 'manager' | 'contributeur');
+            } else if (before.role !== m.role) {
+              await this.projectService.changeMemberRole(id, before.memberId, m.role as 'manager' | 'contributeur');
+            }
           } catch (err: any) {
-            blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.addOrRoleRefused'));
+            blockedChanges.push(
+              err.error?.message
+                // le serveur a envoyé une clé : on la traduit
+                ? this.notificationService.translateError(err.error.message)
+                // sinon, texte par défaut déjà traduit
+                : this.transloco.translate('projectForm.messages.addOrRoleRefused')
+            );
           }
         }
         // Retraits : chaque membre est une décision indépendante. Un retrait refusé (ex: tâche non terminée)
@@ -247,9 +269,15 @@ export class ProjectFormComponent implements OnInit {
           const stillThere = others.find(m => m.userId === o.userId);
           if (!stillThere) {
             try {
-            await this.projectService.removeMember(id, o.memberId);
+              await this.projectService.removeMember(id, o.memberId);
             } catch (err: any) {
-              blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.removeRefused'));
+              blockedChanges.push(
+                err.error?.message
+                  // le serveur a envoyé une clé : on la traduit
+                  ? this.notificationService.translateError(err.error.message)
+                  // sinon, texte par défaut déjà traduit
+                  : this.transloco.translate('projectForm.messages.removeRefused')
+              );
             }
           }
         }
@@ -259,10 +287,16 @@ export class ProjectFormComponent implements OnInit {
         if (myEntry && originalMe && originalMe.role !== myEntry.role) {
           //id= id du projet, memberId=id de projectMember
           try {
-          await this.projectService.changeMemberRole(id, originalMe.memberId, myEntry.role as 'manager' | 'contributeur');
+            await this.projectService.changeMemberRole(id, originalMe.memberId, myEntry.role as 'manager' | 'contributeur');
           } catch (err: any) {
             // Refus (ex: dernier manager) : rejoint la liste au lieu d'écraser les avertissements déjà collectés ci-dessus.
-            blockedChanges.push(err.error?.message ?? this.transloco.translate('projectForm.messages.myRoleRefused'));
+            blockedChanges.push(
+              err.error?.message
+                // le serveur a envoyé une clé : on la traduit
+                ? this.notificationService.translateError(err.error.message)
+                // sinon, texte par défaut déjà traduit
+                : this.transloco.translate('projectForm.messages.myRoleRefused')
+            );
           }
         }
 
@@ -294,7 +328,13 @@ export class ProjectFormComponent implements OnInit {
       }
       this.router.navigate(['/project_list']);
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? this.transloco.translate('projectForm.messages.genericError'));
+      // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+      const key = err.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('projectForm.messages.genericError')
+      );
     }
   }
 

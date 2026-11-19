@@ -71,7 +71,10 @@ export class AuthService {
         this.clearUser(); // vide les données de l'ancien utilisateur dans les services
         this.setUser(serverUser);
         if (showMessages) {
-          this.notificationService.success(`Le compte connecté a changé : vous êtes maintenant connecté en tant que ${serverUser.firstname}.`);
+          // {{ name }} dans le JSON est remplacé par le prénom
+          this.notificationService.success(
+            this.notificationService.translateError('common.sessionChanged', { name: serverUser.firstname })
+          );
           this.router.navigate(['/']);
         }
       }
@@ -81,7 +84,7 @@ export class AuthService {
       if (err?.status === 401 && this.currentUser()) {
         this.clearUser(); // sans appeler le serveur : la session n'existe déjà plus
         if (showMessages) {
-          this.notificationService.error('Votre session a expiré. Veuillez vous reconnecter.');
+          this.notificationService.error(this.notificationService.translateError('common.sessionExpired'));
           this.router.navigate(['/users/signin']);
         }
       }

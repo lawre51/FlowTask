@@ -1,0 +1,141 @@
+<div class="container-header">
+  @if (user(); as currentUser) {
+  <div class="intro">
+    <h1>{{'home.intro.welcomeConnected' | transloco}} {{ currentUser.firstname }}</h1>
+    <h4>{{'home.intro.subtitleConnected' | transloco}} >></h4>
+  </div>
+  } @else {
+  <div class="intro">
+    <h1>{{'home.intro.welcomeGuest' | transloco}}</h1>
+    <h4>{{'home.intro.subtitleGuest' | transloco}}</h4>
+  </div>
+  }
+
+  @if (isLoading() === 'loading') {
+  <button disabled>{{ 'common.loading' | transloco}}</button>
+  } @else {
+  <button (click)="viewProject()" [style.opacity]="user() ? 1 : 0.4">{{ btnName() | transloco}}</button>
+  }
+
+  <section>
+    <div class="section_head">
+      <p class="section_title">{{'home.features.titleStart' | transloco}} <span class="animated">{{'home.features.titleHighlight' | transloco}}</span> {{'home.features.titleEnd' | transloco}}
+      </p>
+      <div class="section-cards">
+        <div class="section-card">
+          <h3>{{'home.features.kanban.title' | transloco}}</h3>
+          <img id="kanban" ngSrc="images/kanban.jpg" alt="{{'home.features.kanban.imageAlt' | transloco}}" width="200" height="200" priority>
+          <span class="section-card-text">{{'home.features.kanban.text' | transloco}}" </span>
+        </div>
+        <div class="section-card">
+          <h3>{{'home.features.planning.title' | transloco}}</h3>
+          <img id="planning" ngSrc="images/planning.png" alt="{{'home.features.planning.imageAlt' | transloco}}" width="200" height="200" priority>
+          <span class="section-card-text">{{'home.features.planning.text' | transloco}} </span>
+        </div>
+        <div class="section-card">
+          <h3>{{'home.features.collaboration.title' | transloco}}</h3>
+          <img id="collaborate" ngSrc="images/collaborate.webp" alt="{{'home.features.collaboration.imageAlt' | transloco}}" width="200" height="200"
+            priority>
+          <span class="section-card-text">{{'home.features.collaboration.text' | transloco}}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="promotion_main">
+    <div class="section_promotion">
+      <div class="text_promotion">
+        <p>{{ 'home.promo.flexible.text' | transloco }}</p>
+      </div>
+      <div class="promotion">
+        <p>{{ 'home.promo.flexible.title' | transloco }}</p>
+        <button routerLink="/users/signup">{{ 'home.promo.flexible.signup' | transloco }}</button>
+      </div>
+    </div>
+    <div class="section_promotion">
+      <div class="promotion_left">
+        <p>{{ 'home.promo.performance.title' | transloco }}</p>
+      </div>
+      <div class="text_promotion">
+        <p>{{ 'home.promo.performance.text' | transloco }}</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="infos">
+    <h1>{{ 'home.why.title' | transloco }}</h1>
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>{{ 'home.why.security.title' | transloco }}</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>{{ 'home.why.security.text' | transloco }}</p>
+      </div>
+    </section>
+
+    <hr class="separator">
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>{{ 'home.why.realtime.title' | transloco }}</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>{{ 'home.why.realtime.text' | transloco }}</p>
+      </div>
+    </section>
+
+    <hr class="separator">
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>{{ 'home.why.traceability.title' | transloco }}</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>{{ 'home.why.traceability.text' | transloco }}</p>
+      </div>
+    </section>
+
+    <hr class="separator">
+
+    <section class="section_promotion_bis">
+      <div class="promotion_bis">
+        <p>{{ 'home.why.flexibility.title' | transloco }}</p>
+      </div>
+      <div class="text_promotion_bis">
+        <p>{{ 'home.why.flexibility.text' | transloco }}</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="faq-banner-section">
+  <div class="faq-container">
+    <div class="faq-content">
+      <span class="faq-badge">{{ 'home.faq.badge' | transloco }}</span>
+      <h2>{{ 'home.faq.title' | transloco }}</h2>
+      <p>
+        {{ 'home.faq.text' | transloco }}
+      </p>
+    </div>
+
+    <div class="faq-action">
+      <!-- Routing Angular avec routerLink -->
+      <a routerLink="/faq" class="faq-btn">
+        <span>{{ 'home.faq.button' | transloco }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+
+  <div class="contact">
+    <img ngSrc="images/contact.png" alt="{{ 'home.contact.imageAlt' | transloco }}" width="200" height="200">
+    <button class="btn ">{{ 'home.contact.button' | transloco }}</button>
+  </div>
+
+</div>

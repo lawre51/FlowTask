@@ -7,7 +7,7 @@ import { OrganizationService } from '../../services/organization.service';
 import { InvitationService } from '../../services/invitation.service';
 import { NotificationService } from '../../services/NotificationService';
 import { Membership } from '../../models/organization.model';
-import { BlocHeaderMainComponent} from '../bloc-header-main.component/bloc-header-main.component';
+import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { environment } from '../../../environments/environment.development';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
@@ -16,7 +16,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-organization-members',
   standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule, BlocHeaderMainComponent, TranslocoPipe],
-  providers:[provideTranslocoScope('organizationMembers')],
+  providers: [provideTranslocoScope('organizationMembers')],
   templateUrl: './organization-members.component.html',
   styleUrl: './organization-members.component.css',
 })
@@ -60,17 +60,23 @@ export class OrganizationMembersComponent implements OnInit {
       // 1. Erreur lors de la récupération des membres
       const memErr = this.membersError() as any;
       if (memErr) {
+        const key = memErr?.error?.message;
         this.notificationService.error(
-          memErr?.error?.message ?? this.transloco.translate('organizationMembers.messages.loadMembersError')
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('organizationMembers.messages.loadMembersError')
         );
       }
     });
-    effect(()=>{
+    effect(() => {
       // 2. Erreur lors de la récupération de mes organisations (vérification admin)
       const orgsErr = this.myOrgsError() as any;
       if (orgsErr) {
+        const key = orgsErr?.error?.message;
         this.notificationService.error(
-          orgsErr?.error?.message ?? this.transloco.translate('organizationMembers.messages.checkRightsError')
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('organizationMembers.messages.checkRightsError')
         );
       }
     });
@@ -88,8 +94,13 @@ export class OrganizationMembersComponent implements OnInit {
       await this.invitationService.inviteMember(this.orgId, this.inviteForm.value.email);
       this.notificationService.success(this.transloco.translate('organizationMembers.messages.invited'));
       this.inviteForm.reset();
-    } catch (err:any) {
-      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationMembers.messages.inviteError'));
+    } catch (err: any) {
+      const key = err?.error?.message;
+      this.notificationService.error(
+        key
+            ? this.notificationService.translateError(key, err.error.params)
+            : this.transloco.translate('organizationMembers.messages.inviteError')
+        );
     }
   }
 
@@ -102,19 +113,22 @@ export class OrganizationMembersComponent implements OnInit {
   }
 
   async revoke(membershipId: string): Promise<void> {
-  if (confirm(this.transloco.translate('organizationMembers.messages.revokeConfirm'))) {
-    try {
-      await this.organizationService.revokeMember(this.orgId, membershipId);
-      this.notificationService.success(this.transloco.translate('organizationMembers.messages.revoked'));
-      this.closeModal();
-    } catch (err: any) {
-      // HttpClient encapsule la réponse du serveur (message d'erreur précis (err.error.message)) dans un objet 'error',
-      const serverMessage = err?.error?.message;
-        // Si le backend envoie un message ("Impossible : Il existe au moins un projet..."), on l'affiche !
-        this.notificationService.error(serverMessage ?? this.transloco.translate('organizationMembers.messages.revokeError'));
+    if (confirm(this.transloco.translate('organizationMembers.messages.revokeConfirm'))) {
+      try {
+        await this.organizationService.revokeMember(this.orgId, membershipId);
+        this.notificationService.success(this.transloco.translate('organizationMembers.messages.revoked'));
+        this.closeModal();
+      } catch (err: any) {
+        // Le serveur envoie une clé, et parfois des valeurs (params), par exemple le nom du projet
+        const key = err?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key, err.error.params)
+            : this.transloco.translate('organizationMembers.messages.revokeError')
+        );
+      }
     }
   }
-}
 
   async changeRole(membershipId: string, newRole: string): Promise<void> {
     try {
@@ -122,7 +136,12 @@ export class OrganizationMembersComponent implements OnInit {
       this.notificationService.success(this.transloco.translate('organizationMembers.messages.roleUpdated'));
       this.closeModal();
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? this.transloco.translate('organizationMembers.messages.roleError'));
+      const key = err?.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('organizationMembers.messages.roleError')
+      );
     }
   }
 

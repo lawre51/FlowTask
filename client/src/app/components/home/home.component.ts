@@ -11,7 +11,7 @@ import { TranslocoPipe, provideTranslocoScope  } from '@jsverse/transloco';
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, NgOptimizedImage, RouterLink, TranslocoPipe],
-  providers: [provideTranslocoScope('home')],
+  providers: [provideTranslocoScope('home','about')],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })

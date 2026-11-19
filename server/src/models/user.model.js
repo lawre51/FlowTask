@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema({
   type: String,
   default: 'Europe/Paris',
   validate: {
-    validator: (value) => IANAZone.isValidZone(value),   // refuse un nom inventé
+    validator: (value) => IANAZone.isValidZone(value), // refuse un nom inventé, Mongoose lance une erreur de type ValidationError
     message: 'Fuseau horaire invalide.'
   }
 },

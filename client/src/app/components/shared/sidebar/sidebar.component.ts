@@ -6,6 +6,7 @@ import { MessageService } from '../../../services/message.service';
 import { environment } from '../../../../environments/environment.development';
 import { UserService } from '../../../services/user.service';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { SidebarService } from '../../../services/sidebar.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -19,6 +20,7 @@ export class SidebarComponent {
   private userService = inject(UserService);
   private router = inject(Router);
   private messageService = inject(MessageService);
+  private sidebarService = inject(SidebarService);
 
   user = this.authService.currentUser;
 
@@ -27,11 +29,13 @@ export class SidebarComponent {
     return path ? `${environment.apiUrl}/${path}` : null;
   });
 
-  isOpen = signal(false);
+  //isOpen = signal(false);
 
-  toggle() {
+  /*toggle() {
     this.isOpen.set(!this.isOpen());
-  }
+  }*/
+
+  isOpen = this.sidebarService.isOpen;//false par défaut
 
   createProject() {
     this.router.navigate(['/project']);
@@ -45,8 +49,8 @@ export class SidebarComponent {
     if (!this.isOpen()) return;
 
     // 2. Si on clique sur le bouton toggle, on laisse la méthode toggle() gérer l'ouverture/fermeture
-    if (target.closest('.toggle-btn')) return;
-
+    //if (target.closest('.toggle-btn')) return;
+    if (target.closest('.hamburger-btn')) return;
     // 3. Si on clique à l'extérieur de la sidebar OU sur un élément de la liste (li)
     if (!target.closest('.sidebar') || target.closest('li')) {
       this.isOpen.set(false);

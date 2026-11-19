@@ -149,7 +149,10 @@ export class TaskCreateModalComponent implements OnInit {
       this.dialogRef.close(true);
     } catch (err: any) {
       console.error(`Erreur ${this.isEditMode ? 'modification' : 'création'} tâche:`, err);
-      this.errorMessage.set(err?.error?.message ?? this.transloco.translate('taskModal.messages.genericError'));
+      // Les deux sont des clés : celle du serveur, ou le texte de secours du composant
+      this.errorMessage.set(
+        this.transloco.translate(err?.error?.message ?? 'taskModal.messages.genericError')
+      );
     }
   }
 
@@ -161,8 +164,12 @@ export class TaskCreateModalComponent implements OnInit {
     try {
       await this.taskService.deleteTask(this.data.taskId);
       this.dialogRef.close(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Erreur suppression tâche:', err);
+      // Affiche l'erreur dans la modale, comme pour la création (clé du serveur, sinon texte de secours)
+      this.errorMessage.set(
+        this.transloco.translate(err?.error?.message ?? 'taskModal.messages.genericError')
+      );
     }
   }
 

@@ -16,7 +16,7 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
   selector: 'app-signup-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe],
-  providers:[provideTranslocoScope('signup')],
+  providers: [provideTranslocoScope('signup')],
   templateUrl: './signup-form.component.html',
   styleUrl: './signup-form.component.css'
 })
@@ -118,8 +118,12 @@ export class SignupFormComponent implements OnInit {
       //Elle évite d'afficher une fausse alerte si l'utilisateur est en mode création ou s'il quitte le composant
       // (quand activeUserId repasse à null).
       if (err && this.isEditMode) {
-        const message = err.error?.message || err.message || this.transloco.translate('signup.messages.loadProfileError');
-        this.notificationService.error(message);
+        // Le serveur envoie une clé (ex. 'errors.controllers.user.notFound')
+        const key = err?.error?.message;
+        this.notificationService.error(
+          key ? this.notificationService.translateError(key)
+            : this.transloco.translate('signup.messages.loadProfileError')
+        );
       }
     });
 
@@ -231,7 +235,12 @@ export class SignupFormComponent implements OnInit {
         this.notificationService.success(this.transloco.translate('signup.messages.updated'));
         this.router.navigate(['/']);
       } catch (err: any) {
-        this.notificationService.error(err?.error?.message ?? this.transloco.translate('signup.messages.updateError'));
+        const key = err?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('signup.messages.updateError')
+        );
       }
       //Si on est pas en mode edition, 2 cas: on crée un user (mode invit) ou un user (mode new)
     } else {
@@ -249,7 +258,12 @@ export class SignupFormComponent implements OnInit {
         this.notificationService.success(this.transloco.translate('signup.messages.created'));
         this.router.navigate(['/']);
       } catch (err: any) {
-        this.notificationService.error(err?.error?.message ?? this.transloco.translate('signup.messages.createError'));
+        const key = err?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('signup.messages.createError')
+        );
       }
     }
   }
@@ -265,7 +279,12 @@ export class SignupFormComponent implements OnInit {
       this.authService.setUser(user);
       this.notificationService.success(this.transloco.translate('signup.messages.connected'));
     } catch (err: any) {
-      this.notificationService.error(err?.error?.message ?? this.transloco.translate('signup.messages.wrongCredentials'));
+      const key = err?.error?.message;
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('signup.messages.wrongCredentials')
+      );
     }
   }
 
@@ -276,7 +295,12 @@ export class SignupFormComponent implements OnInit {
       this.notificationService.success(this.transloco.translate('signup.messages.joined'));
       this.router.navigate(['/']);
     } catch (err: any) {
-      this.notificationService.error(err.error?.message ?? this.transloco.translate('signup.messages.joinError'));
+      const key = err?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('signup.messages.joinError')
+        );
     }
   }
 
@@ -290,8 +314,11 @@ export class SignupFormComponent implements OnInit {
         this.notificationService.success(this.transloco.translate('signup.messages.deleted'));
         this.router.navigate(['/']);
       } catch (err: any) {
+        const key = err?.error?.message;
         this.notificationService.error(
-          err?.error?.message ?? this.transloco.translate('signup.messages.deleteError')
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('signup.messages.deleteError')
         );
       }
     }

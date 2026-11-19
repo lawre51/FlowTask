@@ -19,12 +19,12 @@ import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent,TranslocoPipe],
-  providers:[provideTranslocoScope('projectList')],
+  imports: [DatePipe, RouterLink, BlocHeaderComponent, BlocHeaderMainComponent, TranslocoPipe],
+  providers: [provideTranslocoScope('projectList')],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
-export class ProjectListComponent  {
+export class ProjectListComponent {
   public projectService = inject(ProjectService);
   public messageService = inject(MessageService);
   public taskService = inject(TaskService);
@@ -92,7 +92,7 @@ export class ProjectListComponent  {
     /*On détecte la navigation vers la page project_list pour rafraîchir les progress bar de tous les projets.*/
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-       takeUntilDestroyed()) // se désabonne à la destruction du composant
+        takeUntilDestroyed()) // se désabonne à la destruction du composant
       .subscribe(e => {
         if (e.urlAfterRedirects.startsWith('/project_list')) {
           this.taskService.refreshAllProjectsProgress();
@@ -106,8 +106,13 @@ export class ProjectListComponent  {
     effect(() => {
       const err = this.projectService.myProjectsError() as any;
       if (err) {
-        const message = err.error?.message || err.message || this.transloco.translate('projectList.messages.loadProjectsError');
-        this.notificationService.error(message);
+        // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+        const key = err.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('projectList.messages.loadProjectsError')
+        );
       }
     });
 
@@ -119,8 +124,13 @@ export class ProjectListComponent  {
       // Le composant project-list est détruit, à ce moment activeProjectId est null -> on relance rxRessource qui renvoie une erreur
       //Pour éviter d'afficher cette erreur on conditionne.
       if (err && this.selectedProject()) {
-        const message = err.error?.message || err.message || this.transloco.translate('projectList.messages.loadMembersError');
-        this.notificationService.error(message);
+        // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+        const key = err.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('projectList.messages.loadMembersError')
+        );
       }
     });
 
@@ -182,9 +192,12 @@ export class ProjectListComponent  {
       await this.projectService.deleteProject(id);
       this.closeModal(); // Ferme la modale uniquement après la réussite de la suppression
     } catch (err: any) {
-      const message = err?.error?.message || err?.message;
+      // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
+      const key = err?.error?.message;
       this.notificationService.error(
-        message ?? this.transloco.translate('projectList.messages.deleteError')
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('projectList.messages.deleteError')
       );
     }
   }
