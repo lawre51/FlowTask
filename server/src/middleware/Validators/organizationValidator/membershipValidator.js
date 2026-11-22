@@ -8,9 +8,13 @@ const changeMemberRoleValidator = (req, res, next) => {
 
   delete req.body.userId; // le membre visé vient de req.params, pas du body
 
+  const messages = {
+    'role.required': 'errors.validators.roleRequired', // rôle absent ou vide
+    'role.in': 'errors.validators.roleInvalid',        // rôle ni admin ni membre
+  };
+
   const formIsValid = new Validator(req.body, {
-    role: 'required|in:admin,membre',
-  });
+    role: 'required|in:admin,membre',}, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {

@@ -149,10 +149,14 @@ export class TaskCreateModalComponent implements OnInit {
       this.dialogRef.close(true);
     } catch (err: any) {
       console.error(`Erreur ${this.isEditMode ? 'modification' : 'création'} tâche:`, err);
-      // Les deux sont des clés : celle du serveur, ou le texte de secours du composant
-      this.errorMessage.set(
-        this.transloco.translate(err?.error?.message ?? 'taskModal.messages.genericError')
-      );
+      // Potentielement plusieurs erreurs du validator.
+      // On prend la première fiche d'erreur du validator ({} si l'erreur vient d'un controller)
+      const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
+      // 1) clé d'un controller : err.error.message
+      // 2) sinon clé du validator : message de la première fiche
+      const key = err?.error?.message ?? validatorError?.message;
+      // clé trouvée : on la traduit, sinon texte de secours du composant
+      this.errorMessage.set(this.transloco.translate(key ?? 'taskModal.messages.genericError'));
     }
   }
 

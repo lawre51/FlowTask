@@ -183,6 +183,12 @@ export class TaskService {
     return result;
   }
 
+  // Recharge la liste des tâches du projet depuis le serveur
+  // (remet l'affichage dans l'état réel après un déplacement refusé car le CDK déplace visuelement la tâche mais le server a eu une erreur )
+  reloadMyTasks(): void {
+    this.myTasksResource.reload();
+  }
+
   async approveTask(taskId: string): Promise<Task> {
     const result = await firstValueFrom(
       this.http.patch<Task>(`${this.apiUrl}/tasks/${taskId}/approve`, {}, { withCredentials: true })

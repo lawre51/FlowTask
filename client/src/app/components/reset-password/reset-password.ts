@@ -47,7 +47,9 @@ export class ChangePasswordComponent {
         this.notification.success(this.transloco.translate('resetPassword.messages.success'));
         this.router.navigate(['/users/signin']);
       } catch (err: any) {
-        const key = err.error?.message;
+        // Première fiche d'erreur du validator ({} si l'erreur vient d'un controller)
+        const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
+        const key = err?.error?.message ?? validatorError?.message;
         this.notification.error(
           key
             ? this.notification.translateError(key)

@@ -1,0 +1,232 @@
+:host {
+  display: block;
+  z-index: 1;
+  background: transparent;
+  /* Permet au composant de grandir pour occuper l'espace disponible
+   dans .layout (jusqu'à la largeur maximale de son parent).
+   Lui permet également de rétrécir si l'espace disponible diminue. */
+  flex: 1 1 0;
+  /* Autorise le composant à rétrécir en dessous de la largeur
+   minimale naturelle de son contenu. */
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.error-page {
+  position: relative;
+  width: 100%;
+  max-width: 1600px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  min-height: 40vh;
+  padding: 70px 7%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(ellipse at 80% 50%,
+      rgba(100, 65, 220, .20), transparent 45%),
+    #090a13;
+}
+
+.error-content {
+  width: 100%;
+  max-width: 1200px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.error-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 350px;
+}
+
+.error-glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: #673eff;
+  filter: blur(110px);
+  opacity: .25;
+}
+
+.error-code {
+  position: relative;
+  font-size: clamp(130px, 20vw, 260px);
+  font-weight: 900;
+  letter-spacing: -15px;
+  line-height: 1;
+  background: linear-gradient(120deg, #a78bfa, #7048ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 15px 35px rgba(100, 62, 244, .25));
+}
+
+.error-icon {
+  position: absolute;
+  right: 10%;
+  top: 5%;
+  font-size: 65px;
+  color: #a78bfa;
+  transform: rotate(-20deg);
+  opacity: .8;
+}
+
+.error-text {
+  position: relative;
+  z-index: 2;
+}
+
+.error-label {
+  display: inline-block;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+}
+
+.error-text h1 {
+  font-size: clamp(38px, 5vw, 65px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  font-weight: 800;
+  color: #a4a4bb;
+  margin: 0 0 25px;
+}
+
+.error-text h1 span {
+  display: block;
+  background: linear-gradient(100deg, #a78bfa, #7048ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.error-text p {
+  color: #a4a4bb;
+  font-size: 17px;
+  line-height: 1.8;
+  margin-bottom: 35px;
+  max-width: 520px;
+}
+
+.error-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 25px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.btn-primary {
+  color: white;
+  background: linear-gradient(110deg, #8057ff, #6038ed);
+  box-shadow: 0 10px 30px rgba(100, 62, 244, .25);
+  border: none;
+}
+
+.btn-secondary {
+  color: #c5c2d9;
+  border: 1px solid #454258;
+  background: rgba(255, 255, 255, .02);
+}
+
+.btn:hover {
+  transform: translateY(-4px);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 12px 35px rgba(100, 62, 244, .45);
+}
+
+.error-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 40px;
+  color: #77758d;
+  font-size: 13px;
+}
+
+.footer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  box-shadow: 0 0 12px #8b5cf6;
+}
+
+@media (max-width: 768px) {
+  .error-page {
+    padding: 50px 6%;
+  }
+
+  .error-content {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .error-visual {
+    min-height: 190px;
+  }
+
+  .error-code {
+    font-size: clamp(120px, 35vw, 190px);
+    letter-spacing: -8px;
+  }
+
+  .error-icon {
+    right: 15%;
+    top: 0;
+    font-size: 40px;
+  }
+
+  .error-text p {
+    font-size: 15px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .error-buttons {
+    justify-content: center;
+  }
+
+  .error-footer {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .error-buttons {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .error-text h1 {
+    font-size: 38px;
+  }
+}

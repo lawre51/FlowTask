@@ -80,7 +80,9 @@ export class OrganizationListComponent {
       this.isCreating.set(false);
       this.createForm.reset();
     } catch (err: any) {
-      const key = err?.error?.message;
+      // 1) erreur d'un controller : err.error.message
+      // 2) sinon erreur du validator : err.error.errors.name.message
+      const key = err?.error?.message ?? err?.error?.errors?.name?.message;
       this.notificationService.error(
         key
           ? this.notificationService.translateError(key)
@@ -128,7 +130,9 @@ export class OrganizationListComponent {
       this.closeModal();
       this.isEditing.set(false);
     } catch (err: any) {
-      const key = err?.error?.message;
+      // 1) erreur d'un controller : err.error.message
+      // 2) sinon erreur du validator : err.error.errors.name.message
+      const key = err?.error?.message ?? err?.error?.errors?.name?.message;
       this.notificationService.error(
         key
           ? this.notificationService.translateError(key)

@@ -66,10 +66,7 @@ textarea {
 
 button {
   padding: 10px 20px;
-  /*background: linear-gradient(19deg, #354e72, dodgerblue, #354e72);*/
-  /*background: linear-gradient(80deg, rgb(1, 49, 88), rgb(134, 153, 167), rgb(1, 49, 88));*/
   background-color: white;
-  /*color: white;*/
   color: black;
   border: 1px solid black;
   border-radius: 50px;

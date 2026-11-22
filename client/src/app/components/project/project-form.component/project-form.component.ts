@@ -67,6 +67,16 @@ export class ProjectFormComponent implements OnInit {
   private originalMembers = signal<{ memberId: string; userId: string; role: string }[]>([]);
   private creatorMembershipId: string | null = null; // renvoyé par createProject, pour changer mon propre rôle après coup
 
+  // Retrouve la clé de traduction d'une erreur envoyée par le serveur
+  private errorKey(err: any): string | undefined {
+    const fields = err?.error?.errors;
+    // 1) erreur d'un controller : la clé est dans err.error.message
+    // 2) sinon erreur du validator : on prend le message de la première fiche
+    //    fields ? A : B       = si fields existe, A, sinon B
+    //    Object.values(fields) = la liste des fiches, sans les noms de champs
+    //    [0]                   = la première fiche de la liste (une seule erreur affichée)
+    return err?.error?.message ?? (fields ? (Object.values(fields)[0] as any)?.message : undefined);
+  }
 
   constructor() {
     this.organizationService.getMyOrganizations();// Déclenche myOrganization()
@@ -230,8 +240,9 @@ export class ProjectFormComponent implements OnInit {
         try {
           await this.projectService.updateProject(id, { name, notes });
         } catch (err: any) {
+          const key = this.errorKey(err);
           blockedChanges.push(
-            err.error?.message
+            key
               // le serveur a envoyé une clé : on la traduit
               ? this.notificationService.translateError(err.error.message)
               // sinon, texte par défaut déjà traduit
@@ -254,10 +265,11 @@ export class ProjectFormComponent implements OnInit {
               await this.projectService.changeMemberRole(id, before.memberId, m.role as 'manager' | 'contributeur');
             }
           } catch (err: any) {
+            const key = this.errorKey(err); //appelle fonction
             blockedChanges.push(
-              err.error?.message
+              key
                 // le serveur a envoyé une clé : on la traduit
-                ? this.notificationService.translateError(err.error.message)
+                ? this.notificationService.translateError(key)
                 // sinon, texte par défaut déjà traduit
                 : this.transloco.translate('projectForm.messages.addOrRoleRefused')
             );
@@ -289,11 +301,12 @@ export class ProjectFormComponent implements OnInit {
           try {
             await this.projectService.changeMemberRole(id, originalMe.memberId, myEntry.role as 'manager' | 'contributeur');
           } catch (err: any) {
+            const key = this.errorKey(err);
             // Refus (ex: dernier manager) : rejoint la liste au lieu d'écraser les avertissements déjà collectés ci-dessus.
             blockedChanges.push(
-              err.error?.message
+              key
                 // le serveur a envoyé une clé : on la traduit
-                ? this.notificationService.translateError(err.error.message)
+                ? this.notificationService.translateError(key)
                 // sinon, texte par défaut déjà traduit
                 : this.transloco.translate('projectForm.messages.myRoleRefused')
             );
@@ -329,7 +342,7 @@ export class ProjectFormComponent implements OnInit {
       this.router.navigate(['/project_list']);
     } catch (err: any) {
       // Le serveur envoie une clé : on la traduit ; sinon texte par défaut
-      const key = err.error?.message;
+      const key = this.errorKey(err);
       this.notificationService.error(
         key
           ? this.notificationService.translateError(key)

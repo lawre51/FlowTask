@@ -11,7 +11,7 @@ import { TranslocoPipe, provideTranslocoScope  } from '@jsverse/transloco';
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, NgOptimizedImage, RouterLink, TranslocoPipe],
-  providers: [provideTranslocoScope('home','about')],
+  providers: [provideTranslocoScope('home')],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
@@ -29,7 +29,7 @@ export class HomeComponent implements OnInit {
 
   btnName = computed(() => {
     //return this.projects() && this.projects()!.length > 0 ? "Voir mes projets" : "Créer mon premier projet"
-    return this.projects() && this.projects()!.length > 0 ? 'home.buttonProject.view' : 'home.buttonProject.create'
+    return this.projects() && this.projects()!.length > 0 ? 'home.hero.buttonProject.view' : 'home.hero.buttonProject.create'
   });
 
   ngOnInit() {

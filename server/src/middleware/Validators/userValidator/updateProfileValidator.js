@@ -15,12 +15,29 @@ const updateProfileValidator = (req, res, next) => {
   delete req.body.isDeleted;
   delete req.body.deletedAt;
 
+  // ("sometimes" = champ envoyé mais vide : même phrase que "obligatoire")
+  const messages = {
+    'firstname.sometimes': 'errors.validators.firstnameRequired',
+    'firstname.string': 'errors.validators.firstnameInvalid',
+    'firstname.minLength': 'errors.validators.firstnameTooShort',
+    'firstname.maxLength': 'errors.validators.firstnameTooLong',
+    'lastname.sometimes': 'errors.validators.lastnameRequired',
+    'lastname.string': 'errors.validators.lastnameInvalid',
+    'lastname.minLength': 'errors.validators.lastnameTooShort',
+    'lastname.maxLength': 'errors.validators.lastnameTooLong',
+    'email.sometimes': 'errors.validators.emailRequired',
+    'email.email': 'errors.validators.emailInvalid',
+    'email.maxLength': 'errors.validators.emailTooLong',
+    'function.sometimes': 'errors.validators.functionRequired',
+    'function.string': 'errors.validators.functionInvalid',
+    'function.maxLength': 'errors.validators.functionTooLong',
+  };
+
   const formIsValid = new Validator(req.body, {
     firstname: 'sometimes|string|minLength:2|maxLength:50',
     lastname: 'sometimes|string|minLength:2|maxLength:50',
     email: 'sometimes|email|maxLength:100',
-    function: 'sometimes|string|maxLength:100',
-  });
+    function: 'sometimes|string|maxLength:100',}, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {

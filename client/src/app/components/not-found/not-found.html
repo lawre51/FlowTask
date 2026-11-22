@@ -1,0 +1,45 @@
+
+<main class="error-page">
+  <section class="error-content">
+
+    <div class="error-visual">
+      <div class="error-glow"></div>
+      <span class="error-code">404</span>
+      <div class="error-icon">⌁</div>
+    </div>
+
+    <div class="error-text">
+      <span class="error-label">OUPS ! UNE ERREUR EST SURVENUE</span>
+
+      <h1>
+        Cette page est
+        <span>introuvable. </span>
+      </h1>
+
+      <p>
+        La page que vous recherchez n'existe pas,
+        a été déplacée ou son adresse a changé.
+        Pas d'inquiétude, vous pouvez retrouver
+        votre chemin en quelques secondes.
+      </p>
+
+      <div class="error-buttons">
+        <a routerLink="/" class="btn btn-primary">
+          <span>←</span> Retour à l'accueil
+        </a>
+
+        <button class="btn btn-secondary"
+                type="button"
+                (click)="history.back()">
+          Page précédente
+        </button>
+      </div>
+
+      <div class="error-footer">
+        <span class="footer-dot"></span>
+        Merci de votre visite !
+      </div>
+    </div>
+
+  </section>
+</main>

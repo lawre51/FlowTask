@@ -15,6 +15,9 @@ import { MessageForm } from './components/message/message-form';
 import { MessagesListComponent } from './components/message/messages-list';
 import { AboutComponent } from './components/about/about';
 import { TasksScheduled } from './components/tasks-scheduled/tasks-scheduled';
+import { NotFoundComponent } from './components/not-found/not-found';
+import { MaintenanceComponent } from './components/maintenance/maintenance';
+import { LegalNoticeComponent } from './components/legal-notice/legal-notice';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -56,4 +59,8 @@ export const routes: Routes = [
     loadComponent: () => import('./components/faq/faq').then(m => m.FaqComponent),
   },
   { path: 'about', component: AboutComponent },
+
+  {path: '404', component: NotFoundComponent },
+  {path: 'maintenance', component: MaintenanceComponent },
+  {path: 'legal-notice', component: LegalNoticeComponent },
 ];

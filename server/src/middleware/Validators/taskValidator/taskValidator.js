@@ -6,6 +6,39 @@ const TASK_TYPES = ['tâche', 'bug', 'amélioration', 'depoiement', 'relance', '
 const TASK_PRIORITIES = ['high', 'medium', 'low'];
 const TASK_STATUSES = ['to do', 'in progress', 'completed', 'on hold'];
 
+// Messages d'erreur communs aux trois validators (création, modification, déplacement)
+const messages = {
+  'name.required': 'errors.validators.nameRequired',
+  'name.sometimes': 'errors.validators.nameRequired',
+  'name.string': 'errors.validators.nameString',
+  'name.minLength': 'errors.validators.nameTooShort',
+  'name.maxLength': 'errors.validators.taskNameTooLong',
+  'type.required': 'errors.validators.typeRequired',
+  'type.sometimes': 'errors.validators.typeRequired',
+  'type.in': 'errors.validators.typeInvalid',
+  'priority.required': 'errors.validators.priorityRequired',
+  'priority.sometimes': 'errors.validators.priorityRequired',
+  'priority.in': 'errors.validators.priorityInvalid',
+  'status.required': 'errors.validators.statusRequired',
+  'status.sometimes': 'errors.validators.statusRequired',
+  'status.in': 'errors.validators.statusInvalid',
+  'assigned.sometimes': 'errors.validators.assignedInvalid',
+  'assigned.string': 'errors.validators.assignedInvalid',
+  'startAt.required': 'errors.validators.startAtRequired',
+  'dueAt.required': 'errors.validators.dueAtRequired',
+  'duration.sometimes': 'errors.validators.durationNumeric',
+  'duration.numeric': 'errors.validators.durationNumeric',
+  'progress.sometimes': 'errors.validators.progressInvalid',
+  'progress.integer': 'errors.validators.progressInvalid',
+  'progress.between': 'errors.validators.progressInvalid',
+  'notes.sometimes': 'errors.validators.notesRequired',
+  'notes.string': 'errors.validators.notesString',
+  'notes.maxLength': 'errors.validators.taskNotesTooLong',
+  'recurrence.frequency.in': 'errors.validators.frequencyInvalid',
+  'prevTaskId.string': 'errors.validators.taskIdInvalid',
+  'nextTaskId.string': 'errors.validators.taskIdInvalid',
+};
+
 const createTaskValidator = (req, res, next) => {
   if (req.body && typeof req.body === 'object') {
     req.body = sanitizeInput(req.body);
@@ -34,7 +67,7 @@ const createTaskValidator = (req, res, next) => {
     // Optionnel : absent si la tâche n'est pas récurrente
     'recurrence.frequency': 'in:daily,weekly,monthly,yearly',
    // 'recurrence.endDate': 'isValidDate', // même règle maison que dueAt/startAt — le rule "date" natif rejette l'ISO
-  });
+  }, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {
@@ -93,7 +126,7 @@ const moveTaskValidator = (req, res, next) => {
     status: `required|in:${TASK_STATUSES.join(',')}`,
     prevTaskId: 'nullable|string',
     nextTaskId: 'nullable|string',
-  });
+  }, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {

@@ -1,17 +1,23 @@
 .sidebar {
-  position:absolute;
-  top: 0; /*100px;*/
-  left:0; /* max(0px, calc((100vw - 1600px) / 2));*/
-  height: calc(100vh - 85px);
+  position:fixed;
+  top: var(--header-height, 85px); /*--header-height =  variable calculée dans app.ts  */
+  left: max(0px, calc((100vw - 1600px) / 2));
+  height: calc(100vh - var(--header-height));
   width: 320px;
   z-index: 100;
   background-color: rgb(255, 255, 255, 0.7);
-  background: linear-gradient(100deg, rgba(100, 65, 220, 0.2), #090a13);
-  backdrop-filter: blur(4px);
+  background: linear-gradient(
+    0deg,
+    rgba(100, 65, 220, 0.7) 0%,
+    rgba(100, 65, 220, 0.7) 15%,
+    /* #090a13 45%*/
+    rgba(9, 10, 19, 1)
+  );
+  backdrop-filter: blur(6px);
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
   transition: width 0.3s ease;
   overflow: hidden hidden;
-  overflow: visible;
+  /*overflow: visible;*/
 }
 
 .sidebar.closed {

@@ -10,10 +10,18 @@ const resetPasswordValidator = (req, res, next) => {
   delete req.body.role;
   delete req.body.resetPasswordExpires;//un client ne doit jamais pouvoir fixer lui-même la date d'expiration.
 
+  // Messages d'erreur : à gauche le cas, à droite la clé de traduction
+  const messages = {
+    'token.required': 'errors.validators.tokenInvalid', // lien sans token
+    'token.string': 'errors.validators.tokenInvalid',   // token pas du texte
+    'password.required': 'errors.validators.passwordRequired',
+    'password.string': 'errors.validators.passwordRequired',
+    'password.minLength': 'errors.validators.passwordTooShort',
+  };
+
   const formIsValid = new Validator(req.body, {
     token: 'required|string',
-    password: 'required|string|minLength:8',
-  });
+    password: 'required|string|minLength:8',}, messages);
 
   formIsValid.check().then((matched) => {
     // MODIF : on part des erreurs de node-input-validator (ou d'un objet vide si tout est OK)

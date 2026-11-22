@@ -28,7 +28,7 @@
   }
 
   .sidebar {
-    top: 70px;
-    height: calc(100dvh - 70px);
+    /*top: 70px;
+    height: calc(100dvh - 70px);*/
   }
 }

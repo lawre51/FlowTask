@@ -95,12 +95,14 @@ export class OrganizationMembersComponent implements OnInit {
       this.notificationService.success(this.transloco.translate('organizationMembers.messages.invited'));
       this.inviteForm.reset();
     } catch (err: any) {
-      const key = err?.error?.message;
+      // 1) erreur d'un controller : err.error.message
+      // 2) sinon erreur du validator : err.error.errors.email.message
+      const key = err?.error?.message ?? err?.error?.errors?.email?.message;
       this.notificationService.error(
         key
-            ? this.notificationService.translateError(key, err.error.params)
-            : this.transloco.translate('organizationMembers.messages.inviteError')
-        );
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('organizationMembers.messages.inviteError')
+      );
     }
   }
 
@@ -136,7 +138,9 @@ export class OrganizationMembersComponent implements OnInit {
       this.notificationService.success(this.transloco.translate('organizationMembers.messages.roleUpdated'));
       this.closeModal();
     } catch (err: any) {
-      const key = err?.error?.message;
+      // 1) erreur d'un controller : err.error.message
+      // 2) sinon erreur du validator : err.error.errors.role.message
+      const key = err?.error?.message ?? err?.error?.errors?.role?.message;
       this.notificationService.error(
         key
           ? this.notificationService.translateError(key)
@@ -144,7 +148,6 @@ export class OrganizationMembersComponent implements OnInit {
       );
     }
   }
-
 
 }
 

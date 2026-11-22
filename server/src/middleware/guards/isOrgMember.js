@@ -9,7 +9,7 @@ const isOrgMember = async (req, res, next) => {
     const orgId = req.params.orgId || req.body.orgId;
 
     if (!orgId) {
-      return res.status(400).json({ message: "orgId manquant." });
+            return res.status(400).json({ message: 'errors.guards.orgIdMissing' }); 
     }
 
     const membership = await Membership.findOne({
@@ -19,7 +19,7 @@ const isOrgMember = async (req, res, next) => {
 
     if (!membership) {
       return res.status(403).json({
-        message: "Accès interdit : vous n'appartenez pas à cette organisation."
+        message: 'errors.guards.orgMemberRequired' 
       });
     }
 

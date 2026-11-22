@@ -11,9 +11,15 @@ const inviteValidator = (req, res, next) => {
   delete req.body.invitedBy;
   delete req.body.orgId;
 
+  // Messages d'erreur : on donne une CLÉ de traduction par règle
+  // (le front la traduira avec fr.json / en.json)
+  const messages = {
+    'email.required': 'errors.validators.emailRequired',
+    'email.email': 'errors.validators.emailInvalid',
+  };
+
   const formIsValid = new Validator(req.body, {
-    email: 'required|email',
-  });
+    email: 'required|email',}, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {

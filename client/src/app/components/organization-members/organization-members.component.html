@@ -79,7 +79,7 @@ content="headersMain.organizationMembers.content">
           </select>
         </div>
         <div class="modal-actions">
-          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-primary">{{ 'organizationMembers.actions.detail' | transloco}}</button>
+          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-edit">{{ 'organizationMembers.actions.confirm' | transloco}}</button>
           <button (click)="revoke(selMember._id)" class="btn btn-danger">{{ 'organizationMembers.actions.revoke' | transloco}}</button>
         </div>
       </div>

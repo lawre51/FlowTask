@@ -11,8 +11,8 @@ import { DatePipe } from '@angular/common';
 import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { AuthService } from '../../services/auth.service';
-import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
-
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { NotificationService } from '../../services/NotificationService';
 
 @Component({
   selector: 'app-kanban',
@@ -28,6 +28,8 @@ export class KanbanComponent {
   private route = inject(ActivatedRoute);
   private dialog = inject(Dialog);
   private authService = inject(AuthService); // Sert à donner l'id de l'utilisateur à getAllTasks
+  private notificationService = inject(NotificationService); // affiche l'erreur à l'écran
+  private transloco = inject(TranslocoService);              // traduit le texte de secours
 
   public projectId: string | null = null;
 
@@ -139,7 +141,22 @@ export class KanbanComponent {
     const prevTask = targetList[event.currentIndex - 1] ?? null;
     const nextTask = targetList[event.currentIndex + 1] ?? null;
 
-    await this.taskService.moveTask(task._id, targetStatus, prevTask ? prevTask._id : null, nextTask ? nextTask._id : null);
+    try{
+      await this.taskService.moveTask(task._id, targetStatus, prevTask ? prevTask._id : null, nextTask ? nextTask._id : null);
+    } catch (err: any) {
+      // Première fiche d'erreur du validator ({} si l'erreur vient d'un controller)
+      const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
+      // 1) clé d'un controller, 2) sinon clé du validator
+      const key = err?.error?.message ?? validatorError?.message;
+      // clé trouvée : on la traduit, sinon texte de secours
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('kanban.messages.moveError')
+      );
+      this.taskService.reloadMyTasks(); // remet la carte à sa place d'origine
+    }
+
   }
 
 

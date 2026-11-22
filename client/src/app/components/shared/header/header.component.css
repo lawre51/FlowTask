@@ -91,6 +91,11 @@
   gap: 15px;
 }
 
+.menu .btn-group .btn,
+.menu .btn-group a {
+  white-space: nowrap;
+}
+
 .menu .btn-group .btn {
   padding: 11px 23px;
   border: none;
@@ -233,7 +238,8 @@
 @media screen and (max-width: 576px) {
 
   .menu{
-    height:100px;
+    /*height:100px;*/
+    /*min-height: 60px;*/
   }
 
  }

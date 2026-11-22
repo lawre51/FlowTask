@@ -1,0 +1,155 @@
+
+:host {
+  display: block;
+  z-index: 1;
+  background: transparent;
+
+  /* Permet au composant de grandir pour occuper
+     l'espace disponible dans .layout et de rétrécir
+     si cet espace diminue. */
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.legal-page {
+  position: relative;
+  width: 100%;
+  max-width: 1600px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  min-height: 40vh;
+  padding: 70px 7%;
+
+  display: flex;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      ellipse at 80% 10%,
+      rgba(100, 65, 220, .20),
+      transparent 45%
+    ),
+    #090a13;
+}
+
+.legal-content {
+  width: 100%;
+  max-width: 1000px;
+  box-sizing: border-box;
+}
+
+.legal-header {
+  margin-bottom: 55px;
+}
+
+.legal-label {
+  display: inline-block;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 20px;
+}
+
+.legal-header h1 {
+  font-size: clamp(38px, 5vw, 65px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+  font-weight: 800;
+  color: #a4a4bb;
+  margin: 0 0 20px;
+}
+
+.legal-header h1 span {
+  background: linear-gradient(100deg, #a78bfa, #7048ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.legal-header p {
+  color: #a4a4bb;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.legal-section {
+  padding: 30px 0;
+  border-bottom: 1px solid rgba(167, 139, 250, .15);
+}
+
+.legal-section h2 {
+  color: #a78bfa;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+.legal-section p,
+.legal-section li {
+  color: #a4a4bb;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.legal-section p {
+  margin: 0 0 15px;
+}
+
+.legal-section ul {
+  padding-left: 20px;
+}
+
+.legal-section li {
+  margin-bottom: 8px;
+}
+
+.legal-section strong {
+  color: #c5c2d9;
+}
+
+.legal-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 35px;
+  color: #77758d;
+  font-size: 13px;
+}
+
+.footer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  box-shadow: 0 0 12px #8b5cf6;
+}
+
+@media (max-width: 768px) {
+  .legal-page {
+    padding: 50px 6%;
+  }
+
+  .legal-header {
+    margin-bottom: 35px;
+  }
+
+  .legal-section {
+    padding: 25px 0;
+  }
+
+  .legal-section h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .legal-header h1 {
+    font-size: 38px;
+  }
+
+  .legal-section p,
+  .legal-section li {
+    font-size: 14px;
+  }
+}

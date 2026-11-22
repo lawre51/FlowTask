@@ -153,7 +153,8 @@ export class MessageForm implements OnInit {
       // un nouveau message garde le comportement existant.
       this.router.navigate([''])
     } catch (err: any) {
-      const key = err.error?.message;
+       const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
+       const key = err?.error?.message ?? validatorError?.message;
       this.notificationService.error(
         key
           ? this.notificationService.translateError(key)

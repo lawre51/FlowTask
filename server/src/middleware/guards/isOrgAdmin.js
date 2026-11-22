@@ -7,7 +7,7 @@ const isOrgAdmin = async (req, res, next) => {
     const orgId = req.params.orgId || req.body.orgId;
 
     if (!orgId) {
-      return res.status(400).json({ message: "orgId manquant." });
+        return res.status(400).json({ message: 'errors.guards.orgIdMissing' });
     }
 
     const membership = await Membership.findOne({
@@ -17,8 +17,8 @@ const isOrgAdmin = async (req, res, next) => {
     });
 
     if (!membership) {
-      return res.status(403).json({
-        message: "Accès interdit : droits administrateur requis sur cette organisation."
+            return res.status(403).json({
+        message: 'errors.guards.orgAdminRequired' 
       });
     }
 

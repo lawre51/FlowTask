@@ -133,9 +133,12 @@ export class SignupFormComponent implements OnInit {
 
       //Pour les vraies erreurs du backend
       if (status === 'error' && this.isInvitationMode) {
-        const message = (this.invitationService.invitationError() as any)?.error?.message
-          ?? this.transloco.translate('signup.messages.invitationInvalid');
-        this.notificationService.error(message);
+        const key = (this.invitationService.invitationError() as any)?.error?.message;
+        this.notificationService.error(
+          key
+            ? this.notificationService.translateError(key)
+            : this.transloco.translate('signup.messages.invitationInvalid')
+        );
         this.router.navigate(['/users/signup']);
         return;
       }
@@ -235,7 +238,9 @@ export class SignupFormComponent implements OnInit {
         this.notificationService.success(this.transloco.translate('signup.messages.updated'));
         this.router.navigate(['/']);
       } catch (err: any) {
-        const key = err?.error?.message;
+         // Première fiche d'erreur du validator ({} si l'erreur vient d'un controller)
+        const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
+        const key = err?.error?.message ?? validatorError?.message;
         this.notificationService.error(
           key
             ? this.notificationService.translateError(key)
@@ -258,7 +263,10 @@ export class SignupFormComponent implements OnInit {
         this.notificationService.success(this.transloco.translate('signup.messages.created'));
         this.router.navigate(['/']);
       } catch (err: any) {
-        const key = err?.error?.message;
+        //Prend le première erreur possible du validator ou {}
+        const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
+        //erreur du validator ou controller
+        const key = err?.error?.message ?? validatorError?.message;
         this.notificationService.error(
           key
             ? this.notificationService.translateError(key)
@@ -296,11 +304,11 @@ export class SignupFormComponent implements OnInit {
       this.router.navigate(['/']);
     } catch (err: any) {
       const key = err?.error?.message;
-        this.notificationService.error(
-          key
-            ? this.notificationService.translateError(key)
-            : this.transloco.translate('signup.messages.joinError')
-        );
+      this.notificationService.error(
+        key
+          ? this.notificationService.translateError(key)
+          : this.transloco.translate('signup.messages.joinError')
+      );
     }
   }
 

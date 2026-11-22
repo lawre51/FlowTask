@@ -24,18 +24,13 @@ th {
   padding: 0 10px;
 }
 
-.btn-send {
+
+/*Modale*/
+.btn-danger, .btn-edit {
+  padding: 10px;
   width: 100%;
 }
 
-.btn-primary{
-  width: 100px;
-}
-
-/*Modale*/
-.btn-danger {
-  padding: 10px;
-}
 
 .modal-actions {
   margin-top: 30px;
@@ -79,11 +74,7 @@ th {
     font-size: 0.7rem;
   }
 
-  .btn-send {
-    font-size: 0.7rem;
-  }
-
-  .btn-primary,
+  .btn-edit,
   .btn-danger {
     width: 60%;
     margin: 0 auto;
@@ -102,7 +93,7 @@ th {
     padding: 6px;
   }
 
-  .btn-primary {
+  .btn-edit {
     padding: 8px;
   }
 

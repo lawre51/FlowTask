@@ -44,7 +44,9 @@ export class ForgotPasswordComponent {
       setTimeout(() => this.router.navigate(['/users/signin']), 4000);
     } catch (err: any) {
       this.isLoading = false;
-      const key = err.error?.message;
+      // 1) erreur d'un controller : err.error.message
+      // 2) sinon erreur du validator : err.error.errors.email.message
+      const key = err.error?.message ?? err.error?.errors?.email?.message;
       this.notification.error(
         key
           ? this.notification.translateError(key)
