@@ -28,7 +28,7 @@ const fileFilter = (req, file, cb) => {
   if (['image/jpeg', 'image/png'].includes(file.mimetype)) {
     cb(null, true);
   } else {
-    const error = new Error('Format non supporté. Uniquement JPG et PNG.');
+        const error = new Error('errors.upload.unsupportedFormat');
     error.status = 400; // permet au gestionnaire d'erreurs dans index.js de renvoyer un 400 avec ce message
     cb(error, false);
   }

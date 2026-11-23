@@ -297,7 +297,25 @@
       "authRequired": "Accès non autorisé : veuillez vous connecter.",
       "orgIdMissing": "Identifiant d'organisation manquant.",
       "orgAdminRequired": "Accès interdit : droits administrateur requis sur cette organisation.",
-      "orgMemberRequired": "Accès interdit : vous n'appartenez pas à cette organisation."
+      "orgMemberRequired": "Accès interdit : vous n'appartenez pas à cette organisation.",
+      "projectIdMissing": "Identifiant de projet manquant.",
+      "projectManagerRequired": "Accès interdit : droits de manager requis sur ce projet.",
+      "projectMemberRequired": "Accès interdit : vous n'êtes pas membre de ce projet.",
+      "selfOnly": "Accès refusé.",
+      "messageIdInvalid": "Identifiant de message invalide.",
+      "messageNotFound": "Message introuvable.",
+      "messageSenderOnly": "Seul l'auteur du message peut effectuer cette action.",
+      "messageReceiverOnly": "Vous n'êtes pas destinataire de ce message.",
+      "messageParticipantOnly": "Vous n'êtes pas autorisé à consulter cette discussion.",
+      "taskIdInvalid": "Identifiant de tâche invalide.",
+      "taskNotFound": "Tâche introuvable.",
+      "taskParticipantOnly": "Vous n'êtes pas autorisé à agir sur cette tâche.",
+      "projectMemberRemoved": "Vous n'êtes plus membre de ce projet.",
+      "taskAssigneeOnly": "Seul l'utilisateur assigné peut déplacer cette tâche.",
+      "taskManagerOnly": "Seul un manager du projet peut approuver une tâche."
+    },
+    "upload": {
+      "unsupportedFormat": "Format non supporté. Uniquement JPG et PNG."
     }
   },
   "success": {

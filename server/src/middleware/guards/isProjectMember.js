@@ -5,11 +5,11 @@ const ProjectMember = require('../../models/projectMember.model');
 
 const isProjectMember = async (req, res, next) => {
   try {
-    
+
     const projectId = req.params.id;
 
     if (!projectId) {
-      return res.status(400).json({ message: "projectId manquant." });
+      return res.status(400).json({ message: 'errors.guards.projectIdMissing' });
     }
 
     const membership = await ProjectMember.findOne({
@@ -20,7 +20,7 @@ const isProjectMember = async (req, res, next) => {
 
     if (!membership) {
       return res.status(403).json({
-        message: "Accès interdit : vous n'êtes pas membre de ce projet."
+        message: 'errors.guards.projectMemberRequired'
       });
     }
 

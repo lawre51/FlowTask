@@ -11,13 +11,13 @@ const Message = require('../../models/message.model');
 
 async function loadMessage(messageId) {
   if (!mongoose.Types.ObjectId.isValid(messageId)) {
-    const err = new Error('Identifiant de message invalide.');
+    const err = new Error('errors.guards.messageIdInvalid');
     err.status = 400;
     throw err;
   }
   const message = await Message.findById(messageId);
   if (!message) {
-    const err = new Error('Message introuvable.');
+    const err = new Error('errors.guards.messageNotFound');
     err.status = 404;
     throw err;
   }
@@ -33,7 +33,7 @@ exports.isMessageSender = async (req, res, next) => {
     const userId = req.user._id;
 
     if (message.sender.toString() !== userId.toString()) {
-      const err = new Error('Seul l\'auteur du message peut effectuer cette action.');
+      const err = new Error('errors.guards.messageSenderOnly');
       err.status = 403;
       throw err;
     }
@@ -55,7 +55,7 @@ exports.isMessageReceiver = async (req, res, next) => {
 
     const isReceiver = message.receivers.some(r => r.userId.toString() === userId.toString());
     if (!isReceiver) {
-      const err = new Error('Vous n\'êtes pas destinataire de ce message.');
+      const err = new Error('errors.guards.messageReceiverOnly');
       err.status = 403;
       throw err;
     }
@@ -81,7 +81,7 @@ exports.isMessageParticipant = async (req, res, next) => {
     const isReceiver = message.receivers.some(r => r.userId.toString() === userId.toString());
 
     if (!isSender && !isReceiver) {
-      const err = new Error('Vous n\'êtes pas autorisé à consulter cette discussion.');
+      const err = new Error('errors.guards.messageParticipantOnly');
       err.status = 403;
       throw err;
     }

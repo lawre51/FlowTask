@@ -8,7 +8,7 @@ const isProjectManager = async (req, res, next) => {
     const projectId = req.params.id || req.params.projectId;
 
     if (!projectId) {
-      return res.status(400).json({ message: "projectId manquant." });
+       return res.status(400).json({ message: 'errors.guards.projectIdMissing' }); 
     }
 
     const membership = await ProjectMember.findOne({
@@ -19,8 +19,8 @@ const isProjectManager = async (req, res, next) => {
     });
 
     if (!membership) {
-      return res.status(403).json({
-        message: "Accès interdit : droits de manager requis sur ce projet."
+            return res.status(403).json({
+        message: 'errors.guards.projectManagerRequired' 
       });
     }
 

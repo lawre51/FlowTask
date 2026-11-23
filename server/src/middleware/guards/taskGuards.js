@@ -14,14 +14,14 @@ const ProjectMember = require('../../models/projectMember.model');
 
 async function loadTask(taskId) {
   if (!mongoose.Types.ObjectId.isValid(taskId)) {
-    const err = new Error('Identifiant de tâche invalide.');
+    const err = new Error('errors.guards.taskIdInvalid');
     err.status = 400;
     throw err;
   }
 
   const task = await Task.findById(taskId);
   if (!task) {
-    const err = new Error('Tâche introuvable.');
+    const err = new Error('errors.guards.taskNotFound');
     err.status = 404;
     throw err;
   }
@@ -44,14 +44,14 @@ exports.isTaskParticipant = async (req, res, next) => {
     const isCreator = task.createdBy.toString() === userId.toString();
 
     if (!isAssigned && !isCreator) {
-      const err = new Error('Vous n\'êtes pas autorisé à agir sur cette tâche.');
+      const err = new Error('errors.guards.taskParticipantOnly');
       err.status = 403;
       throw err;
     }
 
     const membership = await ProjectMember.findOne({ userId, projectId: task.project, isRemoved: false });
     if (!membership) {
-      const err = new Error('Vous n\'êtes plus membre de ce projet.');
+      const err = new Error('errors.guards.projectMemberRemoved');
       err.status = 403;
       throw err;
     }
@@ -75,14 +75,14 @@ exports.isTaskAssignee = async (req, res, next) => {
     const userId = req.user._id;
 
     if (task.assigned.toString() !== userId.toString()) {
-      const err = new Error('Seul l\'utilisateur assigné peut déplacer cette tâche.');
+      const err = new Error('errors.guards.taskAssigneeOnly');
       err.status = 403;
       throw err;
     }
 
     const membership = await ProjectMember.findOne({ userId, projectId: task.project, isRemoved: false });
     if (!membership) {
-      const err = new Error('Vous n\'êtes plus membre de ce projet.');
+      const err = new Error('errors.guards.projectMemberRemoved');
       err.status = 403;
       throw err;
     }
@@ -107,7 +107,7 @@ exports.isTaskProjectManager = async (req, res, next) => {
 
     const membership = await ProjectMember.findOne({ userId, projectId: task.project, role: 'manager', isRemoved: false });
     if (!membership) {
-      const err = new Error('Seul un manager du projet peut approuver une tâche.');
+      const err = new Error('errors.guards.taskManagerOnly');
       err.status = 403;
       throw err;
     }

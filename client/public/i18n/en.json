@@ -297,7 +297,25 @@
       "authRequired": "Unauthorized: please sign in.",
       "orgIdMissing": "Organization ID is missing.",
       "orgAdminRequired": "Access denied: administrator rights are required for this organization.",
-      "orgMemberRequired": "Access denied: you do not belong to this organization."
+      "orgMemberRequired": "Access denied: you do not belong to this organization.",
+      "projectIdMissing": "Project ID is missing.",
+      "projectManagerRequired": "Access denied: manager rights are required for this project.",
+      "projectMemberRequired": "Access denied: you are not a member of this project.",
+      "selfOnly": "Access denied.",
+      "messageIdInvalid": "Invalid message ID.",
+      "messageNotFound": "Message not found.",
+      "messageSenderOnly": "Only the author of the message can perform this action.",
+      "messageReceiverOnly": "You are not a recipient of this message.",
+      "messageParticipantOnly": "You are not allowed to view this discussion.",
+      "taskIdInvalid": "Invalid task ID.",
+      "taskNotFound": "Task not found.",
+      "taskParticipantOnly": "You are not allowed to act on this task.",
+      "projectMemberRemoved": "You are no longer a member of this project.",
+      "taskAssigneeOnly": "Only the assigned user can move this task.",
+      "taskManagerOnly": "Only a project manager can approve a task."
+    },
+    "upload": {
+      "unsupportedFormat": "Unsupported format. Only JPG and PNG are allowed."
     }
   },
   "success": {
