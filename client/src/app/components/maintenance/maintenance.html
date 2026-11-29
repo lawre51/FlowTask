@@ -19,42 +19,38 @@
 
       <span class="maintenance-label">
         <span class="status-dot"></span>
-        INTERVENTION EN COURS
+        {{ 'maintenance.label' | transloco }}
       </span>
 
       <h1>
-        Nous revenons
-        <span>bientôt !</span>
+        {{ 'maintenance.titleLine1' | transloco }}
+        <span>{{ 'maintenance.titleLine2' | transloco }} </span>
       </h1>
 
       <p>
-        Notre application fait actuellement l'objet
-        d'une opération de maintenance afin de vous
-        proposer une meilleure expérience.
+        {{ 'maintenance.text1' | transloco }}
 
         <br><br>
 
-        Nous faisons notre maximum pour revenir
-        rapidement. Merci pour votre patience et
-        votre compréhension !
+        {{ 'maintenance.text2' | transloco }}
       </p>
 
       <div class="maintenance-status">
         <div class="status-icon">✓</div>
         <div>
-          <strong>Amélioration en cours</strong>
-          <small>Nous travaillons pour vous.</small>
+          <strong>{{ 'maintenance.statusTitle' | transloco }}</strong>
+          <small>{{ 'maintenance.statusText' | transloco }}</small>
         </div>
       </div>
 
       <div class="maintenance-buttons">
         <a routerLink="/" class="btn btn-primary">
-          Retour à l'accueil
+          {{ 'maintenance.backHome' | transloco }}
         </a>
       </div>
 
       <div class="maintenance-footer">
-        Merci de votre confiance.
+        {{ 'maintenance.footer' | transloco }}
       </div>
 
     </div>

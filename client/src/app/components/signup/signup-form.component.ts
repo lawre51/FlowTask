@@ -180,6 +180,11 @@ export class SignupFormComponent implements OnInit {
       this.userService.getUserById(this.userId);
     } else if (this.invitationToken) {
       this.isInvitationMode = true;
+      //On affiche le template dans la bonne langue selon que l'email d'invitation a été envoyé en fr ou en
+      const lang = this.route.snapshot.queryParamMap.get('lang');
+      if (lang === 'fr' || lang === 'en') {
+        this.transloco.setActiveLang(lang);
+      }
       this.invitationService.checkInvitation(this.invitationToken);
       this.userForm.get('password')?.setValidators([Validators.required, Validators.minLength(8), passwordComplexityValidator()]);
       this.userForm.get('confirmPassword')?.setValidators([Validators.required]);
@@ -238,7 +243,7 @@ export class SignupFormComponent implements OnInit {
         this.notificationService.success(this.transloco.translate('signup.messages.updated'));
         this.router.navigate(['/']);
       } catch (err: any) {
-         // Première fiche d'erreur du validator ({} si l'erreur vient d'un controller)
+        // Première fiche d'erreur du validator ({} si l'erreur vient d'un controller)
         const validatorError = Object.values(err?.error?.errors ?? {})[0] as any;
         const key = err?.error?.message ?? validatorError?.message;
         this.notificationService.error(
@@ -256,6 +261,7 @@ export class SignupFormComponent implements OnInit {
 
       // Fuseau horaire du navigateur (ex. 'Europe/Paris', 'America/New_York')
       formData.append('timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+      formData.append('lang', this.transloco.getActiveLang());
 
       try {
         const result = await this.userService.createUser(formData);

@@ -5,6 +5,8 @@ const Invitation = require('../models/invitation.model');
 const Organization = require('../models/organization.model');
 const User = require('../models/user.model');
 const Membership = require('../models/membership.model');
+//Le nom invitationTexts évite le conflit avec la variable invitation qui existe déjà dans createInvitation.
+const { invitation: invitationTexts } = require('../i18n/emails');
 
 const EXPIRATION_MS = 72 * 3600000; // 72h
 
@@ -40,18 +42,24 @@ const createInvitation = async (req, res) => {
       expiresAt: new Date(Date.now() + EXPIRATION_MS)
     });
 
-    const inviteUrl = `${process.env.CLIENT_URL}/users/accept-invitation/${token}`;
+    //On récupère la langue du client, et on appelle la fonction en lui passant un paramètre organisation.name
+    const lang = req.body.lang;
+    const fn = invitationTexts[lang] || invitationTexts.fr;
+    const t = fn(organization.name);
+
+    //const inviteUrl = `${process.env.CLIENT_URL}/users/accept-invitation/${token}`;
+    const inviteUrl = `${process.env.CLIENT_URL}/users/accept-invitation/${token}?lang=${lang === 'en' ? 'en' : 'fr'}`;
 
     // 2. Envoi de l'email
     try {
       await transporter.sendMail({
         from: process.env.EMAIL_USER,
         to: invitation.email,
-        subject: `Invitation à rejoindre ${organization.name} sur FlowTask`,
+        subject: t.subject,
         html: `
-          <h3>Vous êtes invité(e) à rejoindre ${organization.name}</h3>
-          <p>Cliquez sur le lien ci-dessous pour créer votre compte. Ce lien est valide 72 heures :</p>
-          <p><a href="${inviteUrl}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Rejoindre l'organisation</a></p>
+          <h3>${t.title}</h3>
+          <p>${t.text}</p>
+          <p><a href="${inviteUrl}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">${t.button}</a></p>
         `
       });
     } catch (mailError) {

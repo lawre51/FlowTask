@@ -62,7 +62,7 @@ mongoose.connect(process.env.MONGODB_URI)
   .catch((err) => console.log("Echec de connexion à MongoDB", err));
 // Démarrage du scheduler (tâches récurrentes)
 agenda.start()
-  .then(() => { 
+  .then(() => {
     console.log("Agenda démarré");
     //return scheduleRecurrenceJob()
     return scheduleRecurrenceJob(); // Planifie la répétition toutes les minutes
@@ -119,16 +119,21 @@ app.use((err, req, res, next) => {
   // Erreur de multer (ex : fichier trop gros)
   if (err instanceof multer.MulterError) {
     const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'Image trop volumineuse (2 Mo maximum).'
-      : "Erreur lors de l'envoi du fichier.";
+      ? 'errors.index.fileTooLarge'
+      : 'errors.index.uploadFailed';
     return res.status(400).json({ message });
+  }
+
+  //On envoie une erreur traductible si format json envoyé invalide
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'errors.index.invalidJson' });
   }
 
   // Autres erreurs : celles qui portent un status 4xx (ex : format refusé, JSON invalide) gardent leur message.
   // Les erreurs 500 sont tracées dans le terminal, mais leur détail n'est pas renvoyé au client.
   const status = err.status || 500;
   if (status >= 500) console.error(err);
-  res.status(status).json({ message: status < 500 ? err.message : 'Erreur serveur.' });
+  res.status(status).json({ message: status < 500 ? err.message : 'errors.index.serverError' });
 });
 
 app.listen(3000, () => console.log('Serveur démarré sur port 3000'));

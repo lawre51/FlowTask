@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { TranslocoService } from '@jsverse/transloco';
 
 export interface Invitation {
   _id: string;
@@ -17,6 +18,7 @@ export interface Invitation {
 @Injectable({ providedIn: 'root' })
 export class InvitationService {
   private http = inject(HttpClient);
+  private transloco = inject(TranslocoService);
   //private orgApiUrl = 'http://localhost:3000/api/organizations';
   //private inviteApiUrl = 'http://localhost:3000/api/invitations';
   //private orgApiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/organizations';
@@ -53,7 +55,7 @@ export class InvitationService {
   // 2. Envoyer une invitation (réservé à isOrgAdmin)
   async inviteMember(orgId: string, email: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<{ message: string }>(`${this.orgApiUrl}/${orgId}/invitations`, { email }, { withCredentials: true })
+      this.http.post<{ message: string }>(`${this.orgApiUrl}/${orgId}/invitations`, { email, lang: this.transloco.getActiveLang() }, { withCredentials: true })
     );
   }
 

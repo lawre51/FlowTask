@@ -28,7 +28,6 @@ const userSchema = new mongoose.Schema({
 },
 }, { timestamps: true });
 
-//userSchema.plugin(passportLocalMongoose, { usernameField: 'email' });
 
 // Couche 3, limitation des échecs par compte (enregistrée dans MongoDB, donc elle survit aux redémarrages)
 userSchema.plugin(passportLocalMongoose, {
@@ -36,6 +35,7 @@ userSchema.plugin(passportLocalMongoose, {
   limitAttempts: true,              // active le comptage des échecs (champs attempts et last ajoutés au schéma)
   maxAttempts: 10,                  // le compte est verrouillé après 10 échecs
   unlockInterval: 15 * 60 * 1000,   // déverrouillage automatique 15 min après le dernier essai
+  //Les clés d'erreur sont renvoyées par passport-local-mongoose, elles sont définie par la librairie
   errorMessages: {                  // messages en français (par défaut ils sont en anglais)
     AttemptTooSoonError: 'Compte temporairement verrouillé. Patientez quelques instants avant de réessayer.',
     TooManyAttemptsError: 'Compte verrouillé suite à trop de tentatives échouées. Réessayez dans 15 minutes.',

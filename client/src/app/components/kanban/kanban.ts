@@ -152,7 +152,7 @@ export class KanbanComponent {
       this.notificationService.error(
         key
           ? this.notificationService.translateError(key)
-          : this.transloco.translate('kanban.messages.moveError')
+          : this.transloco.translate('errors.validators.moveError')
       );
       this.taskService.reloadMyTasks(); // remet la carte à sa place d'origine
     }

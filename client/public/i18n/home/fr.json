@@ -23,15 +23,18 @@
     "title": "Ce que vous pouvez faire",
     "kanban": {
       "title": "Suivre vos tâches avec le Kanban",
-      "text": "Programmez, assignez et déplacez vos tâches d'une colonne à l'autre facilement."
+      "text": "Programmez, assignez et déplacez vos tâches d'une colonne à l'autre facilement.",
+      "imageAlt": "Tableau kanban avec les colonnes À faire, En cours, Terminé et En attente"
     },
     "planning": {
       "title": "Plannifiez simplement vos travaux",
-      "text": "Un calendrier interactif pour voir et modifier vos tâches d'un coup d'œil."
+      "text": "Un calendrier interactif pour voir et modifier vos tâches d'un coup d'œil.",
+      "imageAlt":  "Vue planning des tâches dans un calendrier"
     },
     "collaboration": {
       "title": "Collaborer et échanger avec vos équipes efficacement",
-      "text": "Invitez des collaborateurs, attribuez-leur des rôles et échangez par messages rattachés à un projet."
+      "text": "Invitez des collaborateurs, attribuez-leur des rôles et échangez par messages rattachés à un projet.",
+      "imageAlt": "Membres d'une équipe qui collaborent sur un projet"
     },
     "organizations": {
       "title": "Gérer vos organisations",

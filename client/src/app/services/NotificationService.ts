@@ -7,8 +7,10 @@ import { TranslocoService } from '@jsverse/transloco';
 export class NotificationService {
   private snackBar = inject(MatSnackBar);
   private transloco = inject(TranslocoService);
+
+
   success(message: string): void {
-    this.snackBar.open(message, 'Fermer', {
+    this.snackBar.open(message, this.transloco.translate('common.close'), {
       duration: 3000,
       panelClass: ['snackbar-success'],
       horizontalPosition: 'center',
@@ -17,7 +19,7 @@ export class NotificationService {
   }
 
   error(message: string): void {
-    this.snackBar.open(message, 'Fermer', {
+    this.snackBar.open(message, this.transloco.translate('common.close'), {
       duration: 4000,
       panelClass: ['snackbar-error'],
       horizontalPosition: 'center',

@@ -1,11 +1,11 @@
 {
   "common": {
     "loading": "Loading...",
+    "sessionChanged": "The signed-in account has changed: you are now signed in as {{ name }}.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
     "projectRoles": {
       "manager": "Manager",
-      "contributeur": "Contributor",
-      "sessionChanged": "The signed-in account has changed: you are now signed in as {{ name }}.",
-      "sessionExpired": "Your session has expired. Please sign in again."
+      "contributeur": "Contributor"
     },
     "untitled": "Untitled",
     "taskTypes": {
@@ -31,7 +31,8 @@
     },
     "project": "Project",
     "dateFormat": "MM/dd/yyyy",
-    "dateTimeFormat": "MM/dd/yyyy hh:mm a"
+    "dateTimeFormat": "MM/dd/yyyy hh:mm a",
+    "close": "Close"
   },
   "headersMain": {
     "organizationList": {
@@ -157,6 +158,7 @@
       "deleteConfirm": "Delete this task?"
     }
   },
+
   "BACKEND": "Traitement des réponses et erreurs du backend",
   "errors": {
     "server": {
@@ -232,9 +234,9 @@
         "soleManagerOfProject": "Not possible: this member is the only manager of the project \"{{ name }}\"."
       },
       "invitation": {
-        "sent": "Invitation sent.",
-        "alreadyMember": "You are already a member of this organization.",
-        "joined": "Organization joined successfully."
+        "emailSendFailed": "Failed to send the email.",
+        "alreadyJoined": "You have already joined this organization.",
+        "wrongAccount": "This invitation was sent to a different email address. Please sign out and sign back in using the correct account."
       }
     },
     "validators": {
@@ -316,6 +318,12 @@
     },
     "upload": {
       "unsupportedFormat": "Unsupported format. Only JPG and PNG are allowed."
+    },
+    "index":{
+      "fileTooLarge": "Image too large (2 MB maximum)",
+      "uploadFailed": "Error while uploading the file",
+      "serverError": "Server error",
+      "invalidJson": "Invalid data sent."
     }
   },
   "success": {

@@ -1,11 +1,11 @@
 {
   "common": {
     "loading": "Chargement...",
+    "sessionChanged": "Le compte connecté a changé : vous êtes maintenant connecté en tant que {{ name }}.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "projectRoles": {
       "manager": "Manager",
-      "contributeur": "Contributeur",
-      "sessionChanged": "Le compte connecté a changé : vous êtes maintenant connecté en tant que {{ name }}.",
-      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter."
+      "contributeur": "Contributeur"
     },
     "untitled": "Sans titre",
     "taskTypes": {
@@ -31,7 +31,8 @@
     },
     "project": "Projet",
     "dateFormat": "dd/MM/yyyy",
-    "dateTimeFormat": "dd/MM/yyyy HH:mm"
+    "dateTimeFormat": "dd/MM/yyyy HH:mm",
+    "close": "Fermer"
   },
   "headersMain": {
     "organizationList": {
@@ -157,6 +158,7 @@
       "deleteConfirm": "Supprimer cette tâche ?"
     }
   },
+
   "BACKEND": "Traitement des réponses et erreurs du backend",
   "errors": {
     "server": {
@@ -316,6 +318,12 @@
     },
     "upload": {
       "unsupportedFormat": "Format non supporté. Uniquement JPG et PNG."
+    },
+    "index": {
+      "fileTooLarge": "Image trop volumineuse (2 Mo maximum)",
+      "uploadFailed": "Erreur lors de l'envoi du fichier",
+      "serverError": "Erreur serveur",
+      "invalidJson": "Données envoyées invalides."
     }
   },
   "success": {

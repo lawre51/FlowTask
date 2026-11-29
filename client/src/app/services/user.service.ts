@@ -9,15 +9,17 @@ Puisqu'il faut une déconnexion/reconnexion après un update du profil, donc cur
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of, catchError, timeout } from 'rxjs';
+import { firstValueFrom, of, timeout } from 'rxjs';
 import { User } from '../models/user.model';
 import { environment } from '../../environments/environment';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserService {
   private http = inject(HttpClient);
+  private transloco = inject(TranslocoService);
   //private apiUrl = 'http://localhost:3000/api/users';
   //private apiUrl = 'https://0dxztn3r-3000.uks1.devtunnels.ms/api/users'
   private apiUrl = `${environment.apiUrl}/api/users`;
@@ -84,7 +86,8 @@ export class UserService {
   }
 
   // 3. Inscription (avec ou sans invitationToken)
-  async createUser(user: Partial<User> | FormData | { formData: FormData; invitationToken: string | null; }): Promise<{ user: User; organization: any }> {
+  //async createUser(user: Partial<User> | FormData | { formData: FormData; invitationToken: string | null; }): Promise<{ user: User; organization: any }> {
+  async createUser(user: FormData): Promise<{ user: User; organization: any }> {
     return firstValueFrom(
       this.http.post<{ user: User; organization: any }>(this.apiUrl, user, { withCredentials: true })
     );
@@ -107,7 +110,7 @@ export class UserService {
   // 6. Mot de passe oublié
   async forgotPassword(email: string): Promise<any> {
     return firstValueFrom(
-      this.http.post(`${this.apiUrl}/forgot-password`, { email }, { withCredentials: true })
+      this.http.post(`${this.apiUrl}/forgot-password`, { email, lang: this.transloco.getActiveLang() }, { withCredentials: true })
     );
   }
 

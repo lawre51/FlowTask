@@ -11,6 +11,8 @@ const Invitation = require('../models/invitation.model');
 const { deleteUserAccount } = require('../services/userDeletion.service');
 const { deleteAvatarFile } = require('../services/avatarFile.service');
 const { IANAZone } = require('luxon');
+//L'alias forgotPasswordTexts évite le conflit avec ta fonction forgotPassword
+const { forgotPassword: forgotPasswordTexts } = require('../i18n/emails');
 
 
 // Table de correspondance : nom de l'erreur passport -> clé de traduction.
@@ -27,8 +29,10 @@ const loginUser = async (req, res, next) => {
       passport.authenticate('local', (err, user, info) => {
         if (err) reject(err);
         if (!user) {
-          // On choisit la clé selon le nom de l'erreur ; sinon c'est un identifiant incorrect
-          // info.name est défini par passport-local-mongoose (TooManyAttemptsError, AttemptTooSoonError, etc.)
+          // En cas d'erreur, passport-local-mongoose renvoie un objet technique.
+          // info.name contient le nom de l'erreur (TooManyAttemptsError, AttemptTooSoonError, etc.).
+          // On utilise ce nom pour retrouver la clé de traduction correspondante.
+          // Si aucune correspondance n'existe, on renvoie la clé invalidCredentials.
           const authError = new Error(authErrorKeys[info?.name] ?? 'errors.controllers.user.invalidCredentials');
           authError.isAuthError = true; // sert à reconnaître cette erreur dans le catch
           reject(authError);
@@ -99,12 +103,11 @@ const logoutUser = (req, res) => {
 // CREATE avec transaction
 const createUser = async (req, res) => {
   try {
-    const { password, invitationToken, ...userData } = req.body;
-    //userData = {...req.body};
+    const { password, invitationToken, lang, ...userData } = req.body;
 
     //userData récupère le chemin relatif de l'image uploadée par Multer
     //Lors de l'exécution de const user = new User(userData);, 
-    // Mongoose enregistre automatiquement ce chemin dans la propriété avatar de ton modèle.
+    // Mongoose enregistre automatiquement ce chemin dans la propriété avatar du modèle.
     if (req.file) {
       userData.avatar = `avatar/${req.file.filename}`;
     } else {
@@ -150,7 +153,7 @@ const createUser = async (req, res) => {
         // Organisation personnelle créée automatiquement et silencieusement
         // (usage solo natif, sans étape manuelle côté user)
         organization = await Organization.create({
-          name: `Espace personnel de ${registeredUser.firstname}`,
+          name: lang === 'en' ? `Personal space of ${registeredUser.firstname}` : `Espace personnel de ${registeredUser.firstname}`,
           createdBy: registeredUser._id
         });
         await Membership.create({
@@ -335,18 +338,21 @@ const forgotPassword = async (req, res) => {
       }
     });
 
+    //On récupère la langue du body et on appelle forgotPasswordTexts du fichier i18n emails.js
+    const lang = req.body.lang === 'en' ? 'en' : 'fr';
+    const t = forgotPasswordTexts[lang];
 
     // 6. Préparation du contenu de l'email en HTML
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: user.email,
-      subject: 'Réinitialisation de votre mot de passe',
+      subject: t.subject,
       html: `
-        <h3>Demande de réinitialisation de mot de passe</h3>
-        <p>Vous recevez cet email car vous (ou quelqu'un d'autre) avez demandé la réinitialisation du mot de passe de votre compte.</p>
-        <p>Veuillez cliquer sur le lien ci-dessous pour finaliser le processus. Ce lien est valide pendant 1 heure :</p>
-        <p><a href="${process.env.CLIENT_URL}/change-password/${token}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
-        <p>Si vous n'avez pas demandé cela, veuillez ignorer cet email et votre mot de passe restera inchangé.</p>
+        <h3>${t.title}</h3>
+        <p>${t.intro}</p>
+        <p>${t.text}</p>
+        <p><a href="${process.env.CLIENT_URL}/change-password/${token}?lang=${lang}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">${t.button}</a></p>
+        <p>${t.ignore}</p>
       `
     };
 
