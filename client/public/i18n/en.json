@@ -158,17 +158,21 @@
       "deleteConfirm": "Delete this task?"
     }
   },
-
   "BACKEND": "Traitement des réponses et erreurs du backend",
   "errors": {
     "server": {
       "internal": "Server error."
     },
+    "captcha": {
+      "required": "Please complete the anti-bot check.",
+      "failed": "The anti-bot check failed. Please try again."
+    },
     "limiters": {
       "forgotPasswordEmail": "Too many reset requests for this address. Try again in an hour.",
       "forgotPasswordIp": "Too many reset requests. Try again in an hour.",
       "signupIp": "Too many sign-ups from this connection. Try again in an hour.",
-      "loginAttempts": "Too many login attempts. Try again in 15 minutes."
+      "loginAttempts": "Too many login attempts. Try again in 15 minutes.",
+      "contactIp": "Too many messages sent from this connection. Please try again in an hour."
     },
     "controllers": {
       "user": {
@@ -293,7 +297,10 @@
       "contentTooLong": "Message must not exceed 5000 characters.",
       "receiversRequired": "Choose at least one recipient.",
       "receiversInvalid": "The recipient list is not valid.",
-      "parentMessageInvalid": "The message you are replying to is not valid."
+      "parentMessageInvalid": "The message you are replying to is not valid.",
+      "subjectRequired": "Subject is required.",
+      "messageTooShort": "Message must be at least 10 characters.",
+      "messageTooLong": "Message must not exceed 3000 characters."
     },
     "guards": {
       "authRequired": "Unauthorized: please sign in.",
@@ -319,7 +326,7 @@
     "upload": {
       "unsupportedFormat": "Unsupported format. Only JPG and PNG are allowed."
     },
-    "index":{
+    "index": {
       "fileTooLarge": "Image too large (2 MB maximum)",
       "uploadFailed": "Error while uploading the file",
       "serverError": "Server error",
@@ -361,6 +368,9 @@
         "sent": "Invitation sent.",
         "alreadyMember": "You are already a member of this organization.",
         "joined": "Organization joined successfully."
+      },
+      "contact": {
+        "sent": "Your message has been sent."
       }
     }
   }

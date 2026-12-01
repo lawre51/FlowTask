@@ -82,7 +82,10 @@
     "button": "Go to the FAQ"
   },
   "contact": {
+    "label": "Contact & support",
+    "title": "Need help?",
     "imageAlt": "contact",
     "button": "CONTACT"
+
   }
 }

@@ -49,4 +49,13 @@ const signupLimiterByIp = rateLimit({
   handler: tooMany('inscription IP', 'errors.limiters.signupIp'),
 });
 
-module.exports = { forgotPasswordLimiterByEmail, forgotPasswordLimiterByIp, signupLimiterByIp };
+//Limite d'email contact par IP
+const contactLimiterByIp = rateLimit({
+  windowMs: ONE_HOUR,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: tooMany('contact IP', 'errors.limiters.contactIp'),
+});
+
+module.exports = { forgotPasswordLimiterByEmail, forgotPasswordLimiterByIp, signupLimiterByIp, contactLimiterByIp };

@@ -1,0 +1,149 @@
+<main class="container-main">
+
+    <div class="contact-header">
+      <span class="contact-label section-badge">
+        {{ 'contact.label' | transloco }}
+      </span>
+      <p>{{ 'contact.description' | transloco }}</p>
+    </div>
+
+    <div class="contact-grid">
+      <aside class="contact-info">
+        <div class="info-content">
+          <div class="info-heading">
+            <h2>{{ 'contact.infoTitle' | transloco }}</h2>
+          </div>
+          <p class="info-description">
+            {{ 'contact.infoText' | transloco }}
+          </p>
+          <div class="info-items">
+            <div class="info-item">
+              <div class="info-item-icon">✉</div>
+              <div>
+                <span>{{ 'contact.emailLabel' | transloco }}</span>
+                <a href="mailto:contact@flowtask.fr">
+                  contact@flowtask.fr
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </aside>
+
+      <div class="contact-form-container">
+        <div class="form-heading">
+          <p>{{ 'contact.formDescription' | transloco }}</p>
+        </div>
+
+        <form class="contact-form" [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="name">
+                {{ 'contact.name' | transloco }}
+              </label>
+              <input id="name" type="text" formControlName="name" [placeholder]="'contact.namePlaceholder' | transloco"
+                autocomplete="name" class="form-control" />
+              @if (contactForm.get('name')?.invalid && contactForm.get('name')?.touched) {
+              @if (contactForm.get('name')?.errors?.['required']) {
+              <small class="error">{{ 'contact.errors.nameRequired' | transloco }}</small>
+              }
+              @if (contactForm.get('name')?.errors?.['minlength']) {
+              <small class="error">{{ 'contact.errors.nameIsTooShort' | transloco }}</small>
+              }
+              @if (contactForm.get('name')?.errors?.['maxlength']) {
+              <small class="error">{{ 'contact.errors.nameIsTooLong' | transloco }}</small>
+              }
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="email">
+                {{ 'contact.email' | transloco }}
+              </label>
+              <input id="email" type="email" formControlName="email"
+                [placeholder]="'contact.emailPlaceholder' | transloco" autocomplete="email" class="form-control" />
+              @if (contactForm.get('email')?.invalid && contactForm.get('email')?.touched) {
+              @if (contactForm.get('email')?.errors?.['required']) {
+              <small class="error">{{ 'contact.errors.emailRequired' | transloco }}</small>
+              }
+              @if (contactForm.get('email')?.errors?.['email']) {
+              <small class="error">{{ 'contact.errors.emailInvalid' | transloco }}</small>
+              }
+              }
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="subject">
+              {{ 'contact.subject' | transloco }}
+            </label>
+            <select id="subject" formControlName="subject">
+              <option value="" disabled>
+                {{ 'contact.subjectPlaceholder' | transloco }}
+              </option>
+              <option value="general">
+                {{ 'contact.subjectGeneral' | transloco }}
+              </option>
+              <option value="support">
+                {{ 'contact.subjectSupport' | transloco }}
+              </option>
+              <option value="partnership">
+                {{ 'contact.subjectPartnership' | transloco }}
+              </option>
+              <option value="suggestion">
+                {{ 'contact.subjectSuggestion' | transloco }}
+              </option>
+              <option value="other">
+                {{ 'contact.subjectOther' | transloco }}
+              </option>
+            </select>
+            @if (contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched) {
+            @if (contactForm.get('subject')?.errors?.['required']) {
+            <small class="error">{{ 'contact.errors.subjectRequired' | transloco }}</small>
+            }
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="message">
+              {{ 'contact.message' | transloco }}
+            </label>
+            <textarea id="message" formControlName="message" rows="6"
+              [placeholder]="'contact.messagePlaceholder' | transloco">
+            </textarea>
+            @if (contactForm.get('message')?.invalid && contactForm.get('message')?.touched) {
+            @if (contactForm.get('message')?.errors?.['required']) {
+            <small class="error">{{ 'contact.errors.messageRequired' | transloco }}</small>
+            }
+            @if (contactForm.get('message')?.errors?.['minlength']) {
+            <small class="error">{{ 'contact.errors.messageIsTooShort' | transloco }}</small>
+            }
+            @if (contactForm.get('message')?.errors?.['maxlength']) {
+            <small class="error">{{ 'contact.errors.messageIsTooLong' | transloco }}</small>
+            }
+            }
+          </div>
+
+          <div id="turnstile-container"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="contactForm.invalid || isSubmitting || !turnstileToken()">
+              <span>
+                {{ (isSubmitting ? 'contact.sending' : 'contact.send') | transloco }}
+              </span>
+              <span class="btn-arrow">→</span>
+            </button>
+
+            <span class="form-security">
+              <span>✓</span>
+              {{ 'contact.privacy' | transloco }}
+            </span>
+          </div>
+
+        </form>
+      </div>
+    </div>
+</main>

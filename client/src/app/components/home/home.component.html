@@ -9,11 +9,11 @@
     </p>
     <div class="hero-buttons">
       @if (!user()) {
-        <a href="#inscription" class="btn btn-primary">
+      <a href="#inscription" class="btn btn-primary">
         {{'home.hero.button' | transloco }}
       </a>
       } @else {
-      <a (click)="viewProject()" class="btn btn-primary" >{{ btnName() | transloco}}</a>
+      <a (click)="viewProject()" class="btn btn-primary">{{ btnName() | transloco}}</a>
       }
 
       <a href="#fonctionnalites" class="btn btn-secondary">
@@ -118,7 +118,7 @@
   <section class="faq-banner-section ">
     <div class="faq-container">
       <div class="faq-content">
-        <span class="faq-badge">{{ 'home.faq.badge' | transloco }}</span>
+        <span class="section-badge">{{ 'home.faq.badge' | transloco }}</span>
         <h2>{{ 'home.faq.title' | transloco }}</h2>
         <p>
           {{ 'home.faq.text' | transloco }}
@@ -141,9 +141,33 @@
   </section>
   <hr>
 
-  <div class="contact">
-    <img ngSrc="images/contact.png" alt="{{ 'home.contact.imageAlt' | transloco }}" width="200" height="200">
-    <button class="btn ">{{ 'home.contact.button' | transloco }}</button>
-  </div>
+    <div class="contact">
+      <div class="header">
+        <span>{{ 'home.contact.title' | transloco }}</span>
+        <button routerLink="/contact"  >{{ 'home.contact.button' | transloco }}</button>
+      </div>
+      <div class="content">
+        <div class="itemOne">
+          <span class="contact-label section-badge">
+            {{ 'home.contact.label' | transloco }}
+          </span>
+          <img src="/avatar/Cyril.jpg" alt="Admin">
+          <span class="name">Cyril BEAUDRON</span>
+          <span class="function">Développeur Web</span>
+        </div>
+        <div class="itemTwo">
+          <div class="info-item">
+            <span class="info-item-icon">✉</span>
+            <a href="mailto:contact@flowtask.fr">
+              contact@flowtask.fr
+            </a>
+          </div>
+          <div class="locality">
+            <span class="info-item-icon" style="filter: grayscale(100%); opacity: 0.6;">📌</span>
+            <span>51100 REIMS</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
 </section>

@@ -158,17 +158,21 @@
       "deleteConfirm": "Supprimer cette tâche ?"
     }
   },
-
   "BACKEND": "Traitement des réponses et erreurs du backend",
   "errors": {
     "server": {
       "internal": "Erreur serveur."
     },
+    "captcha": {
+      "required": "Veuillez valider la vérification anti-robot.",
+      "failed": "La vérification anti-robot a échoué. Réessayez."
+    },
     "limiters": {
       "forgotPasswordEmail": "Trop de demandes de réinitialisation pour cette adresse. Réessayez dans une heure.",
       "forgotPasswordIp": "Trop de demandes de réinitialisation. Réessayez dans une heure.",
       "signupIp": "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure.",
-      "loginAttempts": "Trop de tentatives de connexion. Réessayez dans 15 minutes."
+      "loginAttempts": "Trop de tentatives de connexion. Réessayez dans 15 minutes.",
+      "contactIp": "Trop de messages envoyés depuis cette connexion. Réessayez dans une heure."
     },
     "controllers": {
       "user": {
@@ -293,7 +297,10 @@
       "contentTooLong": "Le message ne doit pas dépasser 5000 caractères.",
       "receiversRequired": "Choisissez au moins un destinataire.",
       "receiversInvalid": "La liste des destinataires n'est pas valide.",
-      "parentMessageInvalid": "Le message auquel vous répondez n'est pas valide."
+      "parentMessageInvalid": "Le message auquel vous répondez n'est pas valide.",
+      "subjectRequired": "Le sujet est obligatoire.",
+      "messageTooShort": "Le message doit contenir au moins 10 caractères.",
+      "messageTooLong": "Le message ne doit pas dépasser 3000 caractères."
     },
     "guards": {
       "authRequired": "Accès non autorisé : veuillez vous connecter.",
@@ -361,6 +368,9 @@
         "sent": "Invitation envoyée.",
         "alreadyMember": "Vous êtes déjà membre de cette organisation.",
         "joined": "Organisation rejointe avec succès."
+      },
+      "contact": {
+        "sent": "Votre message a bien été envoyé."
       }
     }
   }

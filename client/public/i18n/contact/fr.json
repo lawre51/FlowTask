@@ -1,0 +1,40 @@
+
+{
+    "label": "CONTACT & ASSISTANCE",
+    "description": "Une question, une suggestion ou besoin d'accompagnement ? Notre équipe est là pour vous aider.",
+    "infoTitle": "Restons en contact",
+    "infoText": "Nous sommes à votre écoute pour répondre à vos questions et vous accompagner dans l'utilisation de FLOWTASK.",
+    "emailLabel": "Adresse e-mail",
+
+    "formDescription": "Complétez le formulaire ci-dessous, nous reviendrons vers vous rapidement.",
+    "name": "Nom complet",
+    "namePlaceholder": "Votre nom",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "vous@exemple.com",
+    "subject": "Sujet de votre demande",
+    "subjectPlaceholder": "Sélectionnez un sujet",
+    "subjectGeneral": "Question générale",
+    "subjectSupport": "Assistance technique",
+    "subjectPartnership": "Partenariat",
+    "subjectSuggestion": "Suggestion d'amélioration",
+    "subjectOther": "Autre demande",
+    "message": "Votre message",
+    "messagePlaceholder": "Expliquez-nous comment nous pouvons vous aider...",
+    "send": "Envoyer le message",
+    "sending": "Envoi en cours...",
+    "privacy": "Vos informations restent confidentielles.",
+    "success": "Votre message a bien été envoyé. Merci pour votre confiance !",
+    "error": "Une erreur est survenue. Veuillez réessayer ultérieurement.",
+
+    "errors": {
+      "emailRequired": "L'email est obligatoire",
+      "emailInvalid": "L'email n'est pas valide",
+      "nameRequired": "Le nom est obligatoire",
+      "nameIsTooShort": "Votre nom doit comporter au moins deux caractères",
+      "nameIsTooLong": "Votre nom doit comporter moins de cent caractères",
+      "subjectRequired": "Le sujet est obligatoire",
+      "messageRequired": "Le message est obligatoire",
+      "messageIsTooShort": "Votre message doit comporter au moins dix caractères",
+      "messageIsTooLong": "Votre message doit comporter moins de trois milles caractères"
+    }
+}

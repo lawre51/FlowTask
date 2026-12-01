@@ -82,6 +82,8 @@
     "button": "Accéder à la FAQ"
   },
   "contact": {
+    "label": "Contact & assistance",
+    "title": "Besoin d'aide?",
     "imageAlt": "contact",
     "button": "CONTACT"
   }

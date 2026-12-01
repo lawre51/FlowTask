@@ -110,6 +110,8 @@ const taskRoutes = require('./routes/task.route');
 app.use('/api/tasks', taskRoutes);
 const messageRoutes = require('./routes/message.route');
 app.use('/api/messages', messageRoutes);
+const contactRoutes = require('./routes/contact.route');
+app.use('/api/contact', contactRoutes);
 
 // Gestionnaire d'erreurs global. Attrape les erreurs qui arrivent AVANT les contrôleurs
 // (multer, lecture du JSON...) et que les try/catch des contrôleurs ne voient jamais.

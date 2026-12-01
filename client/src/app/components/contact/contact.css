@@ -1,0 +1,77 @@
+.container-main {
+  margin-top: 40px;
+  padding: 20px 20px;
+}
+
+.contact-label {
+  font-weight: 800;
+}
+
+.contact-header p {
+  font-size: 1rem;
+  margin: 0;
+}
+
+
+.info-heading h2 {
+  color: grey;
+}
+
+.info-items {
+  border: 1px solid rgb(180, 180, 180, 0.5);
+  padding: 5px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.field-error {
+  color: #f87171;
+  font-size: 12px;
+  margin-top: -3px;
+}
+
+.form-group input.ng-invalid.ng-touched,
+.form-group select.ng-invalid.ng-touched,
+.form-group textarea.ng-invalid.ng-touched {
+  border-color: #f87171;
+}
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container-main {
+    width: 95%;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+}
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) {}
