@@ -64,9 +64,7 @@ mongoose.connect(process.env.MONGODB_URI)
 agenda.start()
   .then(() => {
     console.log("Agenda démarré");
-    //return scheduleRecurrenceJob()
     return scheduleRecurrenceJob(); // Planifie la répétition toutes les minutes
-    //return agenda.now('generate recurring task occurrences');
   })
   .catch((err) => console.log("Echec démarrage Agenda", err));
 

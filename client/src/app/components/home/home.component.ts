@@ -28,7 +28,6 @@ export class HomeComponent implements OnInit {
   isLoading = this.projectService.myProjectsStatus;
 
   btnName = computed(() => {
-    //return this.projects() && this.projects()!.length > 0 ? "Voir mes projets" : "Créer mon premier projet"
     return this.projects() && this.projects()!.length > 0 ? 'home.hero.buttonProject.view' : 'home.hero.buttonProject.create'
   });
 

@@ -53,15 +53,22 @@ export class TaskService {
   // ───Tâches que le manager crée pour quelqu'un d'autre ────────────────────────────────
   private tasksAssignedByManagerSignal = signal<Task[]>([]);
   public readonly tasksAssignedByManager = this.tasksAssignedByManagerSignal.asReadonly();
-
+  private lastAssignedProjectId: string | null = null;
   public readonly taskCompleted = signal<number>(0);
 
   async getTasksAssignedByManager(projectId: string | null): Promise<Task[]> {
+    this.lastAssignedProjectId = projectId;//On mémorise le dernier projectId.
     const result = await firstValueFrom(
       this.http.get<Task[]>(`${this.apiUrl}/projects/${projectId}/tasks/assigned-by-manager`, { withCredentials: true })
     );
     this.tasksAssignedByManagerSignal.set(result);
     return result;
+  }
+
+  // Rafraîchit la liste des tâches assignées par le manager pour le dernier projet consulté lors de createTask ou updateTask.
+  private refreshAssignedByManager(): void {
+    if (!this.lastAssignedProjectId) return;
+    this.getTasksAssignedByManager(this.lastAssignedProjectId).catch(() => { });
   }
 
   /************************Comptage pour progress barre****************** */
@@ -148,6 +155,7 @@ export class TaskService {
     this.myTasksResource.reload();
     // Une nouvelle tâche peut arriver à échéance dans les 24h : on rafraîchit les badges
     this.myTasksFinishResource.reload();
+    this.refreshAssignedByManager();// On rafraîchit la liste des tâches assignées par le manager.
     return result;
   }
 
@@ -158,6 +166,7 @@ export class TaskService {
     this.myTasksResource.reload();
     // Si la date d'échéance change, le badge doit apparaître ou disparaître
     this.myTasksFinishResource.reload();
+    this.refreshAssignedByManager();// On rafraîchit la liste des tâches assignées par le manager.
     return result;
   }
 
@@ -166,6 +175,7 @@ export class TaskService {
     this.myTasksResource.reload();
     // Une tâche supprimée ne doit plus compter dans les échéances
     this.myTasksFinishResource.reload();
+    this.refreshAssignedByManager();// On rafraîchit la liste des tâches assignées par le manager.
   }
 
   async moveTask(taskId: string, status: string, prevTaskId: string | null, nextTaskId: string | null): Promise<Task> {
@@ -214,5 +224,8 @@ export class TaskService {
     // Vider la Map des progressions au logout et évite l'erreur 403 du guard isProjectMember sur la route /tasks/stats
     // car le service singleton conserve projectProgressMap (donc les keys projectId) de l'ancien user.
     this.projectProgressMap.clear();
+    // On remet à zéro le dernier projectId , et on vide la liste en mémoire des tâches qu'un manager a créées pour quelqu'un d'autre.
+    this.lastAssignedProjectId = null;
+    this.tasksAssignedByManagerSignal.set([]);
   }
 }

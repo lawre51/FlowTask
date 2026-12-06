@@ -1,18 +1,18 @@
 // kanban.component.ts
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { moveItemInArray, transferArrayItem, CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TaskService } from '../../services/task.service';
 import { Task, TaskStatus } from '../../models/task.model';
 import { Dialog } from '@angular/cdk/dialog';
 import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create-modal';
-import { ProjectService } from '../../services/project.service';
 import { DatePipe } from '@angular/common';
 import { BlocHeaderComponent } from '../bloc-header.component/bloc-header.component';
 import { BlocHeaderMainComponent } from '../bloc-header-main.component/bloc-header-main.component';
 import { AuthService } from '../../services/auth.service';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { NotificationService } from '../../services/NotificationService';
+import { ProjectService } from '../../services/project.service';
 
 @Component({
   selector: 'app-kanban',
@@ -23,21 +23,21 @@ import { NotificationService } from '../../services/NotificationService';
   styleUrl: './kanban.css',
 })
 export class KanbanComponent {
-  //private projectService = inject(ProjectService);
   public taskService = inject(TaskService);
   private route = inject(ActivatedRoute);
   private dialog = inject(Dialog);
   private authService = inject(AuthService); // Sert à donner l'id de l'utilisateur à getAllTasks
   private notificationService = inject(NotificationService); // affiche l'erreur à l'écran
   private transloco = inject(TranslocoService);              // traduit le texte de secours
+  private projectService = inject(ProjectService);
 
   public projectId: string | null = null;
 
-  // Utilisé pour le badge "Date valeur dépassée" (l'échéance de demain vient maintenant du serveur)
-  //dayNow = new Date();
 
   //Badge pour les tâches assignées par le manager
   tasksAssignedByManager = computed(() => this.taskService.tasksAssignedByManager() ?? [])
+
+  isManager = computed(() => this.projectService.currentProject()?.myRole === 'manager');
 
   //Délai de drag pour les écrans tactiles (évite le conflit avec le scroll natif)
   dragDelay = window.matchMedia('(pointer: coarse)').matches ? 200 : 0;
@@ -48,9 +48,15 @@ export class KanbanComponent {
     this.projectId = this.route.snapshot.params['projectId'];
     if (this.projectId) {
       this.taskService.getTasksByProject(this.projectId);
+      this.projectService.getProjectById(this.projectId);//Permet de définir currentProject() et donc isManager() et déclenche l'effet ci-dessous
     }
 
-    this.taskService.getTasksAssignedByManager(this.projectId);
+    //L'appel ne part que lorsque le projet est chargé et que l'utilisateur est manager
+    effect(() => {
+      if (this.isManager() && this.projectId) {
+        this.taskService.getTasksAssignedByManager(this.projectId);
+      }
+    });
 
     // Charge les tâches à échéance (même liste que project-list).
     // Sans cet appel, un rafraîchissement direct de la page Kanban donnerait une liste vide.
@@ -141,7 +147,7 @@ export class KanbanComponent {
     const prevTask = targetList[event.currentIndex - 1] ?? null;
     const nextTask = targetList[event.currentIndex + 1] ?? null;
 
-    try{
+    try {
       await this.taskService.moveTask(task._id, targetStatus, prevTask ? prevTask._id : null, nextTask ? nextTask._id : null);
     } catch (err: any) {
       // Première fiche d'erreur du validator ({} si l'erreur vient d'un controller)

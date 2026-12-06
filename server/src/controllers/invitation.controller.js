@@ -47,7 +47,6 @@ const createInvitation = async (req, res) => {
     const fn = invitationTexts[lang] || invitationTexts.fr;
     const t = fn(organization.name);
 
-    //const inviteUrl = `${process.env.CLIENT_URL}/users/accept-invitation/${token}`;
     const inviteUrl = `${process.env.CLIENT_URL}/users/accept-invitation/${token}?lang=${lang === 'en' ? 'en' : 'fr'}`;
 
     // 2. Envoi de l'email

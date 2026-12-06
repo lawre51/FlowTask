@@ -29,11 +29,6 @@ export class SidebarComponent {
     return path ? `${environment.apiUrl}/${path}` : null;
   });
 
-  //isOpen = signal(false);
-
-  /*toggle() {
-    this.isOpen.set(!this.isOpen());
-  }*/
 
   isOpen = this.sidebarService.isOpen;//false par défaut
 

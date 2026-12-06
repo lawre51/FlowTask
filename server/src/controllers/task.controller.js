@@ -104,7 +104,6 @@ Vérifie qu'un user assigné est bien membre du projet (a un ProjectMember valid
 Retourne le ProjectMember correspondant.
 */
 async function validateAssignedUser(userId, projectId) {
-    //console.log('validateAssignedUser : userId =', userId, 'projectId =', projectId);
     const member = await ProjectMember.findOne({ userId: userId, projectId: projectId });
     if (!member) {
         const err = new Error('errors.controllers.task.assignedNotMember');
@@ -156,7 +155,7 @@ exports.createTask = async (req, res) => {
         const status = 'to do';
 
         // Un contributeur ne peut créer que pour lui-même : toute valeur d'assigned envoyée par un contributeur est écrasée.
-        let { assigned } = req.body; 
+        let { assigned } = req.body;
         if (requesterMember.role === 'contributeur') {
             assigned = userId;
         } else if (requesterMember.role === 'manager') {
@@ -258,6 +257,21 @@ exports.updateTask = async (req, res) => {
             if (!mongoose.Types.ObjectId.isValid(assigned)) {
                 return res.status(400).json({ message: 'errors.controllers.task.invalidAssigned' });
             }
+
+            //Ce bloc décide s'il accepte ou refuse la réassignation selon le rôle du user connecté et l'assigné.
+            if (requesterMember.role !== 'manager') { //Si c'est un manager, on ne vérifie rien, il peut tout faire
+                const isOwnTask = task.createdBy.toString() === req.user._id.toString(); //On compare le créateur de la tâche à la personne connectée
+                const targetIsManager = await ProjectMember.exists({ //On cherche dans la base si la personne choisie est bien manager actif du projet
+                    userId: assigned,
+                    projectId: task.project,
+                    role: 'manager',
+                    isRemoved: false
+                });
+                if (isOwnTask || !targetIsManager) { //Refus
+                    return res.status(403).json({ message: 'errors.controllers.task.assignedForbidden' });
+                }
+            }
+
             await validateAssignedUser(assigned, task.project);//Renvoie une erreur 400 si l'assigné n'est pas membre du projet
             updateData.assigned = assigned;
         }
@@ -472,13 +486,12 @@ exports.getTasksByProjectAndUser = async (req, res) => {
 exports.getAllTasks = async (req, res) => {
     try {
         const userId = req.user._id;
-                
+
         // Fenêtre glissante : de maintenant jusqu'à maintenant + 24h (instants UTC)
         const now = new Date();
         const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
         const tasks = await Task.find({
             assigned: userId,
-            //dueAt: { $gte: startOfDay, $lte: endOfDay },
             dueAt: { $gte: now, $lte: in24h },
             status: { $ne: 'completed' }
         })

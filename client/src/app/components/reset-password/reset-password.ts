@@ -24,7 +24,7 @@ export class ChangePasswordComponent {
 
   readonly token = signal<string | null>(this.route.snapshot.paramMap.get('token'));
 
-  //DAns ce constructeur, on récupère la langue passée en paramètre de l'url et on définit la langue du template
+  //Dans ce constructeur, on récupère la langue passée en paramètre de l'url et on définit la langue du template
   constructor() {
     const lang = this.route.snapshot.queryParamMap.get('lang');
     if (lang === 'fr' || lang === 'en') {

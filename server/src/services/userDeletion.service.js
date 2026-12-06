@@ -126,6 +126,7 @@ async function deleteUserAccount(userId) {
         //On autorise la suppression soft-delete de l'user et en cascade Membership et ProjectMember. 
         /******************************************************************************************* */
         await User.updateOne({ _id: userId }, { $set: { isDeleted: true, avatar: 'avatar/default-avatar.jpg' } }).session(session);
+        await Task.deleteMany({ assigned: userId }).session(session);
         await Membership.deleteMany({ userId }).session(session);
         await ProjectMember.deleteMany({ userId }).session(session);
 

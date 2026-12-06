@@ -25,7 +25,6 @@ const forgotPasswordLimiterByEmail = rateLimit({
   legacyHeaders: false,
   skip: (req) => !req.body?.email,   // sans email la requête est invalide : le validateur s'en charge
   keyGenerator: (req) => String(req.body.email).trim().toLowerCase(),
-  // forgotPasswordLimiterByEmail
   handler: tooMany('forgot-password email', 'errors.limiters.forgotPasswordEmail'),
 });
 
@@ -35,7 +34,6 @@ const forgotPasswordLimiterByIp = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  // forgotPasswordLimiterByIp
   handler: tooMany('forgot-password IP', 'errors.limiters.forgotPasswordIp')
 });
 
@@ -45,7 +43,6 @@ const signupLimiterByIp = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  // signupLimiterByIp
   handler: tooMany('inscription IP', 'errors.limiters.signupIp'),
 });
 

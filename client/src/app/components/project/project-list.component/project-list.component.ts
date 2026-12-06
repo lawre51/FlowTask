@@ -55,8 +55,6 @@ export class ProjectListComponent {
   });
 
   // L'utilisateur connecté requis
-  //user = signal<User | null>(this.authService.currentUser());
-  //userId = signal<string | undefined>(this.authService.currentUser()?._id);
   user = this.authService.currentUser;
   userId = computed(() => this.authService.currentUser()?._id);
 

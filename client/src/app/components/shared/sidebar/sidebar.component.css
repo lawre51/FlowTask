@@ -10,14 +10,12 @@
     0deg,
     rgba(100, 65, 220, 0.7) 0%,
     rgba(100, 65, 220, 0.7) 15%,
-    /* #090a13 45%*/
     rgba(9, 10, 19, 1)
   );
   backdrop-filter: blur(6px);
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
   transition: width 0.3s ease;
   overflow: hidden hidden;
-  /*overflow: visible;*/
 }
 
 .sidebar.closed {

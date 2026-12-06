@@ -1,13 +1,10 @@
 :host {
   display: block;
-  /*position: relative;
-  z-index: 1;*/
   background: transparent;
 }
 
 
 .container-main {
-  /*min-width: 300px;*/
   width: 60vh;
   max-width: 600px;
   height: auto;

@@ -69,7 +69,6 @@ th {
 /* 3. Tablette */
 @media screen and (max-width: 768px) {
   .container-main {
-    /*max-width: 95%;*/
     margin: 0 auto;
     font-size: 0.7rem;
   }

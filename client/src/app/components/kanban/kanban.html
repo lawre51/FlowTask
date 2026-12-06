@@ -31,7 +31,8 @@
       </div>
     </div>
 
-    <!-- Tâches assignées -->
+    <!-- Tâches assignées affichées si manager -->
+    @if (isManager()) {
     <a class="stat" [routerLink]="['/tasks-assigned-by-manager', projectId]">
       <span class="stat-icon"><i class="fa-solid fa-user"></i></span>
       <div class="stat-text">
@@ -40,6 +41,7 @@
           'kanban.summary.assignedSingular') | transloco }}</span>
       </div>
     </a>
+    }
 
     <!-- Tâches planifiées -->
     <a class="stat" [routerLink]="['/tasks-scheduled', projectId]">

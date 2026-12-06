@@ -10,7 +10,6 @@ const storage = multer.diskStorage({
     // Multer n'écrit jamais dans un dossier absent : il faut le créer nous-mêmes.
     // recursive: true crée aussi les dossiers parents manquants et ne lève pas d'erreur si le dossier existe déjà
 
-    //const uploadDir = path.join(__dirname, '../public/avatar');
     const uploadDir = AVATAR_DIR;
     fs.mkdirSync(uploadDir, { recursive: true });
     cb(null, uploadDir);

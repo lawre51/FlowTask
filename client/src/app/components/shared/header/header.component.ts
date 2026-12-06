@@ -3,7 +3,6 @@ import { RouterLink, Router } from "@angular/router";
 import { AuthService } from '../../../services/auth.service';
 import { environment } from '../../../../environments/environment.development';
 import { UserService } from '../../../services/user.service';
-// Service Transloco (changer de langue) et conversion d'un flux en signal
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SidebarService } from '../../../services/sidebar.service';

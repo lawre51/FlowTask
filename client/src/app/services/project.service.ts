@@ -29,8 +29,14 @@ export class ProjectService {
 
   // [2] Le projet actuellement consulté
   private currentProjectResource = rxResource({
-    params: () => this.activeProjectId(),
-    stream: ({ params: id }) => {
+    params: () => {
+      //Dès que l'utilisateur change, le projet est rechargé avec le rôle du nouveau.
+      const userId = this.authService.currentUser()?._id;
+      const id = this.activeProjectId();
+      return userId ? { userId, id } : undefined;
+    },
+    stream: ({ params }) => {
+      const id = params.id;
       if (!id || id === 'null' || id === 'undefined') return of(null);
       return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
     }

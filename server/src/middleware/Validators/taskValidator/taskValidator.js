@@ -62,8 +62,6 @@ const createTaskValidator = (req, res, next) => {
     dueAt: 'required',
     duration: 'sometimes|numeric',
     notes: 'sometimes|string|maxLength:5000',
-    //dependencies: 'sometimes|array',
-    //'dependencies.*': 'string',
     // Optionnel : absent si la tâche n'est pas récurrente
     'recurrence.frequency': 'in:daily,weekly,monthly,yearly',
    // 'recurrence.endDate': 'isValidDate', // même règle maison que dueAt/startAt — le rule "date" natif rejette l'ISO
@@ -101,8 +99,6 @@ const updateTaskValidator = (req, res, next) => {
     duration: 'sometimes|numeric',
     progress: 'sometimes|integer|between:0,100',
     notes: 'sometimes|string|maxLength:5000',
-    //dependencies: 'sometimes|array',
-    //'dependencies.*': 'string',
     // Optionnel : absent si la tâche n'est pas récurrente
     'recurrence.frequency': 'in:daily,weekly,monthly,yearly',
     //'recurrence.endDate': 'isValidDate', // même règle maison que dueAt/startAt — le rule "date" natif rejette l'ISO

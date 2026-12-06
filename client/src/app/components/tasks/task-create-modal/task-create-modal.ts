@@ -48,6 +48,21 @@ export class TaskCreateModalComponent implements OnInit {
     return myMembership?.role === 'manager';
   });
 
+  //Bloc de code pour déterminer si l'utilisateur peut choisir un assigné. Toujours si manager, sinon uniquement si on édite une tâche créée par quelqu'un d'autre.
+  // Liste des membres assignables : tous si manager, sinon uniquement les managers du projet
+  assignableMembers = computed(() =>
+    this.isManager() ? this.members() : this.members().filter(m => m.role === 'manager')
+  );
+  // Détermine si l'utilisateur peut choisir un assigné : toujours si manager, sinon uniquement si on édite une tâche créée
+  // par quelqu'un d'autre
+  canChooseAssigned = computed(() => {
+    if (this.isManager()) return true;
+    if (!this.isEditMode) return false;
+    const task = this.taskToEdit();
+    return !!task && task.createdBy._id !== this.authService.currentUser()?._id;
+  });
+
+
   form = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
     type: ['tâche' as TaskType, Validators.required],
@@ -96,16 +111,14 @@ export class TaskCreateModalComponent implements OnInit {
         name: task.name,
         type: task.type,
         priority: task.priority,
-        //startAt: task.startAt.substring(0, 16), // format yyyy-MM-ddTHH:mm attendu par <input type="datetime-local">
-        //dueAt: task.dueAt.substring(0, 16),
         startAt: this.toLocalInput(task.startAt),
         dueAt: this.toLocalInput(task.dueAt),
         duration: task.duration ?? null,
         notes: task.notes ?? '',
-        assigned: task.assigned[0]?.userId ?? '',
+        //assigned: task.assigned[0]?.userId ?? '',
+        assigned: task.assigned[0]?._id ?? '',
         isRecurring: !!task.recurrence,
         recurrenceFrequency: task.recurrence?.frequency ?? 'monthly',
-        //recurrenceEndDate: task.recurrence?.endDate ? task.recurrence.endDate.substring(0, 16) : '',
         recurrenceEndDate: task.recurrence?.endDate ? this.toLocalInput(task.recurrence.endDate) : '',
       });
     });
@@ -130,7 +143,6 @@ export class TaskCreateModalComponent implements OnInit {
       dueAt: new Date(rawValue.dueAt!).toISOString(),
       duration: rawValue.duration ?? undefined,
       notes: rawValue.notes || undefined,
-      //assigned: this.isManager() && rawValue.assigned ? rawValue.assigned : undefined,
       assigned: rawValue.assigned ? rawValue.assigned : undefined,
       // null (pas undefined) : en édition, décocher doit explicitement effacer la récurrence via { $set: { recurrence: null } }
       recurrence: rawValue.isRecurring

@@ -13,7 +13,6 @@ import { TasksAssignedByManagerComponent } from './components/tasks-assigned-by-
 import { CalendarComponent } from './components/calendar/calendar';
 import { MessageForm } from './components/message/message-form';
 import { MessagesListComponent } from './components/message/messages-list';
-//import { AboutComponent } from './components/about/about';
 import { TasksScheduled } from './components/tasks-scheduled/tasks-scheduled';
 import { NotFoundComponent } from './components/not-found/not-found';
 import { MaintenanceComponent } from './components/maintenance/maintenance';

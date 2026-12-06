@@ -69,7 +69,6 @@ agenda.define(JOB_NAME, async () => {
 
 async function scheduleRecurrenceJob() {
   return agenda.every('0 2 * * *', JOB_NAME); // tous les jours à 2h
-  //return await agenda.every('1 minute', JOB_NAME);
 }
 
 module.exports = { scheduleRecurrenceJob };

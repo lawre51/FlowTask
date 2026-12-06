@@ -213,6 +213,7 @@
         "invalidDates": "Date de début ou d'échéance invalide.",
         "dueBeforeStart": "La date d'échéance doit être postérieure à la date de début.",
         "assignedNotMember": "L'utilisateur assigné n'est pas membre de ce projet.",
+        "assignedForbidden": "Vous ne pouvez rendre cette tâche qu'à un manager du projet.",
         "invalidProjectId": "Identifiant de projet invalide.",
         "roleCannotCreate": "Votre rôle ne permet pas de créer de tâche.",
         "invalidAssigned": "Utilisateur assigné invalide.",

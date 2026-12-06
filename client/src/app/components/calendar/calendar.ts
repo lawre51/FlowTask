@@ -112,7 +112,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
           bgColor: colors.bg,
           borderColor: colors.border,
           textColor: colors.text,
-          task: task //Ontransmet la tâche complète
+          task: task //On transmet la tâche complète
         }
       };
     });

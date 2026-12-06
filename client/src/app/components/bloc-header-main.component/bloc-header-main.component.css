@@ -16,7 +16,6 @@
   justify-content: left;
   align-items: center;
   width: 30%;
-  /*flex-shrink: 0;*/
   overflow: hidden;
   position: relative; /*pour les images*/
 }
@@ -36,7 +35,6 @@
   gap: 4px;
   align-items: left;
   width: 70%;
-  /*box-sizing: border-box;*/
 }
 
 .content-inner {

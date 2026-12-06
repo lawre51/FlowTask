@@ -38,18 +38,18 @@
             <input type="text" formControlName="name" />
           </div>
 
-          <!-- Visible uniquement si le membre connecté a le rôle manager sur le projet -->
-          <!--@if (isManager()) {-->
+
+          @if (canChooseAssigned()) {
           <div class="form-group">
             <label>{{ 'taskModal.labels.assigned' | transloco }}</label>
             <select formControlName="assigned">
               <option value="">{{ 'taskModal.placeholders.selfAssigned' | transloco }}</option>
-              @for (m of members(); track m._id) {
+              @for (m of assignableMembers(); track m._id) {
               <option [value]="m.userId._id">{{ m.userId.firstname }} {{ m.userId.lastname }}</option>
               }
             </select>
           </div>
-          <!--}-->
+          }
         </div>
 
         <div class="row">

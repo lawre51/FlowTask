@@ -40,8 +40,6 @@ export class OrganizationMembersComponent implements OnInit {
 
   path = environment.apiUrl;
 
-  //public modeView = "Card";
-
   // Vrai uniquement si je suis admin de CETTE organisation précise —
   // sert à masquer le formulaire d'invitation et le bouton "Révoquer" pour un simple membre.
   isAdmin = computed(() => {

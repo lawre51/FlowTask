@@ -213,6 +213,7 @@
         "invalidDates": "Invalid start or due date.",
         "dueBeforeStart": "The due date must be after the start date.",
         "assignedNotMember": "The assigned user is not a member of this project.",
+        "assignedForbidden": "You can only hand this task back to a project manager.",
         "invalidProjectId": "Invalid project identifier.",
         "roleCannotCreate": "Your role does not allow you to create tasks.",
         "invalidAssigned": "Invalid assigned user.",

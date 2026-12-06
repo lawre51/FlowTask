@@ -95,11 +95,7 @@ const getMyOrganizations = async (req, res) => {
       .populate('orgId')
       .lean();
 
-    /*const organizations = memberships.map((m) => ({
-      ...m.orgId,//ici on récupère les infos de l'organisation, pas seulement l'id (populate)
-      myRole: m.role
-    }));*/
-
+    
     // Compte les membres de toutes les organisations de la liste
     const orgIds = memberships.map((m) => m.orgId._id);
     const counts = await Membership.aggregate([
