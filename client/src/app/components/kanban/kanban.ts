@@ -1,9 +1,9 @@
 // kanban.component.ts
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal  } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { moveItemInArray, transferArrayItem, CdkDrag, CdkDropList, CdkDropListGroup, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TaskService } from '../../services/task.service';
-import { Task, TaskStatus } from '../../models/task.model';
+import { Task, TaskStatus, TaskUserRef } from '../../models/task.model';
 import { Dialog } from '@angular/cdk/dialog';
 import { TaskCreateModalComponent } from '../tasks/task-create-modal/task-create-modal';
 import { DatePipe } from '@angular/common';
@@ -39,10 +39,44 @@ export class KanbanComponent {
 
   isManager = computed(() => this.projectService.currentProject()?.myRole === 'manager');
 
+  // --------------------------------------------------------
+  // ─── Vue manager : toutes les tâches du projet ───
+  viewMode = signal<'board' | 'all'>('board');
+  // La vue n'est affichée que si l'utilisateur est (encore) manager
+  showAllView = computed(() => this.isManager() && this.viewMode() === 'all');
+  selectedCollaborator = signal(''); // '' = tous les collaborateurs
+  selectedStatus = signal('');       // '' = tous les statuts
+  readonly statuses: TaskStatus[] = ['to do', 'in progress', 'completed', 'on hold'];
+
+  // Un collaborateur par assigné présent dans la vue, trié par nom
+  collaborators = computed(() => {
+    const byId = new Map<string, TaskUserRef>();
+    for (const t of this.taskService.allProjectTasks()) byId.set(t.assigned[0]._id, t.assigned[0]);
+    return [...byId.values()].sort((a, b) => (a.lastname + a.firstname).localeCompare(b.lastname + b.firstname));
+  });
+
+  // Tâches de la vue après application des deux filtres
+  filteredTasks = computed(() =>
+    this.taskService.allProjectTasks().filter(t =>
+      (!this.selectedCollaborator() || t.assigned[0]._id === this.selectedCollaborator()) &&
+      (!this.selectedStatus() || t.status === this.selectedStatus())
+    )
+  );
+  // --------------------------------------------------------
+
   //Délai de drag pour les écrans tactiles (évite le conflit avec le scroll natif)
   dragDelay = window.matchMedia('(pointer: coarse)').matches ? 200 : 0;
 
   constructor() {
+
+    // Évite d'afficher les tâches d'un autre projet consulté avant
+    this.taskService.clearAllProjectTasks();
+
+    // Si le collaborateur filtré n'a plus de tâche (suppression), on remet le filtre sur "tous"
+    effect(() => {
+      const id = this.selectedCollaborator();
+      if (id && !this.collaborators().some(c => c._id === id)) this.selectedCollaborator.set('');
+    });
 
     // Lecture SYNCHRONE au moment précis où le composant est créé
     this.projectId = this.route.snapshot.params['projectId'];
@@ -88,6 +122,12 @@ export class KanbanComponent {
     // En retard seulement si l'échéance est strictement avant aujourd'hui
     return due < today;
   }
+
+  // Clé de traduction du badge "situation de l'assigné" (null = assigné actif, pas de badge)
+  situationKey(task: Task): string | null {
+    return task.assigneeSituation ? `kanban.manager.situation.${task.assigneeSituation}` : null;
+  }
+
 
   // ─── LISTES DÉRIVÉES PAR COLONNE ──────────────────────────────────────
   // Chaque colonne se recalcule automatiquement quand myTasks() change
@@ -165,6 +205,42 @@ export class KanbanComponent {
 
   }
 
+  // ----------------------Gestion de la vue manager (toutes les tâches du projet) ----------------------
+  // Texte d'erreur : clé du serveur traduite, sinon message générique
+  private errorText(err: any): string {
+    const key = err?.error?.message;
+    return key ? this.notificationService.translateError(key) : this.transloco.translate('errors.server.internal');
+  }
+
+  // Ouvre la vue manager et charge les tâches du projet
+  async openAllView() {
+    if (!this.projectId) return;
+    this.viewMode.set('all');
+    try {
+      await this.taskService.getAllProjectTasks(this.projectId);
+    } catch (err: any) {
+      this.notificationService.error(this.errorText(err));
+    }
+  }
+
+  openBoardView() {
+    this.viewMode.set('board');
+  }
+
+  // Supprime une tâche orpheline, après confirmation (le serveur revérifie tout)
+  async deleteOrphan(task: Task) {
+    if (!confirm(this.transloco.translate('kanban.manager.deleteConfirm', { name: task.name }))) return;
+    try {
+      await this.taskService.deleteOrphanTask(task._id);
+      this.notificationService.success(this.transloco.translate('success.controllers.task.deleted'));
+    } catch (err: any) {
+      this.notificationService.error(this.errorText(err));
+      // La situation a pu changer entre-temps : on recharge pour afficher l'état réel
+      if (this.projectId) this.taskService.getAllProjectTasks(this.projectId).catch(() => { });
+    }
+  }
+
+  // --------------------------------------------------------------------------------------------
 
   addItem() {
     // Ouvre la modale de création

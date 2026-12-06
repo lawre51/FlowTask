@@ -30,5 +30,24 @@
     "createdAt": "Created:",
     "dueAt": "Due:",
     "duration": "Duration:"
+  },
+    "manager": {
+    "allView": "All project tasks",
+    "boardView": "My board",
+    "filterCollaborator": "Team member",
+    "allCollaborators": "All",
+    "filterStatus": "Status",
+    "allStatuses": "All",
+    "assignedTo": "Assigned to:",
+    "series": "Series",
+    "occurrence": "Occurrence",
+    "delete": "Delete",
+    "deleteConfirm": "Permanently delete the task \"{{ name }}\"? This cannot be undone.",
+    "empty": "No tasks match these filters.",
+    "situation": {
+      "deleted": "Account deleted",
+      "revoked": "Revoked",
+      "removed": "Removed from project"
+    }
   }
 }

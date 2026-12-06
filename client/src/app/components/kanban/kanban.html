@@ -59,9 +59,88 @@
 
 <div class="view-planning">
   <button [routerLink]="['/calendar', projectId]">{{ 'kanban.actions.planningView' | transloco }}</button>
+
+  <!-- Bascule tableau / vue manager : visible uniquement pour un manager -->
+  @if (isManager()) {
+  @if (showAllView()) {
+  <button (click)="openBoardView()">{{ 'kanban.manager.boardView' | transloco }}</button>
+  } @else {
+  <button (click)="openAllView()">{{ 'kanban.manager.allView' | transloco }}</button>
+  }
+  }
 </div>
 
+<!-- ═════════ Vue manager : toutes les tâches du projet ═════════ -->
+@if (showAllView()) {
+<section class="manager-view">
 
+  <div class="manager-filters">
+    <label>
+      <span>{{ 'kanban.manager.filterCollaborator' | transloco }}</span>
+      <select (change)="selectedCollaborator.set($any($event.target).value)">
+        <option value="" [selected]="!selectedCollaborator()">{{ 'kanban.manager.allCollaborators' | transloco }}
+        </option>
+        @for (c of collaborators(); track c._id) {
+        <option [value]="c._id" [selected]="c._id === selectedCollaborator()">{{ c.firstname }} {{ c.lastname }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>{{ 'kanban.manager.filterStatus' | transloco }}</span>
+      <select (change)="selectedStatus.set($any($event.target).value)">
+        <option value="" [selected]="!selectedStatus()">{{ 'kanban.manager.allStatuses' | transloco }}</option>
+        @for (s of statuses; track s) {
+        <option [value]="s" [selected]="s === selectedStatus()">{{ ('common.taskStatuses.' + s) | transloco }}
+        </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="manager-list">
+    @for (task of filteredTasks(); track task._id) {
+    <div class="manager-card">
+
+      <!-- Badges : statut, situation de l'assigné, série ou occurrence -->
+      <div class="manager-badges">
+        <span class="badge-status">{{ ('common.taskStatuses.' + task.status) | transloco }}</span>
+        @if (situationKey(task); as key) {
+        <span class="badge-situation">{{ key | transloco }}</span>
+        }
+        @if (task.recurrence) {
+        <span class="badge-series">{{ 'kanban.manager.series' | transloco }}</span>
+        }
+        @if (task.recurrenceParentId) {
+        <span class="badge-occurrence">{{ 'kanban.manager.occurrence' | transloco }}</span>
+        }
+      </div>
+
+      <p class="task-title">{{ task.name.toUpperCase() }}</p>
+      <div class="task-group">
+        <p class="label">{{ 'kanban.manager.assignedTo' | transloco }} </p>{{ task.assigned[0].firstname }} {{
+        task.assigned[0].lastname }}
+      </div>
+      <div class="task-group">
+        <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+        transloco) }}
+      </div>
+
+      <!-- Suppression possible uniquement si l'assigné n'est plus membre actif (tâche orpheline) -->
+      @if (task.assigneeSituation) {
+      <button class="delete-orphan" (click)="deleteOrphan(task)">{{ 'kanban.manager.delete' | transloco }}</button>
+      }
+    </div>
+    } @empty {
+    <p class="manager-empty">{{ 'kanban.manager.empty' | transloco }}</p>
+    }
+  </div>
+</section>
+}
+
+<!-- Tableau Kanban personnel : masqué quand la vue manager est affichée -->
+@if (!showAllView()) {
 <div class="container-main" cdkDropListGroup>
 
   <div class="touch-hint">
@@ -290,3 +369,4 @@
 
   </div><!-- Fin de la container-kanban -->
 </div><!-- Fin de la container-main -->
+}

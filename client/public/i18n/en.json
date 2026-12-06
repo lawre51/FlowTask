@@ -218,7 +218,8 @@
         "roleCannotCreate": "Your role does not allow you to create tasks.",
         "invalidAssigned": "Invalid assigned user.",
         "statusRequired": "The target status is required.",
-        "invalidData": "Invalid task data."
+        "invalidData": "Invalid task data.",
+        "notOrphan": "Deletion not allowed: the assigned user is still an active member of this project."
       },
       "message": {
         "receiversRequired": "At least one recipient is required.",
@@ -322,7 +323,8 @@
       "taskParticipantOnly": "You are not allowed to act on this task.",
       "projectMemberRemoved": "You are no longer a member of this project.",
       "taskAssigneeOnly": "Only the assigned user can move this task.",
-      "taskManagerOnly": "Only a project manager can approve a task."
+      "taskManagerOnly": "Only a project manager can approve a task.",
+      "taskOrphanManagerOnly": "Only a project manager can delete an orphan task."
     },
     "upload": {
       "unsupportedFormat": "Unsupported format. Only JPG and PNG are allowed."

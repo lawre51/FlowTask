@@ -218,7 +218,8 @@
         "roleCannotCreate": "Votre rôle ne permet pas de créer de tâche.",
         "invalidAssigned": "Utilisateur assigné invalide.",
         "statusRequired": "Le statut cible est requis.",
-        "invalidData": "Données de la tâche invalides."
+        "invalidData": "Données de la tâche invalides.",
+        "notOrphan": "Suppression impossible : l'assigné de cette tâche est toujours membre actif du projet."
       },
       "message": {
         "receiversRequired": "Au moins un destinataire est requis.",
@@ -322,7 +323,8 @@
       "taskParticipantOnly": "Vous n'êtes pas autorisé à agir sur cette tâche.",
       "projectMemberRemoved": "Vous n'êtes plus membre de ce projet.",
       "taskAssigneeOnly": "Seul l'utilisateur assigné peut déplacer cette tâche.",
-      "taskManagerOnly": "Seul un manager du projet peut approuver une tâche."
+      "taskManagerOnly": "Seul un manager du projet peut approuver une tâche.",
+      "taskOrphanManagerOnly": "Seul un manager du projet peut supprimer une tâche orpheline."
     },
     "upload": {
       "unsupportedFormat": "Format non supporté. Uniquement JPG et PNG."

@@ -4,6 +4,9 @@ export type TaskPriority = 'high' | 'medium' | 'low';
 
 export type TaskStatus = 'to do' | 'in progress' | 'completed' | 'on hold' |'scheduled';
 
+// Situation de l'assigné d'une tâche, renvoyée uniquement par la vue manager. null = assigné actif (tâche non orpheline).
+export type AssigneeSituation = 'deleted' | 'revoked' | 'removed' | null;
+
 export type TaskType =
   | 'tâche'
   | 'code'
@@ -53,6 +56,7 @@ export interface Task {
   updatedAt: string;
   recurrence?: { frequency: string; endDate: string } | null;
   recurrenceParentId?: string;
+  assigneeSituation?: AssigneeSituation; // absent hors vue manager
 }
 
 // Payload d'envoi pour createTask : status absent (forcé côté back à 'to do'),

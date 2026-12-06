@@ -41,8 +41,9 @@ const changeRoleValidator = (req, res, next) => {
   delete req.body.removedAt;
   delete req.body.userId; // le membre visé vient de req.params, pas du body
 
-  const formIsValid = new Validator(req.body, {
-    role: 'required|in:manager,contributeur', messages});
+    const formIsValid = new Validator(req.body, {
+    role: 'required|in:manager,contributeur',
+  }, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {

@@ -30,5 +30,24 @@
     "createdAt": "Créée :",
     "dueAt": "Terme :",
     "duration": "Durée :"
+  },
+    "manager": {
+    "allView": "Toutes les tâches du projet",
+    "boardView": "Mon tableau",
+    "filterCollaborator": "Collaborateur",
+    "allCollaborators": "Tous",
+    "filterStatus": "Statut",
+    "allStatuses": "Tous",
+    "assignedTo": "Assignée à :",
+    "series": "Série",
+    "occurrence": "Occurrence",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer définitivement la tâche « {{ name }} » ? Cette action est irréversible.",
+    "empty": "Aucune tâche pour ces filtres.",
+    "situation": {
+      "deleted": "Compte supprimé",
+      "revoked": "Révoqué",
+      "removed": "Retiré du projet"
+    }
   }
 }

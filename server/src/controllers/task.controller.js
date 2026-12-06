@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Task = require('../models/task.model');
 const ProjectMember = require('../models/projectMember.model');
+const User = require('../models/user.model'); // pour savoir si le compte de l'assigné est supprimé
 
 /**
 Calcule le nouvel order d'une tâche selon la formule de fractional indexing
@@ -104,13 +105,48 @@ Vérifie qu'un user assigné est bien membre du projet (a un ProjectMember valid
 Retourne le ProjectMember correspondant.
 */
 async function validateAssignedUser(userId, projectId) {
-    const member = await ProjectMember.findOne({ userId: userId, projectId: projectId });
+    const member = await ProjectMember.findOne({ userId: userId, projectId: projectId, isRemoved: false }); // un membre retiré ne peut plus recevoir de tâche
     if (!member) {
         const err = new Error('errors.controllers.task.assignedNotMember');
         err.status = 400;
         throw err;
     }
     return member;
+}
+
+// ---------------------------------------------------------------------------
+// Situation des assignés d'un projet, en une seule lecture.
+// ---------------------------------------------------------------------------
+// Renvoie une Map : id de l'assigné -> 'deleted' | 'revoked' | 'removed' | null (null = membre actif).
+// Priorité : compte supprimé, puis révoqué (aucun ProjectMember), puis retiré du projet.
+async function getAssigneeSituations(projectId, userIds, session = null) {
+    const ids = [...new Set(userIds.map(id => id.toString()))];
+
+    const users = await User.find({ _id: { $in: ids } }).select('isDeleted').session(session).lean();
+    const members = await ProjectMember.find({ projectId, userId: { $in: ids } }).select('userId isRemoved').session(session).lean();
+
+    const userMap = new Map(users.map(u => [u._id.toString(), u]));
+    const memberMap = new Map(members.map(m => [m.userId.toString(), m]));
+
+    const situationByUserId = new Map();
+    for (const id of ids) {
+        const user = userMap.get(id);
+        const member = memberMap.get(id);
+        if (!user || user.isDeleted) situationByUserId.set(id, 'deleted');
+        else if (!member) situationByUserId.set(id, 'revoked');
+        else if (member.isRemoved) situationByUserId.set(id, 'removed');
+        else situationByUserId.set(id, null);//Actif
+    }
+    return situationByUserId;
+}
+
+// ---------------------------------------------------------------------------
+// Situation de l'assigné d'une seule tâche (null = tâche non orpheline).
+// ---------------------------------------------------------------------------
+async function getTaskAssigneeSituation(task, session = null) {
+    const assignedId = task.assigned[0];
+    const situations = await getAssigneeSituations(task.project, [assignedId], session);
+    return situations.get(assignedId.toString());
 }
 
 
@@ -441,6 +477,58 @@ exports.deleteTask = async (req, res) => {
     }
 };
 
+// ---------------------------------------------------------------------------
+//DELETE d'une tâche orpheline.
+// ---------------------------------------------------------------------------
+// Le garde a déjà contrôlé, mais la situation a pu changer entre-temps (assigné réintégré,
+// manager retiré...) : on revérifie tout dans la transaction juste avant de supprimer.
+exports.deleteOrphanTask = async (req, res) => {
+    const session = await mongoose.startSession();
+    try {
+        await session.withTransaction(async () => {
+            const task = await Task.findById(req.task._id).session(session);
+            if (!task) {
+                const err = new Error('errors.guards.taskNotFound');
+                err.status = 404;
+                throw err;
+            }
+
+            // Le manager est-il toujours manager actif du projet ?
+            const stillManager = await ProjectMember.exists({
+                userId: req.user._id,
+                projectId: task.project,
+                role: 'manager',
+                isRemoved: false
+            }).session(session);
+            if (!stillManager) {
+                const err = new Error('errors.guards.taskOrphanManagerOnly');
+                err.status = 403;
+                throw err;
+            }
+
+            // La tâche est-elle toujours orpheline ? (null = son assigné est actif)
+            const situation = await getTaskAssigneeSituation(task, session);
+            if (situation === null) {
+                const err = new Error('errors.controllers.task.notOrphan');
+                err.status = 409;
+                throw err;
+            }
+
+            await Task.deleteOne({ _id: task._id }, { session });
+        });
+
+        return res.status(200).json({ message: 'success.controllers.task.deleted' });
+
+    } catch (error) {
+        if (error.status) {
+            return res.status(error.status).json({ message: error.message });
+        }
+        console.error('Erreur deleteOrphanTask:', error);
+        return res.status(500).json({ message: 'errors.server.internal' });
+    } finally {
+        session.endSession();
+    }
+};
 
 // ---------------------------------------------------------------------------
 // READ - Tâches propres d'un membre ou manager sur un projet (assignées ou créées par lui)
@@ -482,7 +570,7 @@ exports.getTasksByProjectAndUser = async (req, res) => {
     }
 };
 
-/*Récupère toutes tâches de l'user connecté quelque soit le projet*/
+/*Récupère toutes les tâches de l'user connecté quelque soit le projet, tant que l'user y est actif*/
 exports.getAllTasks = async (req, res) => {
     try {
         const userId = req.user._id;
@@ -490,8 +578,13 @@ exports.getAllTasks = async (req, res) => {
         // Fenêtre glissante : de maintenant jusqu'à maintenant + 24h (instants UTC)
         const now = new Date();
         const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        // Seuls les projets où l'utilisateur est encore membre actif comptent
+        // (révoqué, retiré ou compte supprimé : plus de badge d'échéance).
+        const activeProjectIds = await ProjectMember.find({ userId, isRemoved: false }).distinct('projectId');
+
         const tasks = await Task.find({
             assigned: userId,
+            project: { $in: activeProjectIds },
             dueAt: { $gte: now, $lte: in24h },
             status: { $ne: 'completed' }
         })
@@ -549,6 +642,40 @@ exports.getTasksByProjectAndByAssigne = async (req, res) => {
     }
 };
 
+// GET /api/tasks/projects/:id/tasks/all (route dans task.route.js, réservée aux managers)
+// Toutes les tâches du projet, chacune avec la situation de son assigné dans `assigneeSituation` :
+// 'deleted' | 'revoked' | 'removed' | null (null = assigné actif).
+// Les filtres collaborateur et statut se font côté client.
+exports.getAllProjectTasks = async (req, res) => {
+    try {
+        const { id: projectId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(projectId)) {
+            return res.status(400).json({ message: 'errors.controllers.task.invalidProjectId' });
+        }
+
+        const tasks = await Task.find({ project: projectId })
+            .sort({ status: 1, dueAt: 1 })
+            .populate('assigned', 'firstname lastname email')
+            .populate('createdBy', 'firstname lastname email')
+            .lean();
+
+        // Retourne un dictionnaire : id de l'assigné -> sa situation (une seule lecture pour tout le projet)
+        const situationByUserId = await getAssigneeSituations(projectId, tasks.map(t => t.assigned[0]._id));
+
+        // Chaque tâche est copiée avec un champ en plus : la situation de son assigné
+        const tasksWithSituation = tasks.map(task => ({
+            ...task,
+            assigneeSituation: situationByUserId.get(task.assigned[0]._id.toString())
+        }));
+
+        return res.status(200).json(tasksWithSituation);
+    } catch (error) {
+        console.error('Erreur getAllProjectTasks:', error);
+        return res.status(500).json({ message: 'errors.server.internal' });
+    }
+};
+
 exports.getProjectTaskStats = async (req, res) => {
     try {
         const { id: projectId } = req.params;
@@ -566,3 +693,5 @@ exports.getProjectTaskStats = async (req, res) => {
 
 // Rend la fonction accessible aux fichiers externes TOUT en la conservant utilisable en local :
 exports.computeOrder = computeOrder;
+exports.getAssigneeSituations = getAssigneeSituations;
+exports.getTaskAssigneeSituation = getTaskAssigneeSituation;

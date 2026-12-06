@@ -71,6 +71,39 @@ export class TaskService {
     this.getTasksAssignedByManager(this.lastAssignedProjectId).catch(() => { });
   }
 
+  // --------------------------------------------------------------------------------------------
+  // ─── Vue manager : toutes les tâches du projet, avec la situation de chaque assigné ───
+  private allProjectTasksSignal = signal<Task[]>([]);
+  public readonly allProjectTasks = this.allProjectTasksSignal.asReadonly();
+  private lastAllTasksProjectId: string | null = null;
+
+  async getAllProjectTasks(projectId: string): Promise<Task[]> {
+    this.lastAllTasksProjectId = projectId; // mémorisé pour les rafraîchissements
+    const result = await firstValueFrom(
+      this.http.get<Task[]>(`${this.apiUrl}/projects/${projectId}/tasks/all`, { withCredentials: true })
+    );
+    // Réponse ignorée si l'utilisateur a changé de projet ou s'est déconnecté pendant l'appel
+    if (this.lastAllTasksProjectId === projectId) {
+      this.allProjectTasksSignal.set(result);
+    }
+    return result;
+  }
+
+  // Rafraîchit la vue manager si elle a été chargée. 403 = l'utilisateur n'est plus manager : on vide la liste.
+  private refreshAllProjectTasks(): void {
+    if (!this.lastAllTasksProjectId) return;
+    this.getAllProjectTasks(this.lastAllTasksProjectId).catch((err: any) => {
+      if (err?.status === 403) this.allProjectTasksSignal.set([]);
+    });
+  }
+  // -----------------------------------------------------------------------------------------------
+
+  // Vide la vue manager (à l'ouverture d'un Kanban, pour ne pas afficher les tâches d'un autre projet)
+  clearAllProjectTasks(): void {
+    this.lastAllTasksProjectId = null;
+    this.allProjectTasksSignal.set([]);
+  }
+
   /************************Comptage pour progress barre****************** */
   // Une Map de Signals stockant les progrès par ID de projet. Car lors de chaque appel pour chaque projet on recalcule
   // le signal qui pourrait être unique pour tous.Afin d'éviter cela, on utilise une map qui associe le signal au projet.
@@ -167,6 +200,7 @@ export class TaskService {
     // Si la date d'échéance change, le badge doit apparaître ou disparaître
     this.myTasksFinishResource.reload();
     this.refreshAssignedByManager();// On rafraîchit la liste des tâches assignées par le manager.
+    this.refreshAllProjectTasks(); // On rafraîchit la vue manager si elle est chargée (la situation de l'assigné peut changer)
     return result;
   }
 
@@ -176,7 +210,17 @@ export class TaskService {
     // Une tâche supprimée ne doit plus compter dans les échéances
     this.myTasksFinishResource.reload();
     this.refreshAssignedByManager();// On rafraîchit la liste des tâches assignées par le manager.
+    this.refreshAllProjectTasks(); // On rafraîchit la vue manager si elle est chargée (la situation de l'assigné peut changer)
   }
+
+  // Suppression d'une tâche orpheline (le serveur revérifie l'orphelinat et le rôle)
+  async deleteOrphanTask(taskId: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/tasks/${taskId}/orphan`, { withCredentials: true }));
+    this.refreshAllProjectTasks();// On rafraîchit la vue manager si elle est chargée (la situation de l'assigné peut changer)
+    this.refreshAssignedByManager(); // la tâche peut figurer dans « tâches assignées »
+    this.refreshAllProjectsProgress(); // le total du projet change : la barre de progression aussi
+  }
+
 
   async moveTask(taskId: string, status: string, prevTaskId: string | null, nextTaskId: string | null): Promise<Task> {
     const result = await firstValueFrom(
@@ -190,6 +234,7 @@ export class TaskService {
     );
     // Déplacer vers "completed" doit retirer le badge (le controller exclut ce statut)
     this.myTasksFinishResource.reload();
+    this.refreshAllProjectTasks(); // le statut affiché dans la vue manager change, on rafraîchit donc la vue manager.
     return result;
   }
 
@@ -204,6 +249,7 @@ export class TaskService {
       this.http.patch<Task>(`${this.apiUrl}/tasks/${taskId}/approve`, {}, { withCredentials: true })
     );
     this.myTasksResource.reload();
+    this.refreshAllProjectTasks();
     return result;
   }
 
@@ -227,5 +273,6 @@ export class TaskService {
     // On remet à zéro le dernier projectId , et on vide la liste en mémoire des tâches qu'un manager a créées pour quelqu'un d'autre.
     this.lastAssignedProjectId = null;
     this.tasksAssignedByManagerSignal.set([]);
+    this.clearAllProjectTasks(); // la vue manager de l'ancien utilisateur ne reste pas en mémoire
   }
 }

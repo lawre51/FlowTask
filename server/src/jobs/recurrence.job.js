@@ -1,7 +1,7 @@
 const agenda = require('../agenda');
 const { DateTime } = require('luxon');
 const Task = require('../models/task.model');
-const { computeOrder } = require('../controllers/task.controller');
+const { computeOrder, getAssigneeSituations  } = require('../controllers/task.controller');
 
 const JOB_NAME = 'generate recurring task occurrences';
 const WINDOW_MONTHS = 1; // fenêtre glissante : garantir des occurrences jusqu'à aujourd'hui + 1 mois
@@ -24,12 +24,21 @@ agenda.define(JOB_NAME, async () => {
   console.log('--- 1. Début du job de récurrence ---');
   const windowEdge = addInterval(new Date(), 'monthly', WINDOW_MONTHS);
 
+    const now = new Date(); // sert à ne générer que des dates futures
+
   // Tâches d'origine actives ; recurrence:null (désactivée) ou absente ne matche pas
   // populate : on charge aussi le fuseau de la personne assignée
   const origins = await Task.find({ 'recurrence.frequency': { $exists: true } })
     .populate('assigned', 'timezone');
 
   for (const origin of origins) {
+
+    // Série orpheline (assigné supprimé, révoqué ou retiré) : on ne génère plus rien.
+    // situationByUserId : id de l'assigné -> sa situation (null = assigné actif).
+    const assignedId = origin.assigned[0]._id;
+    const situationByUserId = await getAssigneeSituations(origin.project, [assignedId]);
+    if (situationByUserId.get(assignedId.toString()) !== null) continue;
+
     const { frequency, endDate } = origin.recurrence;
 
     // Fuseau de la personne assignée, sinon fuseau par défaut
@@ -45,6 +54,9 @@ agenda.define(JOB_NAME, async () => {
       // startAt ET dueAt décalés du même intervalle : la durée de la tâche est préservée
       const newStartAt = addInterval(origin.startAt, frequency, k, zone);
       if (newStartAt > limit) break;
+
+      // Dates futures seulement : on saute les occurrences passées (jamais regénérées, même si supprimées)
+      if (newStartAt <= now) continue;
 
       if (!existingDates.has(newStartAt.toISOString())) {
         await Task.create({

@@ -46,7 +46,8 @@ async function evaluateOrgDeletionImpact(userId, session) {
     }
 
     // --- Projets (Règle 2, volet manager) ---
-    const managerProjectMembers = await ProjectMember.find({ userId, role: 'manager' })
+        // Seuls les projets où il est encore manager actif comptent (un manager retiré n'a plus d'enjeu)
+        const managerProjectMembers = await ProjectMember.find({ userId, role: 'manager', isRemoved: false })
         .session(session)
         .lean();
 
@@ -55,6 +56,7 @@ async function evaluateOrgDeletionImpact(userId, session) {
         const otherManagers = await ProjectMember.countDocuments({
             projectId,
             role: 'manager',
+            isRemoved: false,
             userId: { $ne: userId },
         }).session(session);
 
@@ -62,6 +64,7 @@ async function evaluateOrgDeletionImpact(userId, session) {
 
         const otherMembers = await ProjectMember.countDocuments({
             projectId,
+            isRemoved: false,
             userId: { $ne: userId },
         }).session(session);
 
@@ -126,7 +129,9 @@ async function deleteUserAccount(userId) {
         //On autorise la suppression soft-delete de l'user et en cascade Membership et ProjectMember. 
         /******************************************************************************************* */
         await User.updateOne({ _id: userId }, { $set: { isDeleted: true, avatar: 'avatar/default-avatar.jpg' } }).session(session);
-        await Task.deleteMany({ assigned: userId }).session(session);
+        // Les tâches du compte supprimé ne sont plus effacées : elles deviennent orphelines
+        // (assigné supprimé) et le manager les gère dans sa vue dédiée.
+        //await Task.deleteMany({ assigned: userId }).session(session);
         await Membership.deleteMany({ userId }).session(session);
         await ProjectMember.deleteMany({ userId }).session(session);
 
@@ -158,6 +163,8 @@ async function deleteUserAccount(userId) {
         if (projectIdsToDelete.length > 0) {
             await Task.deleteMany({ project: { $in: projectIdsToDelete } }).session(session);
             await Message.deleteMany({ project: { $in: projectIdsToDelete } }).session(session);
+            // Supprime aussi les lignes des membres retirés, sinon elles pointeraient vers un projet disparu
+            await ProjectMember.deleteMany({ projectId: { $in: projectIdsToDelete } }).session(session);
             await Project.deleteMany({ _id: { $in: projectIdsToDelete } }).session(session);
         }
 

@@ -11,6 +11,7 @@
 const mongoose = require('mongoose');
 const Task = require('../../models/task.model');
 const ProjectMember = require('../../models/projectMember.model');
+const { getTaskAssigneeSituation } = require('../../controllers/task.controller'); // situation de l'assigné
 
 async function loadTask(taskId) {
   if (!mongoose.Types.ObjectId.isValid(taskId)) {
@@ -109,6 +110,39 @@ exports.isTaskProjectManager = async (req, res, next) => {
     if (!membership) {
       const err = new Error('errors.guards.taskManagerOnly');
       err.status = 403;
+      throw err;
+    }
+
+    req.task = task;
+    req.projectMembership = membership;
+    next();
+
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * deleteOrphanTask : autorisé si manager actif du projet ET tâche orpheline (assigné supprimé, révoqué ou retiré)(controller Task).
+ * Aucune condition sur le statut de la tâche.
+ */
+exports.isOrphanTaskProjectManager = async (req, res, next) => {
+  try {
+    const task = await loadTask(req.params.taskId);
+
+    // 1. L'utilisateur doit être manager actif du projet de la tâche
+    const membership = await ProjectMember.findOne({ userId: req.user._id, projectId: task.project, role: 'manager', isRemoved: false });
+    if (!membership) {
+      const err = new Error('errors.guards.taskOrphanManagerOnly');
+      err.status = 403;
+      throw err;
+    }
+
+    // 2. La tâche doit être orpheline (null = assigné actif, donc suppression refusée)
+    const situation = await getTaskAssigneeSituation(task);
+    if (situation === null) {
+      const err = new Error('errors.controllers.task.notOrphan');
+      err.status = 409;
       throw err;
     }
 
