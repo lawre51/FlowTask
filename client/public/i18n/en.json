@@ -1,0 +1,380 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "sessionChanged": "The signed-in account has changed: you are now signed in as {{ name }}.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "projectRoles": {
+      "manager": "Manager",
+      "contributeur": "Contributor"
+    },
+    "untitled": "Untitled",
+    "taskTypes": {
+      "tâche": "Task",
+      "bug": "Bug",
+      "amélioration": "Improvement",
+      "depoiement": "Deployment",
+      "relance": "Follow-up",
+      "facturation": "Invoicing",
+      "suivi commande": "Order tracking"
+    },
+    "taskPriorities": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "taskStatuses": {
+      "to do": "To do",
+      "in progress": "In progress",
+      "completed": "Completed",
+      "on hold": "On hold",
+      "scheduled": "Scheduled"
+    },
+    "project": "Project",
+    "dateFormat": "MM/dd/yyyy",
+    "dateTimeFormat": "MM/dd/yyyy hh:mm a",
+    "close": "Close"
+  },
+  "headersMain": {
+    "organizationList": {
+      "subtitle": "My organizations",
+      "title": "Manage your organizations and their members",
+      "content": "The administrator is the only one who can manage the organization. You can transfer your rights to another member or even revoke a collaborator. If you are not an administrator, you can view the members of your team."
+    },
+    "organizationMembers": {
+      "subtitle": "Organization members",
+      "title": "Invite, revoke or transfer the rights of your collaborators",
+      "content": "The administrator is the only one who can demote a team member. They can assign roles among members at any time."
+    },
+    "projectList": {
+      "subtitle": "My projects",
+      "title": "Create your projects and assign your collaborators according to your needs",
+      "content": "Only managers can manage the members attached to the project."
+    },
+    "calendar": {
+      "subtitle": "PLANNING",
+      "title": "Follow the status of my tasks",
+      "content": "An overview of your interactive planning. Edit your tasks at a glance."
+    },
+    "kanban": {
+      "subtitle": "KANBAN",
+      "title": "Follow the status of my tasks",
+      "content": "You can assign tasks to your collaborators, track their progress and manage your tasks with ease."
+    },
+    "messageForm": {
+      "subtitle": "Message",
+      "title": "Send your messages to your collaborators",
+      "content": "Messages are attached to a project."
+    },
+    "tasksAssigned": {
+      "subtitle": "ASSIGNED TASKS",
+      "title": "Follow the status of the tasks I have assigned to my collaborators"
+    },
+    "tasksScheduled": {
+      "subtitle": "SCHEDULED TASKS",
+      "title": "Manage your scheduled tasks, change the recurrence, the scheduling deadline..."
+    }
+  },
+  "headersSecond": {
+    "projectList": {
+      "title": "Project list"
+    },
+    "kanban": {
+      "title": "Task management",
+      "subtitle": "Task planning and progress tracking"
+    },
+    "tasksAssigned": {
+      "title": "Assigned tasks",
+      "subtitle": "Oversee the tasks you have delegated to your collaborators and track their progress"
+    },
+    "tasksScheduled": {
+      "title": "Scheduled tasks"
+    }
+  },
+  "footer": {
+    "copyright": "Copyright © 2026 FlowTask Organizer. All rights reserved.",
+    "legal": "Legal notice",
+    "terms": "Terms of use",
+    "about": "About",
+    "version": "Version",
+    "createdBy": "Created by",
+    "contact": "Contact:"
+  },
+  "sidebar": {
+    "personal": "MY PERSONAL INFORMATION",
+    "profile": "My profile",
+    "received": "Received messages",
+    "sent": "Sent messages",
+    "workspace": "MY WORKSPACE",
+    "organizations": "My organizations",
+    "projects": "My projects",
+    "exchange": "COMMUNICATE WITH MEMBERS",
+    "createAlert": "Create an alert",
+    "sendMessage": "Send a message",
+    "signout": "Sign out",
+    "noUser": "No user signed in"
+  },
+  "taskModal": {
+    "title": {
+      "create": "New task",
+      "edit": "Edit the task"
+    },
+    "errors": {
+      "nameRequired": "The title is required",
+      "nameMinLength": "The title must be longer than 2 characters",
+      "dueBeforeStart": "The due date must be after the start date",
+      "recurrenceEndRequired": "An end date is required for a recurring task",
+      "notesMaxLength": "5000 characters maximum"
+    },
+    "labels": {
+      "name": "Title",
+      "assigned": "Assigned to",
+      "type": "Type",
+      "priority": "Priority",
+      "startAt": "Start date",
+      "dueAt": "Due date",
+      "duration": "Duration (hours)",
+      "isRecurring": "Repeats",
+      "frequency": "Frequency",
+      "recurrenceEnd": "Ends on",
+      "notes": "Notes"
+    },
+    "placeholders": {
+      "selfAssigned": "Self-assigned (me by default)"
+    },
+    "frequencies": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "actions": {
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "create": "Create",
+      "edit": "Edit"
+    },
+    "messages": {
+      "genericError": "An error occurred.",
+      "deleteConfirm": "Delete this task?"
+    }
+  },
+  "BACKEND": "Traitement des réponses et erreurs du backend",
+  "errors": {
+    "server": {
+      "internal": "Server error."
+    },
+    "captcha": {
+      "required": "Please complete the anti-bot check.",
+      "failed": "The anti-bot check failed. Please try again."
+    },
+    "limiters": {
+      "forgotPasswordEmail": "Too many reset requests for this address. Try again in an hour.",
+      "forgotPasswordIp": "Too many reset requests. Try again in an hour.",
+      "signupIp": "Too many sign-ups from this connection. Try again in an hour.",
+      "loginAttempts": "Too many login attempts. Try again in 15 minutes.",
+      "contactIp": "Too many messages sent from this connection. Please try again in an hour."
+    },
+    "controllers": {
+      "user": {
+        "invalidCredentials": "Incorrect email or password.",
+        "accountLocked": "Account locked after too many failed attempts. Try again in 15 minutes.",
+        "attemptTooSoon": "Account temporarily locked. Please wait a moment before trying again.",
+        "invalidTimezone": "Invalid time zone.",
+        "accountDeleted": "This account has been deleted.",
+        "logoutFailed": "Error while signing out.",
+        "emailAlreadyUsed": "An account already exists with this email.",
+        "invitationInvalid": "Invalid or expired invitation.",
+        "invitationWrongEmail": "This invitation was sent to a different email address.",
+        "notFound": "User not found.",
+        "sessionInvalid": "Invalid session.",
+        "forgotPasswordFailed": "An internal error occurred while processing your request.",
+        "resetLinkInvalid": "The reset link is invalid or has expired.",
+        "resetPasswordFailed": "Error while resetting the password.",
+        "soleAdminSharedOrg": "Unable to delete this account: it is the only admin of an organization that has other members.",
+        "soleManagerSharedProject": "Unable to delete this account: it is the only manager of a project that has other members.",
+        "deleteImpossible": "Unable to delete this account."
+      },
+      "project": {
+        "notFound": "Project not found.",
+        "hasOtherMembers": "Unable to delete this project: other members are still attached to it.",
+        "userNotInOrg": "This user does not belong to this project's organization.",
+        "alreadyMember": "This user is already a member of this project.",
+        "memberNotFound": "Member not found in this project.",
+        "lastManager": "Not possible: this project must keep at least one manager.",
+        "memberHasActiveTasks": "Not possible: this member still has an unfinished task on this project. Reassign it before removing them."
+      },
+      "organization": {
+        "notFound": "Organization not found.",
+        "hasMembersOrProjects": "This organization cannot be deleted: at least one member or project is still associated with it."
+      },
+      "task": {
+        "previousTaskNotFound": "Previous task not found in this column.",
+        "nextTaskNotFound": "Next task not found in this column.",
+        "invalidDates": "Invalid start or due date.",
+        "dueBeforeStart": "The due date must be after the start date.",
+        "assignedNotMember": "The assigned user is not a member of this project.",
+        "assignedForbidden": "You can only hand this task back to a project manager.",
+        "invalidProjectId": "Invalid project identifier.",
+        "roleCannotCreate": "Your role does not allow you to create tasks.",
+        "invalidAssigned": "Invalid assigned user.",
+        "statusRequired": "The target status is required.",
+        "invalidData": "Invalid task data.",
+        "notOrphan": "Deletion not allowed: the assigned user is still an active member of this project."
+      },
+      "message": {
+        "receiversRequired": "At least one recipient is required.",
+        "cannotMessageSelf": "You cannot send a message to yourself.",
+        "invalidReceiverId": "Invalid recipient identifier.",
+        "receiversNotMembers": "One or more recipients are not members of this project.",
+        "invalidParentId": "Invalid parent message identifier.",
+        "parentNotFound": "Parent message not found.",
+        "parentWrongProject": "The parent message does not belong to this project.",
+        "contentRequired": "The message content is required.",
+        "invalidData": "Invalid message data.",
+        "invalidMessageId": "Invalid message identifier.",
+        "notFound": "Message not found."
+      },
+      "membership": {
+        "memberNotFound": "Member not found in this organization.",
+        "lastAdmin": "Not possible: this organization must keep at least one admin.",
+        "soleManagerOfProject": "Not possible: this member is the only manager of the project \"{{ name }}\"."
+      },
+      "invitation": {
+        "emailSendFailed": "Failed to send the email.",
+        "alreadyJoined": "You have already joined this organization.",
+        "wrongAccount": "This invitation was sent to a different email address. Please sign out and sign back in using the correct account."
+      }
+    },
+    "validators": {
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Email is not valid.",
+      "roleRequired": "Role is required.",
+      "roleInvalid": "Role is not valid.",
+      "nameRequired": "Name is required.",
+      "nameString": "Name must be text.",
+      "nameTooShort": "Name must be at least 2 characters long.",
+      "nameTooLong": "Name must not exceed 100 characters.",
+      "userIdRequired": "User is required.",
+      "userIdString": "User ID is not valid.",
+      "notesRequired": "Notes cannot be empty.",
+      "notesString": "Notes must be text.",
+      "notesTooLong": "Notes must not exceed 2000 characters.",
+      "typeRequired": "Type is required.",
+      "typeInvalid": "Type is not valid.",
+      "priorityRequired": "Priority is required.",
+      "priorityInvalid": "Priority is not valid.",
+      "statusRequired": "Status is required.",
+      "statusInvalid": "Status is not valid.",
+      "assignedInvalid": "Assigned user is not valid.",
+      "startAtRequired": "Start date is required.",
+      "dueAtRequired": "Due date is required.",
+      "durationNumeric": "Duration must be a number.",
+      "progressInvalid": "Progress must be a whole number between 0 and 100.",
+      "frequencyInvalid": "Repeat frequency is not valid.",
+      "taskIdInvalid": "Task ID is not valid.",
+      "taskNameTooLong": "Task name must not exceed 200 characters.",
+      "taskNotesTooLong": "Notes must not exceed 5000 characters.",
+      "moveError": "Unable to move the task.",
+      "passwordRequired": "Password is required.",
+      "passwordTooShort": "Password must be at least 8 characters long.",
+      "passwordNoLower": "Password must contain at least one lowercase letter.",
+      "passwordNoUpper": "Password must contain at least one uppercase letter.",
+      "passwordNoNumber": "Password must contain at least one digit.",
+      "passwordNoSpecial": "Password must contain at least one special character.",
+      "firstnameRequired": "First name is required.",
+      "firstnameInvalid": "First name is not valid.",
+      "firstnameTooShort": "First name must be at least 2 characters long.",
+      "firstnameTooLong": "First name must not exceed 50 characters.",
+      "lastnameRequired": "Last name is required.",
+      "lastnameInvalid": "Last name is not valid.",
+      "lastnameTooShort": "Last name must be at least 2 characters long.",
+      "lastnameTooLong": "Last name must not exceed 50 characters.",
+      "functionRequired": "Job title is required.",
+      "functionInvalid": "Job title is not valid.",
+      "functionTooLong": "Job title must not exceed 100 characters.",
+      "tokenInvalid": "The reset link is not valid.",
+      "emailTooLong": "Email must not exceed 100 characters.",
+      "contentRequired": "Message is required.",
+      "contentInvalid": "Message must be text.",
+      "contentTooLong": "Message must not exceed 5000 characters.",
+      "receiversRequired": "Choose at least one recipient.",
+      "receiversInvalid": "The recipient list is not valid.",
+      "parentMessageInvalid": "The message you are replying to is not valid.",
+      "subjectRequired": "Subject is required.",
+      "messageTooShort": "Message must be at least 10 characters.",
+      "messageTooLong": "Message must not exceed 3000 characters."
+    },
+    "guards": {
+      "authRequired": "Unauthorized: please sign in.",
+      "orgIdMissing": "Organization ID is missing.",
+      "orgAdminRequired": "Access denied: administrator rights are required for this organization.",
+      "orgMemberRequired": "Access denied: you do not belong to this organization.",
+      "projectIdMissing": "Project ID is missing.",
+      "projectManagerRequired": "Access denied: manager rights are required for this project.",
+      "projectMemberRequired": "Access denied: you are not a member of this project.",
+      "selfOnly": "Access denied.",
+      "messageIdInvalid": "Invalid message ID.",
+      "messageNotFound": "Message not found.",
+      "messageSenderOnly": "Only the author of the message can perform this action.",
+      "messageReceiverOnly": "You are not a recipient of this message.",
+      "messageParticipantOnly": "You are not allowed to view this discussion.",
+      "taskIdInvalid": "Invalid task ID.",
+      "taskNotFound": "Task not found.",
+      "taskParticipantOnly": "You are not allowed to act on this task.",
+      "projectMemberRemoved": "You are no longer a member of this project.",
+      "taskAssigneeOnly": "Only the assigned user can move this task.",
+      "taskManagerOnly": "Only a project manager can approve a task.",
+      "taskOrphanManagerOnly": "Only a project manager can delete an orphan task."
+    },
+    "upload": {
+      "unsupportedFormat": "Unsupported format. Only JPG and PNG are allowed."
+    },
+    "index": {
+      "fileTooLarge": "Image too large (2 MB maximum)",
+      "uploadFailed": "Error while uploading the file",
+      "serverError": "Server error",
+      "invalidJson": "Invalid data sent."
+    }
+  },
+  "success": {
+    "controllers": {
+      "user": {
+        "signedIn": "User signed in.",
+        "signedOut": "User signed out.",
+        "created": "User created and signed in.",
+        "updated": "User updated.",
+        "deleted": "Account deleted.",
+        "resetEmailSent": "A password reset email has been sent to you.",
+        "passwordUpdated": "Password updated successfully."
+      },
+      "project": {
+        "created": "Project created.",
+        "updated": "Project updated.",
+        "deleted": "Project deleted.",
+        "memberAdded": "Member added or updated in the project.",
+        "roleUpdated": "Role updated.",
+        "memberRemoved": "Member removed from the project."
+      },
+      "organization": {
+        "created": "Organization created.",
+        "renamed": "Organization renamed.",
+        "deleted": "Organization deleted."
+      },
+      "task": {
+        "deleted": "Task deleted successfully."
+      },
+      "membership": {
+        "revoked": "Member revoked.",
+        "roleUpdated": "Role updated."
+      },
+      "invitation": {
+        "sent": "Invitation sent.",
+        "alreadyMember": "You are already a member of this organization.",
+        "joined": "Organization joined successfully."
+      },
+      "contact": {
+        "sent": "Your message has been sent."
+      }
+    }
+  }
+}

@@ -4,11 +4,12 @@ export interface User {
   firstname: string;
   lastname: string;
   function: string;
-  society: string;
-  role: 'admin' | 'manager' | 'user' | 'viewer';
   email: string;
   password?: string;
   confirmPassword?: string;
+  invitationToken?: string; // présent uniquement lors d'une inscription via invitation
   createdAt?: Date;
   updatedAt?: Date;
+  avatar?: string;
+  timezone?: string; // fuseau horaire IANA (ex. 'Europe/Paris'), géré côté serveur. Facultatif dans ce model
 }

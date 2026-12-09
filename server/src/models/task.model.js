@@ -5,10 +5,12 @@ const taskSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
+    maxlength: 200,
   },
   type: {
     type: String,
+    enum: ['tâche', 'bug', 'amélioration', 'depoiement', 'relance', 'facturation', 'suivi commande'],
     required: true
   },
   priority: {
@@ -18,45 +20,77 @@ const taskSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['à faire', 'en cours', 'terminée', 'en attente'],
+    enum: ['to do', 'in progress', 'completed', 'on hold', 'scheduled'],
     required: true
   },
   assigned: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
+    ref: 'User',
+    required: true
   }],
-  beginAt: {
+  project: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Project',
+    required: true
+  },
+  order: {
+    type: Number,
+    required: true
+  },
+
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+
+  completedAt: {
+    type: Date
+  },
+  startAt: {
     type: Date,
     required: true
   },
-  echeanceAt: {
+  dueAt: {
     type: Date,
     required: true
   },
   duration: {
-    hours: Number,
-    minutes: Number
+    type: Number,
   },
   progress: {
     type: Number,
-    default: 0
+    default: 0,
+    min: 0,
+    max: 100
   },
-  approved: {
-    type: Boolean,
-    default: false
+  approvedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
   },
-  notes: String,
-  dependencies: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Task'
-  }],
-  project_id: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Project',
-    required: true
-  }
+
+  approvedAt: {
+    type: Date
+  },
+
+  notes: {
+    type: String,
+    maxlength: 5000
+  },
+  // Présent uniquement sur la tâche d'origine ; absent = tâche normale
+  recurrence: {
+    frequency: { type: String },
+    endDate: { type: Date }
+  },
+  // Présent uniquement sur les tâches générées par le job ; relie à la tâche d'origine
+  recurrenceParentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Task', default: null },
 }, {
   timestamps: true
 });
+
+// Index pour les 3 endpoints de listing prévus
+taskSchema.index({ project: 1, status: 1, order: 1 }); // Kanban
+taskSchema.index({ project: 1, assigned: 1 });          // tâches d'un projet + d'un user
+taskSchema.index({ assigned: 1 });                       // toutes les tâches d'un user
 
 module.exports = mongoose.model('Task', taskSchema);

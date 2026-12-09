@@ -1,53 +1,173 @@
-<div class="container-header">
-  @if (user()) {
-  <div>
-    <h1>Bienvenue sur votre application {{ user().firstname }}</h1>
-  </div>
-  } @else {
-  <div>
-    <h1>Bienvenue sur votre application</h1>
-  </div>
-  }
+<main class="hero">
+  <section class="hero-content">
+    <h1>
+      {{'home.hero.title' | transloco }}
+      <span>{{'home.hero.span' | transloco }}</span>
+    </h1>
+    <p>
+      {{'home.hero.text' | transloco }}
+    </p>
+    <div class="hero-buttons">
+      @if (!user()) {
+      <a href="#inscription" class="btn btn-primary">
+        {{'home.hero.button' | transloco }}
+      </a>
+      } @else {
+      <a (click)="viewProject()" class="btn btn-primary">{{ btnName() | transloco}}</a>
+      }
 
-  <section>
-    <div class="section_head">
-      <p class="section_title">Une manière <span class="animated">simple</span> de gérer vos projets seul ou en équipe
-      </p>
-      <div class="cards">
-        <div class="card">
-          <img id="kanban" src="/images/kanban.jpg" alt="woman-presenting-business-plan">
-          <span class="card-text">Gérez vos tâches de manière efficace </span>
-        </div>
-        <div class="card">
-          <img id="planning" src="/images/planning.png" alt="Planning">
-          <span class="card-text">Planifiez vos tâches en toute simplicité</span>
-        </div>
-        <div class="card">
-          <img id="collaborate" src="/images/collaborate.webp" alt="Travaille en équipe">
-          <span class="card-text">Collaborez avec votre équipe en temps réel</span>
-        </div>
-      </div>
-
+      <a href="#fonctionnalites" class="btn btn-secondary">
+        {{'home.hero.a' | transloco }}
+      </a>
     </div>
   </section>
 
-  <div class="button-project">
-    <button class="frutiger-button" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
-      <div class="inner">
-        <div class="top-white"></div>
-        <i class="fas fa-plus"></i> <span class="text">Créer un projet</span>
-      </div>
-    </button>
+  <div class="hero-visual">
+    <img ngSrc="images/kanban-hero.png" width="900" height="700" priority alt="Illustration tableau Kanban">
   </div>
 
-</div>
+  <div>
+    @if (user(); as currentUser) {
+    <div class="intro">
+      <h6>{{'home.hero.intro.subtitleConnected' | transloco}} </h6>
+    </div>
+    } @else {
+    <div class="intro">
+      <h6>{{'home.hero.intro.subtitleGuest' | transloco}}</h6>
+    </div>
+    }
+  </div>
+</main>
+
+<!-- Objectif -->
+<section class="about-mission">
+  <h2>{{ 'home.mission.title' | transloco }}</h2>
+  <p>{{ 'home.mission.text' | transloco }}</p>
+</section>
+
+<section class="section-content">
+  <!-- Fonctionnalités -->
+  <h3>{{ 'home.features.title' | transloco }}</h3>
+  <div class="about-grid">
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
+      <img id="kanban" ngSrc="images/kanban.jpg" alt="{{'home.features.kanban.imageAlt' | transloco}}" width="200"
+        height="200" priority>
+      <h3>{{ 'home.features.kanban.title' | transloco }}</h3>
+      <p>{{ 'home.features.kanban.text' | transloco }}</p>
+    </article>
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-calendar-days"></i></span>-->
+      <img id="planning" ngSrc="images/planning.png" alt="{{'home.features.planning.imageAlt' | transloco}}" width="200"
+        height="200" priority>
+      <h3>{{ 'home.features.planning.title' | transloco }}</h3>
+      <p>{{ 'home.features.planning.text' | transloco }}</p>
+    </article>
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-people-group"></i></span>-->
+      <img id="collaborate" ngSrc="images/collaborate.webp" alt="{{'home.features.collaboration.imageAlt' | transloco}}"
+        width="200" height="200" priority>
+      <h3>{{ 'home.features.collaboration.title' | transloco }}</h3>
+      <p>{{ 'home.features.collaboration.text' | transloco }}</p>
+    </article>
+    <article class="about-card">
+      <span class="about-icon"><i class="fa-solid fa-building"></i></span>
+      <h3>{{ 'home.features.organizations.title' | transloco }}</h3>
+      <p>{{ 'home.features.organizations.text' | transloco }}</p>
+    </article>
+    <article class="about-card">
+      <span class="about-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+      <h3>{{ 'home.features.traceability.title' | transloco }}</h3>
+      <p>{{ 'home.features.traceability.text' | transloco }}</p>
+    </article>
+  </div>
+
+  <!-- Intérêt -->
+  <h3>{{ 'home.why.title' | transloco }}</h3>
+  <div class="about-grid">
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
+      <span class="why-badge">{{ 'home.why.security.badge' | transloco }}</span>
+      <h3>{{ 'home.why.security.title' | transloco }}</h3>
+      <p>{{ 'home.why.security.text' | transloco }}</p>
+    </article>
+
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
+      <span class="why-badge">{{ 'home.why.realtime.badge' | transloco }}</span>
+      <h3>{{ 'home.why.realtime.title' | transloco }}</h3>
+      <p>{{ 'home.why.realtime.text' | transloco }}</p>
+    </article>
+
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
+      <span class="why-badge">{{ 'home.why.traceability.badge' | transloco }}</span>
+      <h3>{{ 'home.why.traceability.title' | transloco }}</h3>
+      <p>{{ 'home.why.traceability.text' | transloco }}</p>
+    </article>
+
+    <article class="about-card">
+      <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
+      <span class="why-badge">{{ 'home.why.flexibility.badge' | transloco }}</span>
+      <h3>{{ 'home.why.flexibility.title' | transloco }}</h3>
+      <p>{{ 'home.why.flexibility.text' | transloco }}</p>
+    </article>
+  </div>
+
+  <hr>
+  <section class="faq-banner-section ">
+    <div class="faq-container">
+      <div class="faq-content">
+        <span class="section-badge">{{ 'home.faq.badge' | transloco }}</span>
+        <h2>{{ 'home.faq.title' | transloco }}</h2>
+        <p>
+          {{ 'home.faq.text' | transloco }}
+        </p>
+      </div>
 
 
-<div>
-  <h3 #message></h3>
-</div>
+      <div class="faq-action">
+        <!-- Routing Angular avec routerLink -->
+        <a routerLink="/faq" class="faq-btn">
+          <span>{{ 'home.faq.button' | transloco }}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+  <hr>
 
+    <div class="contact">
+      <div class="header">
+        <span>{{ 'home.contact.title' | transloco }}</span>
+        <button routerLink="/contact"  >{{ 'home.contact.button' | transloco }}</button>
+      </div>
+      <div class="content">
+        <div class="itemOne">
+          <span class="contact-label section-badge">
+            {{ 'home.contact.label' | transloco }}
+          </span>
+          <img src="/avatar/Cyril.jpg" alt="Admin">
+          <span class="name">Cyril BEAUDRON</span>
+          <span class="function">Développeur Web</span>
+        </div>
+        <div class="itemTwo">
+          <div class="info-item">
+            <span class="info-item-icon">✉</span>
+            <a href="mailto:contact@flowtask.fr">
+              contact@flowtask.fr
+            </a>
+          </div>
+          <div class="locality">
+            <span class="info-item-icon" style="filter: grayscale(100%); opacity: 0.6;">📌</span>
+            <span>51100 REIMS</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-@if (user()) {
-<app-project-list [user]="user()"></app-project-list>
-}
+</section>

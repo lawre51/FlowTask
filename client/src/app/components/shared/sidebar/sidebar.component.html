@@ -1,39 +1,41 @@
 <div class="sidebar" [class.closed]="!isOpen()">
-  <button class="toggle-btn"  (click)="toggle()">
-    {{ isOpen() ? '<<' : '>>' }}
-  </button>
-  <div class="sidebar-content">
-    @if (user()){
-    <!--<div class="sidebar">-->
-      <p>MES PROJETS</p>
-      <ul>
-        <br><br>
-        @if(user().role === 'admin'){
-          <p>DASHBOARD ADMIN</p>
-          <ul>
-            <li><a routerLink="/users/list">Liste des utilisateurs</a></li>
-          </ul>
+      <div class="sidebar-content">
+        @if (user()){
+        <ul>
+          <br><br>
+          <p>{{ 'sidebar.personal' | transloco }}</p>
+          <div class="avatar"><img [src]=" avatarUrl()"></div>
+
+          <li><img src="/icones/user.png"><a [routerLink]="['/users', user()?._id, 'edit']">{{ 'sidebar.profile' |
+              transloco }}</a></li>
+          <li>
+            <img src="/icones/message reçu.png"><a routerLink="/messages" [queryParams]="{ folder: 'received' }">{{
+              'sidebar.received' | transloco }}</a>
+            @if (totalUnreadReceived() > 0) {
+            <span class="badge-unread">{{ totalUnreadReceived() }}</span>
+            }
+          </li>
+          <li>
+            <img src="/icones/message sender.png"><a routerLink="/messages">{{ 'sidebar.sent' | transloco }}</a>
+            @if (totalSent() > 0) {
+            <span class="badge-sent">{{ totalSent() }}</span>
+            }
+          </li>
+
+          <p>{{ 'sidebar.workspace' | transloco }}</p>
+          <li><img src="/icones/organisation.png"><a routerLink="/organizations/mine">{{ 'sidebar.organizations' |
+              transloco }}</a></li>
+          <li><img src="/icones/projet.png"><a routerLink="/project_list">{{ 'sidebar.projects' | transloco }}</a></li>
+
+          <p>{{ 'sidebar.exchange' | transloco }}</p>
+          <li><img src="/icones/alerte.png"><a routerLink=''>{{ 'sidebar.createAlert' | transloco }}</a></li>
+          <li><img src="/icones/email.png"><a routerLink='/message'>{{ 'sidebar.sendMessage' | transloco }}</a></li>
+
+          <li><img src="/icones/signout.png"><a (click)="signout()">{{ 'sidebar.signout' | transloco }}</a></li>
+        </ul>
         }
-        <li><img src="/icones/user.png"><a [routerLink]="['/users', user()._id, 'edit']">Mon profil</a></li>
-        <hr>
-        <li><img src="/icones/projet.png"><a routerLink="['project', project()._id, 'edit']">Projets</a></li>
-        <li><img src="/icones/new-projet.png"><a routerLink=''>Créer un projet</a></li>
-        <li><img src="/icones/task.png"><a routerLink=''>Tâches</a></li>
-        <li><img src="/icones/new-task.png"><a routerLink=''>Créer une tâche</a></li>
-        <hr>
-        <li><img src="/icones/alerte.png"><a routerLink=''>Créer une alerte</a></li>
-        <li><img src="/icones/email.png"><a routerLink=''>Envoyer un email</a></li>
-        <hr>
-        <li><img src="/icones/kanban.png"><a routerLink="/kanban">Vue Kanban</a></li>
-        <li><img src="/icones/planning.png"><a routerLink=''>Vue Planning</a></li>
-        <li><img src="/icones/liste.png"><a routerLink=''>Vue Tableau</a></li>
-        <hr>
-        <li><img src="/icones/signout.png"><a routerLink=''>Se déconnecter</a></li>
-      </ul>
-    <!--</div>-->
-    }
-    @else {
-    <p>Pas d'utilisateur connecté</p>
-    }
-  </div>
+        @else {
+        <p>{{ 'sidebar.noUser' | transloco }}</p>
+        }
+      </div>
 </div>

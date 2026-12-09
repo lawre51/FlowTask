@@ -12,15 +12,25 @@
   margin: 120px auto;
 }
 
-.form-group {
+
+/* Le conteneur du mot de passe devient la seule référence de position */
+.password-wrapper {
   position: relative;
+  display: block;
 }
 
-.form-group i{
+/* L'icône est calée par rapport au champ mot de passe uniquement */
+.password-wrapper i {
   position: absolute;
-  top:50%;
-  left:90%;
+  right: 12px;
+  top: 20%;
   color: #d1d1d1;
+  cursor: pointer;
+}
+
+/* Évite que le mot de passe ne passe sous l'icône à la saisie */
+.password-wrapper .form-control {
+  padding-right: 40px;
 }
 
 .btn-group{

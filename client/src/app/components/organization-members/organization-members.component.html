@@ -1,0 +1,89 @@
+<div class="go_back">
+  <a routerLink="/organizations/mine" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'organizationMembers.goBack' | transloco}}</a>
+</div>
+
+<!--On envoie des chaînes simples au composant enfant qui traduit-->
+<app-bloc-header-main image="images/membres.png" subtitle="headersMain.organizationMembers.subtitle"
+title="headersMain.organizationMembers.title"
+content="headersMain.organizationMembers.content">
+</app-bloc-header-main>
+
+
+
+<div class="container-main">
+
+  @if (isAdmin()) {
+  <form [formGroup]="inviteForm" (ngSubmit)="onInvite()" class="form-group">
+    <label>{{ 'organizationMembers.invite.label' | transloco}}</label>
+    <div class="row1">
+      <input type="email" formControlName="email" class="form-control" placeholder="email@exemple.com">
+      <button type="submit" class="btn btn-send" [disabled]="inviteForm.invalid">{{ 'organizationMembers.invite.send' | transloco}}</button>
+    </div>
+    @if (inviteForm.get('email')?.invalid && inviteForm.get('email')?.touched) {
+    <small class="error">{{ 'organizationMembers.invite.emailError' | transloco}}</small>
+    }
+  </form>
+  }
+
+  @if (membersStatus() === 'loading') {
+  <p>{{ 'organizationMembers.status.loading' | transloco}}</p>
+  }
+
+  <!-- 2. En cas d'erreur de chargement (le toast TS avertit déjà l'utilisateur) -->
+  @if (membersStatus() === 'error') {
+  <p class="error-text">{{ 'organizationMembers.status.error' | transloco}}</p>
+  }
+
+  @if (members() && members()!.length > 0) {
+  <span>{{ 'organizationMembers.list.activeTitle' | transloco}}</span>
+  <div class="cards">
+    @for (member of members(); track member._id) {
+    <div class="card">
+      <div class="avatar">
+        <img [src]="path + '/' + member.userId.avatar" alt="Avatar">
+      </div>
+      <p><strong>{{ member.userId.firstname }} {{ member.userId.lastname }}</strong></p>
+      <p>{{ member.userId.email }}</p>
+      <p> {{member.userId.function}}</p>
+      <p><em>{{ 'organizationMembers.labels.role' | transloco}}</em> {{ member.role }}</p>
+      <div class="btn-group">
+        <a (click)="viewMember(member)" class="view">{{ 'organizationMembers.actions.detail' | transloco}}</a>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <p>{{ 'organizationMembers.list.empty' | transloco}}</p>
+  }
+</div>
+
+<!--La modale-->
+@if (selectedMember(); as selMember) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModal()">✕</button>
+
+    <div class="content-modal">
+      <h2>{{ selMember.userId.firstname }} {{ selMember.userId.lastname }}</h2>
+      <p><strong>{{ 'organizationMembers.labels.email' | transloco}}</strong> {{ selMember.userId.email }}</p>
+      <p><strong>{{ 'organizationMembers.labels.function' | transloco}}</strong> {{ selMember.userId.function }}</p>
+      <p><strong>{{ 'organizationMembers.labels.role' | transloco}}</strong> {{ selMember.role }}</p>
+      @if (isAdmin()) {
+      <div class="form-group">
+        <label>{{ 'organizationMembers.labels.changeRole' | transloco}}</label>
+        <div class="row1">
+          <select #roleSelect [value]="selMember.role">
+            <option value="admin">{{ 'organizationMembers.roles.admin' | transloco}}</option>
+            <option value="membre">{{ 'organizationMembers.roles.membre' | transloco}}</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-edit">{{ 'organizationMembers.actions.confirm' | transloco}}</button>
+          <button (click)="revoke(selMember._id)" class="btn btn-danger">{{ 'organizationMembers.actions.revoke' | transloco}}</button>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+}

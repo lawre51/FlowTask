@@ -1,0 +1,122 @@
+
+.promotion_main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.section_promotion {
+  display: flex;
+  flex-direction: row;
+  box-shadow: 4px 4px 12px gray;
+}
+
+.promotion {
+  position: relative;/*pour le background*/
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+ /* background-color: #013158;
+  background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
+  */
+  color:black;
+  font-size: 1.4rem;
+  line-height: 30px;
+  height: auto;
+  max-width: 500px;
+  color:#333;
+  font-weight: bold;
+}
+
+.promotion::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/people-working-as-team-company.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.5;
+  z-index: -1;
+}
+
+
+.promotion_left {
+  position: relative;/*pour le background*/
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+ /* background-color: #013158;
+  background: radial-gradient(circle, rgb(1, 49, 88, 1) 0%, rgb(63, 95, 120) 50%, rgba(1, 49, 88, 1) 100%);
+  */
+  color:#333;
+  font-weight: bold;
+  font-size: 1.4rem;
+  line-height: 30px;
+  height: auto;
+  max-width: 500px;
+}
+
+.promotion_left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/kanban planning.png');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.5;
+  z-index: -1;
+}
+
+.text_promotion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  /*background-image: url('/Fond/bloc.jpg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;*/
+  /* Couleur semi-transparente qui se mélange avec l'image */
+  /*background-color: rgba(255,255, 255, 0.2);
+  background-blend-mode: overlay; /* Ou 'multiply', 'darken', 'lighten' */
+  margin-top: -10px;
+  height: auto;
+  max-width: 500px;
+}
+
+.text_promotion p {
+  border: 1px solid rgba(108, 140, 203, 0.4) ;
+  font-size: 0.8rem !important;
+  color: rgb(1, 49, 88, 1) !important;
+  padding: 40px;
+}
+
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) { }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) {
+  .section_promotion{
+    flex-direction:column-reverse;
+  }
+ }

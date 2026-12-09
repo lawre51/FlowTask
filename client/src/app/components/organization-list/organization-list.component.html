@@ -1,0 +1,135 @@
+<div class="go_back">
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> {{ 'organizationList.goBack' |
+    transloco }}</a>
+</div>
+
+
+<div class="container-header">
+  <!--On envoie des chaînes simples au composant enfant qui traduit-->
+  <app-bloc-header-main image="images/organisation-1.jpg" subtitle="headersMain.organizationList.subtitle"
+    title="headersMain.organizationList.title" content="headersMain.organizationList.content">>
+  </app-bloc-header-main>
+
+
+  @if (isCreating()) {
+  <form [formGroup]="createForm" (ngSubmit)="onCreate()" class="form-group">
+    <label>{{ 'organizationList.form.nameLabel' | transloco }}</label>
+    <div class="row1">
+      <input type="text" formControlName="name" class="form-control"
+        placeholder="{{ 'organizationList.form.namePlaceholder' | transloco }}">
+      <button type="submit" class="btn btn-primary" [disabled]="createForm.invalid">{{ 'organizationList.form.create' |
+        transloco }}</button>
+    </div>
+    @if (createForm.get('name')?.invalid && createForm.get('name')?.touched) {
+    <small class="error">{{ 'organizationList.form.nameError' | transloco }}</small>
+    }
+  </form>
+  }
+</div>
+
+<!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
+<section class="summary-card">
+  <div class="summary-stats">
+    <!-- Projets -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-sharp-duotone fa-solid fa-people-group"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ organizations()?.length ?? 0 }}</span>
+        <span class="stat-label">{{ ((organizations()?.length ?? 0) > 1 ? 'organizationList.summary.organizationPlural'
+          : 'organizationList.summary.organizationSingular') | transloco }}</span>
+      </div>
+    </div>
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ myProjects()?.length ?? 0 }}</span>
+        <span class="stat-label">{{ ((myProjects()?.length ?? 0) > 1 ? 'organizationList.summary.projectPlural'
+          : 'organizationList.summary.projectSingular') | transloco }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="newOrg">
+  <button (click)="toggleCreateForm()" class="btn summary-action">
+    {{ (isCreating() ? 'organizationList.actions.cancel' : 'organizationList.actions.new') | transloco }} <i
+      class="fa-solid fa-plus"></i>
+  </button>
+</div>
+
+<div class="cards">
+  @if (status() === 'loading') {
+  <p>{{ 'common.loading' | transloco }}</p>
+  }
+
+  @if (organizations() && organizations()!.length > 0) {
+  @for (org of organizations(); track org._id) {
+  <div class="card">
+    <span class="badge-members" title="{{ 'organizationList.labels.membersCount' | transloco }}">
+      <i class="fa-solid fa-users"></i> {{ org.membersCount ?? 0 }}
+    </span>
+    <h3>{{ org.name }}</h3>
+    <p><strong>{{ 'organizationList.labels.role' | transloco }}</strong> {{ org.myRole }}</p>
+    <p><strong>{{ 'organizationList.labels.createdAt' | transloco }}</strong> {{ org.createdAt | date:('common.dateFormat' | transloco) }}
+    </p>
+    <div class="btn-group">
+      <a (click)="viewOrganization(org)">{{ 'organizationList.actions.view' | transloco }}</a>
+      <a (click)="goToMembers(org._id)">{{ (org.myRole === 'admin' ? 'organizationList.actions.manageMembers'
+        : 'organizationList.actions.viewMembers') | transloco }}</a>
+    </div>
+  </div>
+  }
+  }
+</div>
+
+<!-- La modale : détail d'une organisation -->
+@if (selectedOrganization(); as org) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeModal()">✕</button>
+    <div class="content-modal">
+
+      @if (!isEditing()) {
+      <h2>{{ org.name }}</h2>
+      <p><strong>"{{ 'organizationList.labels.role' | transloco }}"</strong> {{ org.myRole }}</p>
+      <p><strong>"{{ 'organizationList.labels.createdAt' | transloco }}"</strong> {{ org.createdAt | date:('common.dateFormat' | transloco)
+        }}</p>
+
+      @if (org.myRole === 'admin') {
+      <div class="modal-actions">
+        <button (click)="startEdit()" class="btn btn-edit">{{ 'organizationList.actions.edit' | transloco }}</button>
+        <button (click)="onDelete()" class="btn btn-danger">{{ 'organizationList.actions.delete' | transloco
+          }}</button>
+      </div>
+      <div class="alerte-message">
+        <span><strong>{{ 'organizationList.warning.title' | transloco }}</strong>
+          <br> {{ 'organizationList.warning.intro' | transloco }}
+          <br> {{ 'organizationList.warning.condition1' | transloco }}
+          <br> {{ 'organizationList.warning.condition2' | transloco }}
+          <br>{{ 'organizationList.warning.consequence' | transloco }}
+        </span>
+      </div>
+
+      }
+
+      } @else {
+      <!-- Formulaire d'édition inline (rename) -->
+      <h2>{{ 'organizationList.form.renameTitle' | transloco }}</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onRename()" class="form-group">
+        <input type="text" formControlName="name" class="form-control">
+        @if (editForm.get('name')?.invalid && editForm.get('name')?.touched) {
+        <small class="error">{{ 'organizationList.form.nameError' | transloco }}</small>
+        }
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid">{{ 'organizationList.form.save' |
+            transloco }}</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">{{ 'organizationList.actions.cancel' |
+            transloco }}</button>
+        </div>
+      </form>
+      }
+
+    </div>
+  </div>
+</div>
+}

@@ -1,0 +1,34 @@
+<div class="go_back">
+  <a [routerLink]="['/kanban', projectId]" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{
+    'tasksScheduled.goBack' | transloco }}</a>
+</div>
+
+<app-bloc-header-main class="bloc" image="images/task scheduled.jpg" subtitle="headersMain.tasksScheduled.subtitle"
+  title="headersMain.tasksScheduled.title" content="">
+</app-bloc-header-main>
+
+<app-bloc-header title="headersSecond.tasksScheduled.title">
+  </app-bloc-header>
+
+<div class="container-main">
+  <div class="cards">
+    @for (task of scheduledTasks(); track task._id) {
+    <div class="card" (click)="editItem(task)">
+      @if(task.recurrence ){
+      <div class="task-recurrence-badge">
+        <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+        <span>{{ 'tasksScheduled.badges.scheduled' | transloco }}</span>
+      </div>
+      }
+      <p class="task-title">{{ task.name }}</p>
+      <p>{{ 'tasksScheduled.labels.status' | transloco }} {{ ('common.taskStatuses.' + task.status) | transloco }}</p>
+      <p>{{ 'tasksScheduled.labels.deadline' | transloco }} {{ task.recurrence?.endDate | date: ('common.dateFormat' |
+        transloco) }}</p>
+      <p>{{ 'tasksScheduled.labels.priority' | transloco }} {{ ('common.taskPriorities.' + task.priority) | transloco }}
+      </p>
+    </div>
+    } @empty {
+    <p>{{ 'tasksScheduled.list.empty' | transloco }}</p>
+    }
+  </div>
+</div>

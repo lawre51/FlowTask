@@ -1,0 +1,138 @@
+<div class="container-main">
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h2>{{ (isEditMode ? 'taskModal.title.edit' : 'taskModal.title.create') | transloco }}</h2>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="errors">
+          <!--Affiche les erreurs du serveur ou génériques-->
+          @if (errorMessage()) {
+          <small class="error">{{ errorMessage() }}</small>
+          }
+
+          @if (form.get('name')?.invalid && form.get('name')?.touched) {
+          @if (form.get('name')?.errors?.['required']) {
+          <small class="error">{{ 'taskModal.errors.nameRequired' | transloco }}</small>
+          }
+          @if (form.get('name')?.errors?.['minlength']) {
+          <small class="error">{{ 'taskModal.errors.nameMinLength' | transloco }}</small>
+          }
+          }
+
+          @if (form.errors?.['dueBeforeStart'] && form.get('dueAt')?.touched) {
+          <small class="error">{{ 'taskModal.errors.dueBeforeStart' | transloco }}</small>
+          }
+
+          @if (form.errors?.['recurrenceEndRequired'] && form.get('recurrenceEndDate')?.touched) {
+          <small class="error">{{ 'taskModal.errors.recurrenceEndRequired' | transloco }}</small>
+          }
+
+          @if (form.get('notes')?.errors?.['maxlength']) {
+          <small class="error">{{ 'taskModal.errors.notesMaxLength' | transloco }}</small>
+          }
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.name' | transloco }}</label>
+            <input type="text" formControlName="name" />
+          </div>
+
+
+          @if (canChooseAssigned()) {
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.assigned' | transloco }}</label>
+            <select formControlName="assigned">
+              <option value="">{{ 'taskModal.placeholders.selfAssigned' | transloco }}</option>
+              @for (m of assignableMembers(); track m._id) {
+              <option [value]="m.userId._id">{{ m.userId.firstname }} {{ m.userId.lastname }}</option>
+              }
+            </select>
+          </div>
+          }
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.type' | transloco }}</label>
+            <select formControlName="type">
+              @for (t of types; track t) {
+              <option [value]="t">{{ ('common.taskTypes.' + t) | transloco }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.priority' | transloco }}</label>
+            <select formControlName="priority">
+              @for (p of priorities; track p) {
+              <option [value]="p">{{ ('common.taskPriorities.' + p) | transloco }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.startAt' | transloco }}</label>
+            <input type="datetime-local" formControlName="startAt" />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.dueAt' | transloco }}</label>
+            <input type="datetime-local" formControlName="dueAt" />
+          </div>
+
+
+
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.duration' | transloco }}</label>
+            <input type="number" formControlName="duration" />
+          </div>
+        </div>
+
+        <!--reccursivité-->
+        <div class="row">
+          <div class="form-group">
+            <label>
+              <input type="checkbox" formControlName="isRecurring" />
+              {{ 'taskModal.labels.isRecurring' | transloco }}
+            </label>
+          </div>
+
+          @if (form.get('isRecurring')?.value) {
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.frequency' | transloco }}</label>
+            <select formControlName="recurrenceFrequency">
+              <option value="daily">{{ 'taskModal.frequencies.daily' | transloco }}</option>
+              <option value="weekly">{{ 'taskModal.frequencies.weekly' | transloco }}</option>
+              <option value="monthly">{{ 'taskModal.frequencies.monthly' | transloco }}</option>
+              <option value="yearly">{{ 'taskModal.frequencies.yearly' | transloco }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'taskModal.labels.recurrenceEnd' | transloco }}</label>
+            <input type="datetime-local" formControlName="recurrenceEndDate" />
+          </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>{{ 'taskModal.labels.notes' | transloco }}</label>
+          <textarea formControlName="notes"></textarea>
+
+        </div>
+
+        <div class="actions btn-group">
+          @if (isEditMode) {
+          <button type="button" (click)="onDelete()">{{ 'taskModal.actions.delete' | transloco }}</button>
+          }
+          <button type="button" (click)="close()">{{ 'taskModal.actions.cancel' | transloco }}</button>
+          <button type="submit" [disabled]="form.invalid">{{ (isEditMode ? 'taskModal.actions.edit' :
+            'taskModal.actions.create') | transloco }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

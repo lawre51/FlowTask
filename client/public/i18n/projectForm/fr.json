@@ -1,0 +1,40 @@
+{
+  "title": {
+    "create": "Créer un projet",
+    "edit": "Modifier le projet"
+  },
+  "errors": {
+    "noManager": "Au moins un manager est requis",
+    "nameRequired": "Le nom est requis",
+    "nameMinLength": "Le nom doit comporter plus de 2 caractères",
+    "notesRequired": "Les notes sont requises",
+    "notesMaxLength": "Les notes ne peuvent pas dépasser 500 caractères",
+    "orgRequired": "Une organisation doit être sélectionnée"
+  },
+  "labels": {
+    "name": "Nom du projet",
+    "organization": "Organisation",
+    "notes": "Notes",
+    "members": "Membres",
+    "me": "moi"
+  },
+  "placeholders": {
+    "chooseOrganization": "Choisir une organisation"
+  },
+  "actions": {
+    "create": "Créer",
+    "edit": "Modifier",
+    "back": "Retour"
+  },
+  "messages": {
+  "projectNotFound": "Projet non trouvé ou erreur serveur.",
+  "loadProjectsError": "Impossible de récupérer vos projets : une erreur interne est survenue.",
+  "updateNameNotesFailed": "La mise à jour du nom et des notes a échoué.",
+  "addOrRoleRefused": "Un ajout ou un changement de rôle a été refusé.",
+  "removeRefused": "Retrait refusé pour un membre.",
+  "myRoleRefused": "Votre changement de rôle a été refusé.",
+  "updated": "Projet modifié avec succès !",
+  "created": "Projet créé avec succès !",
+  "genericError": "Une erreur est survenue, l'action n'a pas été réalisée !"
+}
+}

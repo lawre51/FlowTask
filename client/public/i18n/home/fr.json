@@ -1,0 +1,90 @@
+{
+  "goBack": "Retour à la page d'accueil",
+  "hero": {
+    "title": "Maîtrisez vos tâches,",
+    "span": " atteignez vos objectifs.",
+    "text": "Une solution simple et puissante pour gérer vos tâches au quotidien, suivre votre progression que vous soyez seul ou en équipe.",
+    "button": "Commencer gratuitement →",
+    "buttonProject": {
+      "view":"Voir mes projets",
+      "create":"Créer mon premier projet"
+    },
+    "a": "En savoir plus",
+    "intro" : {
+      "subtitleConnected":"Accéder aux fonctions depuis la barre latérale",
+      "subtitleGuest" : "Un compte est nécessaire pour utliser FLOWTASK"
+    }
+  },
+  "mission": {
+    "title": "Gagner en performance dans vos projets avec FLOWTASK.",
+    "text": "FlowTask réunit au même endroit vos organisations, vos projets, vos tâches et vos échanges avec vos collaborateurs. Un outil souple, qui s'adapte à vos besoins. Que vous gériez un projet personnel, une équipe ou plusieurs organisations en parallèle, FlowTask vous donne une vue claire de ce qui avance et de ce qui reste à faire."
+  },
+  "features": {
+    "title": "Ce que vous pouvez faire",
+    "kanban": {
+      "title": "Suivre vos tâches avec le Kanban",
+      "text": "Programmez, assignez et déplacez vos tâches d'une colonne à l'autre facilement.",
+      "imageAlt": "Tableau kanban avec les colonnes À faire, En cours, Terminé et En attente"
+    },
+    "planning": {
+      "title": "Plannifiez simplement vos travaux",
+      "text": "Un calendrier interactif pour voir et modifier vos tâches d'un coup d'œil.",
+      "imageAlt":  "Vue planning des tâches dans un calendrier"
+    },
+    "collaboration": {
+      "title": "Collaborer et échanger avec vos équipes efficacement",
+      "text": "Invitez des collaborateurs, attribuez-leur des rôles et échangez par messages rattachés à un projet.",
+      "imageAlt": "Membres d'une équipe qui collaborent sur un projet"
+    },
+    "organizations": {
+      "title": "Gérer vos organisations",
+      "text": "Invitez ou révoquez vos collaborateurs, rétrocédez vos droits. Freelance, collaborez dans plusieurs organisations pour vos projets."
+    },
+    "traceability": {
+      "title": "Garder la trace de votre travail",
+      "text": "Lorsqu'un collaborateur quitte une organisation, ses projets restent accessibles et peuvent être repris."
+    }
+  },
+  "tech": {
+    "title": "Les technologies"
+  },
+  "author": {
+    "title": "Qui est derrière FlowTask",
+    "text": "FlowTask est conçu et développé par"
+  },
+  "why": {
+    "title": "Pourquoi choisir FLOWTASK ?",
+    "security": {
+      "badge": "Sécurité",
+      "title": "Une sécurité absolue pour vos données métiers et une performance accrue",
+      "text": "Transactions atomiques, vous êtes sûr que vos actions soient prises en compte même en cas de défaillance réseau."
+    },
+    "realtime": {
+      "badge": "Synchronisation en temps réel",
+      "title": "Une interface fluide, en temps réel et toujours à jour pour une expérience réussie",
+      "text": "FLOWTASK intègre les dernières technologies visant à assurer une parfaite synchronisation entre vos données en base et votre interface."
+    },
+    "traceability": {
+      "badge": "Traçabilité",
+      "title": "Traçabilité de vos projets",
+      "text": "Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des droits, vous pouvez reprendre son activité."
+    },
+    "flexibility": {
+      "badge": "Flexibilité",
+      "title": "FLOWTASK, un outil moderne pour le travail en équipe ou en solo",
+      "text": "Pensé pour être flexible et s'adapter à vos choix."
+    }
+  },
+  "faq": {
+    "badge": "Aide & Support",
+    "title": "Vous avez des questions ?",
+    "text": "Consultez la foire aux questions pour trouver rapidement des réponses claires sur les services, votre compte et les offres.",
+    "button": "Accéder à la FAQ"
+  },
+  "contact": {
+    "label": "Contact & assistance",
+    "title": "Besoin d'aide?",
+    "imageAlt": "contact",
+    "button": "CONTACT"
+  }
+}

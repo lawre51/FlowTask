@@ -1,0 +1,24 @@
+{
+  "goBack": "Home",
+  "title": "My received messages",
+  "status": {
+    "read": "Read",
+    "unread": "Unread"
+  },
+  "list": {
+    "empty": "No messages received yet."
+  },
+  "thread": {
+    "title": "Discussion",
+    "loading": "Loading the discussion...",
+    "replies": "Replies ({{ count }})",
+    "noReplies": "No replies in this thread yet."
+  },
+  "actions": {
+    "close": "Close",
+    "reply": "Reply"
+  },
+  "messages":{
+    "loadThreadError": "Unable to load the conversation."
+  }
+}

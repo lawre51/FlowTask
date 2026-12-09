@@ -1,0 +1,27 @@
+.container-main{
+  width: auto;
+  max-width: 500px;
+  margin: 0 auto ;
+  margin-top: 80px;
+  margin-bottom: 40px;
+}
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container-main{
+  max-width: 320px;
+}
+
+ }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+

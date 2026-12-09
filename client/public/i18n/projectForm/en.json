@@ -1,0 +1,40 @@
+{
+  "title": {
+    "create": "Create a project",
+    "edit": "Edit the project"
+  },
+  "errors": {
+    "noManager": "At least one manager is required",
+    "nameRequired": "The name is required",
+    "nameMinLength": "The name must be longer than 2 characters",
+    "notesRequired": "The notes are required",
+    "notesMaxLength": "The notes cannot exceed 500 characters",
+    "orgRequired": "An organization must be selected"
+  },
+  "labels": {
+    "name": "Project name",
+    "organization": "Organization",
+    "notes": "Notes",
+    "members": "Members",
+    "me": "me"
+  },
+  "placeholders": {
+    "chooseOrganization": "Choose an organization"
+  },
+  "actions": {
+    "create": "Create",
+    "edit": "Edit",
+    "back": "Back"
+  },
+  "messages": {
+  "projectNotFound": "Project not found or server error.",
+  "loadProjectsError": "Unable to retrieve your projects: an internal error occurred.",
+  "updateNameNotesFailed": "Updating the name and notes failed.",
+  "addOrRoleRefused": "An addition or a role change was refused.",
+  "removeRefused": "Removal refused for a member.",
+  "myRoleRefused": "Your role change was refused.",
+  "updated": "Project updated successfully!",
+  "created": "Project created successfully!",
+  "genericError": "An error occurred, the action was not carried out!"
+}
+}

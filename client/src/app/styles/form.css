@@ -6,10 +6,14 @@
   gap: 20px;
   align-items: center;
   justify-content: top;
-  background-color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.8);
   border-radius: 8px;
   box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.1);
   height: auto;
+  padding: 0 20px;
+  padding-bottom: 20px;
+  margin-bottom: 40px;
+  /*backdrop-filter: blur(4px);
   /*background-color: #426E86;*/
 }
 
@@ -53,18 +57,27 @@ textarea {
   border: 1px solid #ccc;
 }
 
+.row{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+}
+
 button {
   padding: 10px 20px;
-  background: linear-gradient(19deg, #354e72, dodgerblue, #354e72);
-  color: white;
-  border: none;
-  border-radius: 8px;
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+  border-radius: 50px;
   box-shadow: 0px 4px 8px rgb(91, 91, 91);
   cursor: pointer;
 }
 
 button:hover{
   transform: scale(1.03);
+  /*box-shadow: 0px 4px 8px  rgb(251, 251, 0);*/
+  border-color: rgb(251, 180, 0);
 }
 
 .form-group label {
@@ -147,3 +160,28 @@ footer {
     opacity: 0;
   }
 }
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container-main{
+    width: 90vh;
+  }
+  .row{
+    flex-direction: column;
+  }
+ }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+
+
+

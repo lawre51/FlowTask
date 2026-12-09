@@ -1,0 +1,28 @@
+.information_main{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: white;
+  min-height: 100px;
+  padding: 20px;
+  font-size: 1rem;
+  color: dimgray;
+}
+
+.text_information{
+  border: 1px solid black;
+  padding: 20px;
+}
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) { }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }

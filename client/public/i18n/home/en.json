@@ -1,0 +1,91 @@
+{
+  "goBack": "Back to the home page",
+  "hero": {
+    "title": "Master your tasks,",
+    "span": " achieve your goals.",
+    "text": "A simple and powerful solution for managing your daily tasks and tracking your progress, whether you are working alone or as part of a team.",
+    "button": "start for free →",
+    "buttonProject": {
+      "view":"See my projects",
+      "create":"Create my first project"
+    },
+    "a": "Learn more",
+    "intro" : {
+      "subtitleConnected":"Access functions from the sidebar",
+      "subtitleGuest" : "An account is required to use FLOWTASK"
+    }
+  },
+  "mission": {
+    "title": "Boost the performance of your projects with FLOWTASK.",
+    "text": "To offer a flexible tool that adapts to the way you work, rather than the other way around. Whether you manage a personal project, a team or several organizations at once, FlowTask gives you a clear view of what is moving forward and what is left to do."
+  },
+  "features": {
+    "title": "What you can do",
+    "kanban": {
+      "title": "Track your tasks with the Kanban",
+      "text": "Plan, assign and move your tasks from one column to another.",
+      "imageAlt": "Kanban board with the To do, In progress, Completed and On hold columns"
+    },
+    "planning": {
+      "title": "View your planning",
+      "text": "An interactive calendar to see and edit your tasks at a glance.",
+      "imageAlt": "Calendar view of planned tasks"
+    },
+    "collaboration": {
+      "title": "Collaborate",
+      "text": "Invite collaborators, give them roles (manager or contributor) and exchange messages attached to a project.",
+      "imageAlt": "Team members collaborating on a project"
+    },
+    "organizations": {
+      "title": "Manage your organizations",
+      "text": "A freelancer can work with several organizations. The administrator invites, revokes or transfers their rights to another member."
+    },
+    "traceability": {
+      "title": "Keep track of your work",
+      "text": "When a collaborator leaves an organization, their projects remain accessible and can be taken over."
+    }
+  },
+  "tech": {
+    "title": "Technologies"
+  },
+  "author": {
+    "title": "Who is behind FlowTask",
+    "text": "FlowTask is designed and developed by"
+  },
+  "why": {
+    "title": "Why choose FLOWTASK?",
+    "security": {
+      "badge": "Security",
+      "title": "Absolute security for your business data and improved performance",
+      "text": "Atomic transactions: you can be sure your actions are saved even if the network fails."
+    },
+    "realtime": {
+      "badge": "Synchronization in real time",
+      "title": "A smooth, real-time, always up-to-date interface for a great experience",
+      "text": "FLOWTASK uses the latest technologies to keep your database and your interface perfectly in sync."
+    },
+    "traceability": {
+      "badge": "Traceability",
+      "title": "Traceability of your projects",
+      "text": "Even if your collaborators leave your organization, their work stays intact. With the transfer of rights, you can take over their activity."
+    },
+    "flexibility": {
+      "badge": "Flexibility",
+      "title": "FLOWTASK, a modern tool for teamwork or solo work",
+      "text": "Designed to be flexible and adapt to your choices."
+    }
+  },
+  "faq": {
+    "badge": "Help & Support",
+    "title": "Do you have questions?",
+    "text": "Check our frequently asked questions to quickly find clear answers about services, your account and offers.",
+    "button": "Go to the FAQ"
+  },
+  "contact": {
+    "label": "Contact & support",
+    "title": "Need help?",
+    "imageAlt": "contact",
+    "button": "CONTACT"
+
+  }
+}

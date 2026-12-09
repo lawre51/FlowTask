@@ -1,0 +1,39 @@
+<main class="error-page">
+  <section class="error-content">
+
+    <div class="error-visual">
+      <div class="error-glow"></div>
+      <span class="error-code">404</span>
+      <div class="error-icon">⌁</div>
+    </div>
+
+    <div class="error-text">
+      <span class="error-label">{{ 'notFound.label' | transloco }}</span>
+
+      <h1>
+        {{ 'notFound.titleLine1' | transloco }}
+        <span>{{ 'notFound.titleLine2' | transloco }} </span>
+      </h1>
+
+      <p>
+        {{ 'notFound.text' | transloco }}
+      </p>
+
+      <div class="error-buttons">
+        <a routerLink="/" class="btn btn-primary">
+          <span>←</span> {{ 'notFound.backHome' | transloco }}
+        </a>
+
+        <button class="btn btn-secondary" type="button" (click)="history.back()">
+          {{ 'notFound.previousPage' | transloco }}
+        </button>
+      </div>
+
+      <div class="error-footer">
+        <span class="footer-dot"></span>
+        {{ 'notFound.footer' | transloco }}
+      </div>
+    </div>
+
+  </section>
+</main>

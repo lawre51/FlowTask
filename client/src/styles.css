@@ -1,8 +1,12 @@
 @import './app/styles/form.css';
-@import './app/styles/table.css';
 @import './app/styles/frutiger-button.css';
 @import './app/styles/color.css';
 @import './app/styles/modale.css';
+@import './app/styles/cards.css';
+@import './app/styles/promotion.css';
+@import './app/styles/information.css';
+@import './app/styles/stats.css';
+@import './app/styles/badge.css';
 
 
 html, body {
@@ -13,12 +17,9 @@ html, body {
 
 body{
   position: relative;
-  /*max-width: 1600px;*/
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  /*display: flex;
-  flex-direction: column;*/ /* Aide à structurer le flux avec le footer */
 }
 
 body::before {
@@ -28,7 +29,7 @@ body::before {
   background-image: url('/Fond/body.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.3;
+  opacity: 0.1;
   z-index: -1;
   pointer-events: none; /* Évite les interactions fantômes avec le fond */
   max-width: 1600px;
@@ -55,6 +56,13 @@ body::before {
 .go_home{
   text-decoration: none;
   color: darkorchid;
+}
+
+/* Permet d'animer la progression de l'anneau (variable --p, en pourcentage de 0 à 100) */
+@property --p {
+  syntax: '<number>';
+  inherits: true;      /* true : le pseudo-élément de l'anneau doit hériter de la valeur animée */
+  initial-value: 0;
 }
 
 /*******************************************************/

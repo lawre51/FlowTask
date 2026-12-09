@@ -1,3 +1,6 @@
 .env
 node_modules
-
+# Avatars uploadés par les utilisateurs (on ignore le contenu du dossier...)
+src/public/avatar/*
+# ...sauf l'avatar par défaut, qui doit rester dans le dépôt
+!src/public/avatar/default-avatar.jpg

@@ -1,0 +1,15 @@
+{
+  "goBack": "Back to the kanban",
+  "labels": {
+    "assignedTo": "Assigned to:",
+    "status": "Status:",
+    "dueAt": "Due:",
+    "priority": "Priority:"
+  },
+  "list": {
+    "empty": "No task assigned to someone else for this project."
+  },
+  "messages": {
+    "loadError": "Unable to retrieve the tasks."
+  }
+}

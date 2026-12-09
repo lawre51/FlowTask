@@ -1,0 +1,44 @@
+.container-main{
+  width: 80vw;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+
+input, select{
+  height: 30px;
+  border-radius: 8px;
+  padding: 0 5px;
+}
+
+.dependencies{
+  height: auto;
+}
+
+select{
+  background-color: white;
+  border: 1px solid #aaa;
+}
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container-main{
+    width: 100%;
+  }
+ }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+
+
+

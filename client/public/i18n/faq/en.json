@@ -1,0 +1,48 @@
+{
+  "goBack": "Home",
+  "header": {
+    "title": "Frequently asked questions",
+    "subtitle": "Find here the answers to the most common questions."
+  },
+  "search": {
+    "placeholder": "Search for a question...",
+    "ariaLabel": "Search the FAQ"
+  },
+  "list": {
+    "empty": "No question matches your search."
+  },
+  "items": {
+    "createProject": {
+      "question": "How do I create a project?",
+      "answer": "From the project list, click the create button, give the project a name, then choose the members you want to collaborate with."
+    },
+    "editProject": {
+      "question": "How do I edit a project?",
+      "answer": "From the project list, click the details link, then make your changes in the floating window."
+    },
+    "deleteProject": {
+      "question": "Can I delete a project?",
+      "answer": "To delete a project, you must be its manager and no other member may take part in it. If so, you first need to deactivate the members: details link, then edit, and uncheck the members. They will no longer be able to see your project. Warning: if a member has tasks in progress, you cannot remove them from the project; they must first reassign their tasks to the manager."
+    },
+    "removeCollaborator": {
+      "question": "Can I remove a collaborator from a project?",
+      "answer": "As long as the collaborator has unfinished tasks of their own or assigned to them, you cannot remove them from the project. They must either finish their tasks or reassign them to the other project members to be released."
+    },
+    "roles": {
+      "question": "What is the difference between a manager and a contributor?",
+      "answer": "The manager runs the project and its members. The contributor works on the tasks assigned to them or the ones they create."
+    },
+    "inviteMember": {
+      "question": "How do I invite a collaborator to my organization?",
+      "answer": "From your organization page, send an invitation by e-mail. The person will receive a link to create their account. If the invited person already has an account, they will be asked to sign in and accept joining the organization."
+    },
+    "revokeMember": {
+      "question": "How do I revoke a collaborator from my organization?",
+      "answer": "From your organization page, select manage your organization's members, then revoke. This action is only available to administrators. Revocation is not possible if the person is the only manager of a project. They must either delete their project, or add another manager or transfer the project to one. WARNING: any revocation removes the collaborator from the organization, from the projects they are linked to, and deletes their own or assigned tasks. This does not delete the user's account."
+    },
+    "deleteAccount": {
+      "question": "How do I delete my account?",
+      "answer": "From the profile page, click the delete my account link. Deletion is only possible if you are the sole administrator of the organization AND the sole manager in your projects. Deleting the account deletes the organization, its projects and tasks."
+    }
+  }
+}

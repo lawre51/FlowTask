@@ -1,13 +1,11 @@
 :host {
   display: block;
-  /*position: relative;
-  z-index: 1;*/
   background: transparent;
 }
 
 
 .container-main {
-  min-width: 300px;
+  width: 60vh;
   max-width: 600px;
   height: auto;
   margin: 10% auto;
@@ -69,7 +67,43 @@ select {
   margin-top: 12px;
 }
 
-@media screen and (max-width:768px) {
+input[type="file"]{
+  height: 40px;
+}
+
+.avatar img{
+  border-radius: 50px;
+  height: 90px;
+  width: 90px;
+}
+
+/* Le conteneur du mot de passe devient la seule référence de position */
+.password-wrapper {
+  position: relative;
+  display: block;
+}
+
+/* L'icône est calée par rapport au champ mot de passe uniquement */
+.password-wrapper i {
+  position: absolute;
+  right: 12px;
+  top: 45%;
+  color: #d1d1d1;
+  cursor: pointer;
+}
+
+/* Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* Tablette */
+@media screen and (max-width: 768px) {
+  .container-main {
+    width: 50vh;
+  }
+
   h2 {
     font-size: 1.2rem;
   }
@@ -79,7 +113,8 @@ select {
     margin-left: 0;
   }
 
-  .row1, .btn-group {
+  .row1,
+  .btn-group {
     flex-direction: column;
     gap: 12px;
   }
@@ -89,3 +124,14 @@ select {
     width: 100%;
   }
 }
+
+/* Mobile */
+@media screen and (max-width: 576px) {
+  .container-main {
+    max-width: 350px;
+  }
+}
+
+
+
+

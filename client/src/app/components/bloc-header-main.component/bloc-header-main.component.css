@@ -1,0 +1,124 @@
+.photo-text-section {
+  display: flex;
+  flex-direction: row;
+  gap:5px;
+  max-width: 1200px;
+  width: auto;
+  margin: 20px 20px;
+  margin-bottom: 30px;
+  border: 1px solid rgb(51,51,51,0.3);
+  box-shadow: 4px 4px 10px grey;
+  max-height: 200px;
+}
+
+.photo-frame {
+  display: flex;
+  justify-content: left;
+  align-items: center;
+  width: 30%;
+  overflow: hidden;
+  position: relative; /*pour les images*/
+}
+
+.photo-frame img {
+  width: auto;
+  transition: transform 0.3s ease;
+  object-fit: cover;
+}
+
+.photo-frame:hover img {
+  transform: scale(1.05);
+}
+
+.content-panel {
+  display: flex;
+  gap: 4px;
+  align-items: left;
+  width: 70%;
+}
+
+.content-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: "Roboto", serif;
+  padding: 8px;
+  color: var(--ink);
+}
+
+.content-subtitle {
+  color: var(--accent);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.content-title {
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+
+.content-description {
+  font-size: 0.875rem;
+  line-height: 1.25rem
+}
+
+hr {
+  margin-left: -0.2vw;
+  border: none;
+  border-top: 1px solid rgb(51,51,51,0.3);
+  width: 30%;
+}
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {
+
+}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+
+
+  .main-title h1 {
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .content-title {
+    font-size: 1.2rem;
+  }
+
+  .content-description {
+    font-size: 0.675rem;
+    line-height: 1.25rem
+  }
+
+}
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) {
+
+  .photo-text-section {
+    flex-direction: column;
+    align-items: center;
+    max-height: none;
+  }
+
+
+
+  .photo-frame{
+    width: 100%;
+    margin-bottom: 5px;
+  }
+
+
+.photo-frame{
+  justify-content: center;
+  margin-top: 10px;
+}
+
+}

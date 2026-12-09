@@ -1,15 +1,35 @@
 <div class="menu">
+
+  <button class="hamburger-btn" (click)="toggleSidebar()">
+    ☰
+  </button>
+
   <div class="logo">
-    <img src="/logos/logo3.png" alt="Logo" class="logo">
-    <h1 class="title_flashy">FLOWTASK ORGANIZER</h1>
+    <a routerLink="/"><img src="/logos/Logo FLOWTASK 2.png" alt="{{ 'header.logo.alt' | transloco}}"></a>
   </div>
+
+  <div class="langue">
+    <!-- Sélecteur de langue : affiche la langue cible (EN si le site est en FR, et inversement) -->
+    <a class="lang-switch" (click)="switchLang()">
+      <img [src]="'/images/flags/' + targetLang() + '.png'" [alt]="targetLang()" width="20" height="14">
+      <span>{{ targetLang().toUpperCase() }}</span>
+    </a>
+  </div>
+
+
+  @if(!user()){
   <div class="btn-group">
-    @if(!user()){
-    <button routerLink="/users/signin" class="btn btn-primary">Signin</button>
-    <button routerLink="/users/signup" class="btn btn-secondary">Signup</button>
-    }
-    @else{
-    <button class="btn btn-primary" (click)="signout()">Signout</button>
-    }
+    <button routerLink="/users/signin" class='btn'>{{ 'header.auth.signin' | transloco}}</button>
+    <a routerLink="/users/signup">{{ 'header.auth.signup' | transloco}}</a>
   </div>
+  }
+  @else{
+  <div class="avatar">
+    <img [src]=" avatarUrl()">
+    <div class="content">
+      <p>{{user()?.firstname}} {{user()?.lastname}}</p>
+      <a (click)="signout()">{{ 'header.auth.signout' | transloco}}</a>
+    </div>
+  </div>
+  }
 </div>

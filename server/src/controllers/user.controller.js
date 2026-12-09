@@ -2,22 +2,49 @@
 const passport = require('passport');
 const mongoose = require('mongoose');
 const User = require('../models/user.model');
+const Organization = require('../models/organization.model');
+const Membership = require('../models/membership.model');
 const bcrypt = require('bcrypt');
-const Project = require('../models/project.model');
 const crypto = require('crypto'); //génère le token
 const nodemailer = require('nodemailer');
+const Invitation = require('../models/invitation.model');
+const { deleteUserAccount } = require('../services/userDeletion.service');
+const { deleteAvatarFile } = require('../services/avatarFile.service');
+const { IANAZone } = require('luxon');
+//L'alias forgotPasswordTexts évite le conflit avec ta fonction forgotPassword
+const { forgotPassword: forgotPasswordTexts } = require('../i18n/emails');
 
 
-const loginUser = async (req, res,next) => {
+// Table de correspondance : nom de l'erreur passport -> clé de traduction.
+// Tout ce qui n'est pas dans cette liste (mauvais mot de passe, email inconnu...) recevra la clé 'invalidCredentials' 
+const authErrorKeys = {
+  TooManyAttemptsError: 'errors.controllers.user.accountLocked',
+  AttemptTooSoonError: 'errors.controllers.user.attemptTooSoon',
+};
+
+const loginUser = async (req, res, next) => {
   try {
-    
+
     const user = await new Promise((resolve, reject) => {
       passport.authenticate('local', (err, user, info) => {
         if (err) reject(err);
-        if (!user) reject(new Error(info?.message ));
+        if (!user) {
+          // En cas d'erreur, passport-local-mongoose renvoie un objet technique.
+          // info.name contient le nom de l'erreur (TooManyAttemptsError, AttemptTooSoonError, etc.).
+          // On utilise ce nom pour retrouver la clé de traduction correspondante.
+          // Si aucune correspondance n'existe, on renvoie la clé invalidCredentials.
+          const authError = new Error(authErrorKeys[info?.name] ?? 'errors.controllers.user.invalidCredentials');
+          authError.isAuthError = true; // sert à reconnaître cette erreur dans le catch
+          reject(authError);
+        }
+
         resolve(user);
       })(req, res, next);
     });
+
+    if (user.isDeleted === true) {
+      return res.status(400).json({ message: 'errors.controllers.user.accountDeleted' })
+    }
 
     await new Promise((resolve, reject) => {
       req.logIn(user, (err) => {
@@ -26,25 +53,121 @@ const loginUser = async (req, res,next) => {
       });
     });
 
+    // Fuseau envoyé par le navigateur, mis à jour s'il est valide et différent
+    const tz = req.body.timezone;
+    if (tz && IANAZone.isValidZone(tz) && tz !== user.timezone) {
+      user.timezone = tz;
+      await user.save();
+    }
+    // Absent ou invalide : on ignore, la connexion continue normalement
+
     const { hash, salt, ...userWithoutPassword } = user.toObject();
-    console.log('Utilisateur connecté:', userWithoutPassword);
-    res.status(200).json(userWithoutPassword);
+    res.status(200).json({ message: 'success.controllers.user.signedIn', ...userWithoutPassword });
 
   } catch (error) {
-    res.status(401).json({ message: error.message });
+    // Erreur de connexion (identifiants, compte verrouillé) : 401 avec la clé
+    if (error.isAuthError) {
+      return res.status(401).json({ message: error.message });
+    }
+    // Toute autre erreur (base de données, session...) : vraie erreur serveur
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
+// DÉCONNEXION : invalide la session côté serveur pour que le cookie connect.sid ne serve plus à rien.
+// Route volontairement SANS requireAuth : si la session a déjà expiré, le client doit quand même pouvoir se déconnecter.
+const logoutUser = (req, res) => {
+  // On mémorise les attributs du cookie AVANT de détruire la session :
+  // clearCookie() n'efface le cookie que si ses attributs sont identiques à ceux d'origine (secure, sameSite...).
+  const { secure, sameSite, httpOnly, path } = req.session.cookie;
 
- 
+  // 1. Passport 0.7 : req.logout() est asynchrone et exige un callback.
+  req.logout((err) => {
+    if (err) {
+      return res.status(500).json({ message: 'errors.controllers.user.logoutFailed' });
+    }
+
+    // 2. On détruit la session côté serveur (la session n'existe plus, même avec le cookie).
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: 'errors.controllers.user.logoutFailed' });
+      }
+
+      // 3. On demande au navigateur de supprimer le cookie.
+      res.clearCookie('connect.sid', { secure, sameSite, httpOnly, path });
+      res.status(200).json({ message: 'success.controllers.user.signedOut' });
+    });
+  });
+};
+
 // CREATE avec transaction
- const createUser = async (req, res) => {
-  console.log('Données reçues pour la création de l\'utilisateur:', req.body);
+const createUser = async (req, res) => {
   try {
-    const { password, ...userData } = req.body;
+    const { password, invitationToken, lang, ...userData } = req.body;
+
+    //userData récupère le chemin relatif de l'image uploadée par Multer
+    //Lors de l'exécution de const user = new User(userData);, 
+    // Mongoose enregistre automatiquement ce chemin dans la propriété avatar du modèle.
+    if (req.file) {
+      userData.avatar = `avatar/${req.file.filename}`;
+    } else {
+      // AJOUT : aucun fichier envoyé → avatar par défaut
+      userData.avatar = 'avatar/default-avatar.jpg';
+    }
+    // Si un token est fourni, on valide l'invitation AVANT de créer le compte
+    // (on ne veut jamais créer un User si l'invitation s'avère invalide)
+    let invitation = null;
+    if (invitationToken) {
+      invitation = await Invitation.findOne({ token: invitationToken });
+
+      if (!invitation || invitation.status !== 'pending' || invitation.expiresAt < new Date()) {
+        return res.status(400).json({ message: 'errors.controllers.user.invitationInvalid' });
+      }
+      /*Sécurité ajoutée : invitation.email !== userData.email bloque quelqu'un qui intercepterait un token d'invitation 
+      mais essaierait de créer un compte avec une autre adresse email.*/
+      if (invitation.email !== userData.email) {
+        return res.status(400).json({ message: 'errors.controllers.user.invitationWrongEmail' });
+      }
+    }
+
+    // Fuseau invalide ou absent : on le retire, le modèle mettra 'Europe/Paris' par défaut
+    if (!userData.timezone || !IANAZone.isValidZone(userData.timezone)) {
+      delete userData.timezone;
+    }
+
     const user = new User(userData);
     const registeredUser = await User.register(user, password);//register->passport-locale-monggose(hash+salt)
-    
+
+    let organization = null;
+    try {
+      if (invitation) {
+        // Rejoint l'organisation existante en tant que simple membre
+        await Membership.create({
+          userId: registeredUser._id,
+          orgId: invitation.orgId,
+          role: 'membre'
+        });
+        invitation.status = 'accepted';
+        await invitation.save();
+      } else {
+        // Organisation personnelle créée automatiquement et silencieusement
+        // (usage solo natif, sans étape manuelle côté user)
+        organization = await Organization.create({
+          name: lang === 'en' ? `Personal space of ${registeredUser.firstname}` : `Espace personnel de ${registeredUser.firstname}`,
+          createdBy: registeredUser._id
+        });
+        await Membership.create({
+          userId: registeredUser._id,
+          orgId: organization._id,
+          role: 'admin'
+        });
+      }
+    } catch (error) {
+      // Rollback manuel : on ne laisse jamais un compte sans organisation
+      await User.findByIdAndDelete(registeredUser._id);
+      throw error; // L'erreur remonte au catch principal 
+    }
+
     // Connexion automatique après inscription
     await new Promise((resolve, reject) => {
       req.login(registeredUser, (err) => {
@@ -52,105 +175,131 @@ const loginUser = async (req, res,next) => {
         else resolve();
       });
     });
-    
-    res.status(201).json({ message: 'Utilisateur créé et connecté', user: registeredUser });
+
+    res.status(201).json({ message: 'success.controllers.user.created', user: registeredUser, organization });
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    // Email déjà utilisé : soit l'erreur de passport (UserExistsError), soit un doublon détecté par MongoDB (code 11000)
+    if (error.name === 'UserExistsError' || error.code === 11000) {
+      return res.status(400).json({ message: 'errors.controllers.user.emailAlreadyUsed' });
+    }
+    // Toute autre erreur : vraie erreur serveur
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
-const getUsers = async (req, res) => {
-  console.log('Récupération de tous les utilisateurs');
+
+// UPDATE
+const updateUser = async (req, res) => {
   try {
-    const users = await User.find().select('-password').lean();
+
+    // 1. On copie req.body dans un objet modifiable
+    const updateData = { ...req.body };
+
+    // 2. Si Multer a réceptionné un fichier, on met à jour le champ avatar avec son chemin
+    if (req.file) {
+      updateData.avatar = `avatar/${req.file.filename}`;
+    }
+
+    // On lit l'ancien chemin de l'avatar AVANT la mise à jour (après, il serait écrasé).
+    // Seulement si un nouveau fichier est envoyé : sinon l'avatar ne change pas.
+    let oldAvatar = null;
+    if (req.file) {
+      const current = await User.findOne({ _id: req.params.id, isDeleted: false }).select('avatar').lean();
+      oldAvatar = current?.avatar;
+    }
+
+    //new:true renvoie le document modifié, runValidators:true éxécute le validator,.select(...) exclut les champs
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, isDeleted: false },
+      updateData,
+      { new: true, runValidators: true }
+    ).select('-hash -salt');
+
+    if (!user) {
+      // Mise à jour impossible, le fichier que multer vient d'écrire serait orphelin
+      // on supprime le nouveau fichier via le middlewrae cleanupAvatarOnError qui intercepte l'erreur 404.
+      return res.status(404).json({ message: 'errors.controllers.user.notFound' });
+    }
+
+    // On peut supprimer l'ancien fichier.deleteAvatarFile ignore l'avatar par défaut et ne lève jamais d'erreur.
+    if (req.file) await deleteAvatarFile(oldAvatar);
+    res.status(200).json({ message: 'success.controllers.user.updated', user });
+  } catch (error) {
+    // Echec (validation Mongoose (voir model user), doublon d'email...) : 
+    // on supprime le nouveau fichier via le middlewrae cleanupAvatarOnError qui intercepte l'erreur 400 ou 500.
+    // Email déjà utilisé (doublon détecté par MongoDB)
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'errors.controllers.user.emailAlreadyUsed' });
+    }
+    // Fuseau horaire refusé par le modèle (message "Fuseau horaire invalide.")
+    if (error.name === 'ValidationError' && error.errors?.timezone) {
+      return res.status(400).json({ message: 'errors.controllers.user.invalidTimezone' });
+    }
+    // Toute autre erreur : vraie erreur serveur
+    res.status(500).json({ message: 'errors.server.internal' });
+  }
+};
+
+
+const deleteUser = async (req, res) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+  try {
+    const userId = req.user._id;
+    const result = await deleteUserAccount(userId);
+    await session.commitTransaction();
+    return res.status(200).json({ message: 'success.controllers.user.deleted', ...result });
+  }
+  catch (err) {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message, code: err.code });
+    }
+    return res.status(500).json({ message: 'errors.server.internal' });
+  }
+}
+
+const getUsers = async (req, res) => {
+  try {
+    const users = await User.find({ isDeleted: false }).select('-password').lean();
     res.status(200).json(users);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select('-password').lean();
-    if (!user) return res.status(404).json({ message: 'Utilisateur non trouvé' });
+    const user = await User.findOne({ _id: req.params.id, isDeleted: false }).select('-password').lean();
+    if (!user) return res.status(404).json({ message: 'errors.controllers.user.notFound' });
     res.status(200).json(user);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
-
-const getUsersBySociety = async (req, res) => {
+// Renvoie l'utilisateur de la session en cours : permet au client de savoir "qui est connecté" selon le serveur.
+// requireAuth (sur la route) a déjà vérifié qu'une session existe ; Passport a rempli req.user.
+const getCurrentUser = async (req, res) => {
   try {
-    const users = await User.find({ society: req.params.society }).select('-hash -salt').lean();
-    res.status(200).json(users);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
+    // On relit l'utilisateur en base : le compte a pu être supprimé depuis (soft-delete) alors que la session existe encore.
+    const user = await User.findOne({ _id: req.user._id, isDeleted: false })
+      .select('-hash -salt -attempts -last') // jamais de données d'authentification dans la réponse
+      .lean();
 
-// UPDATE avec transaction
-const updateUser = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  
-  try {
-    //Recherche de l'user en bdd
-    const oldUser = await User.findById(req.params.id).session(session);
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true, runValidators: true, session }
-    ).select('-hash -salt');
-    
     if (!user) {
-      await session.abortTransaction();
-      return res.status(404).json({ message: 'Utilisateur non trouvé' });
-    }
-    
-    /* Mise à jour de la société dans les projets de cet user si society est dans le body 
-    et differente de celle de l'user d'origine et si le nom de la société change */
-    if (req.body.society && req.body.society !== oldUser.society && req.body.updateProjects) {
-      await Project.updateMany(
-        { 'assigned.user': req.params.id },
-        { society: req.body.society },
-        { session }
-      );
+      // Compte supprimé : la session ne doit plus servir, on la détruit puis on répond 401
+      return req.session.destroy(() => res.status(401).json({ message: 'errors.controllers.user.sessionInvalid' }));
     }
 
-
-    await session.commitTransaction();
-    res.status(200).json({ message: 'Utilisateur mis à jour', user });
+    res.status(200).json(user);
   } catch (error) {
-    await session.abortTransaction();
-    res.status(400).json({ error: error.message });
-  } finally {
-    session.endSession();
+    res.status(500).json({ message: 'errors.server.internal' });
   }
 };
 
-// DELETE avec transaction
-const deleteUser = async (req, res) => {
-  const session = await mongoose.startSession();
-  session.startTransaction();
-  
-  try {
-    const user = await User.findByIdAndDelete(req.params.id).session(session);
-    
-    if (!user) {
-      await session.abortTransaction();
-      return res.status(404).json({ message: 'Utilisateur non trouvé' });
-    }
-    
-    await session.commitTransaction();
-    res.status(200).json({ message: 'Utilisateur supprimé' });
-  } catch (error) {
-    await session.abortTransaction();
-    res.status(500).json({ error: error.message });
-  } finally {
-    session.endSession();
-  }
-};
 
 const forgotPassword = async (req, res) => {
   try {
@@ -158,11 +307,11 @@ const forgotPassword = async (req, res) => {
 
     // 1. Chercher si l'utilisateur existe
     const user = await User.findOne({ email });
-    
+
     // Logique de sécurité : Si l'utilisateur n'existe pas, on s'arrête ici
     // mais on renvoie TOUJOURS un statut 200 avec le même message pour éviter l'énumération d'emails.
     if (!user) {
-      return res.status(200).json({ message: "Un email de réinitialisation vous a été envoyé." });
+      return res.status(200).json({ message: 'success.controllers.user.resetEmailSent' });
     }
 
     // 2. L'utilisateur existe : on génère un token aléatoire de 20 octets (converti en hexadécimal)
@@ -178,12 +327,10 @@ const forgotPassword = async (req, res) => {
     // 5. Configuration du transporteur Nodemailer (utilise tes variables d'environnement .env)
     const transporter = nodemailer.createTransport({
       host: "smtp-relay.brevo.com",
-      /*port: 587,
-      secure: false,*/// Doit rester false pour le port 587...
       port: 465,
       secure: true,
       tls: {
-        rejectUnauthorized:  process.env.NODE_ENV === 'production'//En dev, certificat non vérifé
+        rejectUnauthorized: process.env.NODE_ENV === 'production'//En dev, certificat non vérifé
       },
       auth: {
         user: process.env.BREVO_USER,
@@ -191,20 +338,21 @@ const forgotPassword = async (req, res) => {
       }
     });
 
-    // L'URL de ton application Angular (qui contiendra le token dans la route)
-    const resetUrl = `http://localhost:4200/auth/reset-password/${token}`;
+    //On récupère la langue du body et on appelle forgotPasswordTexts du fichier i18n emails.js
+    const lang = req.body.lang === 'en' ? 'en' : 'fr';
+    const t = forgotPasswordTexts[lang];
 
     // 6. Préparation du contenu de l'email en HTML
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: user.email,
-      subject: 'Réinitialisation de votre mot de passe',
+      subject: t.subject,
       html: `
-        <h3>Demande de réinitialisation de mot de passe</h3>
-        <p>Vous recevez cet email car vous (ou quelqu'un d'autre) avez demandé la réinitialisation du mot de passe de votre compte.</p>
-        <p>Veuillez cliquer sur le lien ci-dessous pour finaliser le processus. Ce lien est valide pendant 1 heure :</p>
-        <p><a href="http://localhost:4200/change-password/${token}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Réinitialiser mon mot de passe</a></p>
-        <p>Si vous n'avez pas demandé cela, veuillez ignorer cet email et votre mot de passe restera inchangé.</p>
+        <h3>${t.title}</h3>
+        <p>${t.intro}</p>
+        <p>${t.text}</p>
+        <p><a href="${process.env.CLIENT_URL}/change-password/${token}?lang=${lang}" target="_blank" style="padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">${t.button}</a></p>
+        <p>${t.ignore}</p>
       `
     };
 
@@ -212,11 +360,10 @@ const forgotPassword = async (req, res) => {
     await transporter.sendMail(mailOptions);
 
     // 8. Réponse positive retournée au composant Angular
-    return res.status(200).json({ message: "Un email de réinitialisation vous a été envoyé." });
+    return res.status(200).json({ message: 'success.controllers.user.resetEmailSent' });
 
   } catch (error) {
-    console.error("Erreur dans forgotPassword:", error);
-    return res.status(500).json({ message: "Une erreur interne est survenue lors de la demande." });
+    return res.status(500).json({ message: 'errors.controllers.user.forgotPasswordFailed' });
   }
 };
 
@@ -231,7 +378,7 @@ const resetPassword = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(400).json({ message: 'Le lien de réinitialisation est invalide ou a expiré.' });
+      return res.status(400).json({ message: 'errors.controllers.user.resetLinkInvalid' });
     }
 
     // 2. On confie le mot de passe en clair à Passport pour qu'il recalcule le 'hash' et le 'salt'
@@ -244,13 +391,17 @@ const resetPassword = async (req, res) => {
     // 4. On sauvegarde les modifications en BDD
     await user.save();
 
-    res.status(200).json({ message: 'Mot de passe mis à jour avec succès.' });
+    res.status(200).json({ message: 'success.controllers.user.passwordUpdated' });
   } catch (error) {
     console.error("Erreur resetPassword:", error);
-    res.status(500).json({ message: 'Erreur lors de la réinitialisation du mot de passe.' });
+    res.status(500).json({ message: 'errors.controllers.user.resetPasswordFailed' });
   }
 };
 
 
- module.exports = { loginUser, createUser, getUsers, getUserById, updateUser, 
-  deleteUser, getUsersBySociety,forgotPassword, resetPassword };
+
+
+module.exports = {
+  loginUser, logoutUser, createUser, getUsers, getUserById, getCurrentUser, updateUser,
+  deleteUser, forgotPassword, resetPassword
+};

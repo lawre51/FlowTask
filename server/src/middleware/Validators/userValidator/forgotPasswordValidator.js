@@ -7,9 +7,13 @@ const forgotPasswordValidator = (req, res, next) => {
     req.body = sanitizeInput(req.body);
   }
 
+  const messages = {
+    'email.required': 'errors.validators.emailRequired',
+    'email.email': 'errors.validators.emailInvalid',
+  };
+
   const formIsValid = new Validator(req.body, {
-    email: 'required|email',
-  });
+    email: 'required|email', }, messages);
 
   formIsValid.check().then((matched) => {
     if (!matched) {

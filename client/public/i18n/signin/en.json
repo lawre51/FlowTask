@@ -1,0 +1,32 @@
+{
+  "goBack": "Back to the home page",
+  "title": "Sign in",
+  "form": {
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "forgotPassword": "Forgot your password"
+  },
+  "errors": {
+    "emailRequired": "Email required",
+    "emailInvalid": "Invalid email",
+    "passwordRequired": "Password required",
+    "passwordMinLength": "Minimum 8 characters",
+    "lowercase": "At least one lowercase letter.",
+    "uppercase": "At least one uppercase letter.",
+    "digit": "At least one digit.",
+    "special": "At least one special character."
+  },
+  "actions": {
+    "signin": "SIGN IN"
+  },
+  "afterForm": {
+    "noAccount": "No account?",
+    "signup": "Sign up"
+  },
+  "messages": {
+  "connected": "User signed in",
+  "wrongCredentials": "Incorrect email or password",
+  "genericError": "An error occurred while signing in"
+}
+
+}

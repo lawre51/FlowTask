@@ -1,0 +1,43 @@
+{
+  "goBack": "Retour à mes organisations",
+  "invite": {
+    "label": "Inviter un membre par email",
+    "send": "Envoyer l'invitation",
+    "emailError": "Email valide requis"
+  },
+  "status": {
+    "loading": "Chargement des membres en cours...",
+    "error": "Une erreur est survenue lors du chargement des données."
+  },
+  "list": {
+    "activeTitle": "Les collaborateurs actifs :",
+    "empty": "Aucun membre pour le moment."
+  },
+  "labels": {
+    "avatarAlt": "Avatar",
+    "role": "Rôle :",
+    "email": "Email :",
+    "function": "Fonction :",
+    "changeRole": "Changer le rôle"
+  },
+  "roles": {
+    "admin": "Admin",
+    "membre": "Membre"
+  },
+  "actions": {
+    "detail": "Détail",
+    "confirm": "Valider",
+    "revoke": "Révoquer"
+  },
+  "messages": {
+  "loadMembersError": "Erreur lors du chargement des membres.",
+  "checkRightsError": "Impossible de vérifier vos droits d'administration.",
+  "invited": "Invitation envoyée",
+  "inviteError": "L'invitation n'a pu être envoyée, une erreur interne a été détectée !",
+  "revokeConfirm": "Révoquer ce membre de l'organisation ?",
+  "revoked": "Membre révoqué",
+  "revokeError": "Le membre n'a pu être révoqué, une erreur interne a été détectée !",
+  "roleUpdated": "Rôle mis à jour",
+  "roleError": "Le rôle n'a pu être modifié, une erreur interne a été détectée !"
+}
+}

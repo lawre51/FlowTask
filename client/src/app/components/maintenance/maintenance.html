@@ -1,0 +1,60 @@
+
+<main class="maintenance-page">
+
+  <section class="maintenance-content">
+
+    <div class="maintenance-visual">
+      <div class="maintenance-glow"></div>
+
+      <div class="maintenance-circle">
+        <div class="maintenance-icon">⚙</div>
+      </div>
+
+      <span class="floating-dot dot-one"></span>
+      <span class="floating-dot dot-two"></span>
+      <span class="floating-dot dot-three"></span>
+    </div>
+
+    <div class="maintenance-text">
+
+      <span class="maintenance-label">
+        <span class="status-dot"></span>
+        {{ 'maintenance.label' | transloco }}
+      </span>
+
+      <h1>
+        {{ 'maintenance.titleLine1' | transloco }}
+        <span>{{ 'maintenance.titleLine2' | transloco }} </span>
+      </h1>
+
+      <p>
+        {{ 'maintenance.text1' | transloco }}
+
+        <br><br>
+
+        {{ 'maintenance.text2' | transloco }}
+      </p>
+
+      <div class="maintenance-status">
+        <div class="status-icon">✓</div>
+        <div>
+          <strong>{{ 'maintenance.statusTitle' | transloco }}</strong>
+          <small>{{ 'maintenance.statusText' | transloco }}</small>
+        </div>
+      </div>
+
+      <div class="maintenance-buttons">
+        <a routerLink="/" class="btn btn-primary">
+          {{ 'maintenance.backHome' | transloco }}
+        </a>
+      </div>
+
+      <div class="maintenance-footer">
+        {{ 'maintenance.footer' | transloco }}
+      </div>
+
+    </div>
+
+  </section>
+
+</main>

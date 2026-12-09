@@ -1,0 +1,22 @@
+{
+  "title": "Reset your password",
+  "labels": {
+    "password": "New password",
+    "confirmPassword": "Confirm the password"
+  },
+  "errors": {
+    "minLength": "The password must contain at least 8 characters.",
+    "lowercase": "At least one lowercase letter.",
+    "uppercase": "At least one uppercase letter.",
+    "digit": "At least one digit.",
+    "special": "At least one special character.",
+    "mismatch": "The passwords do not match."
+  },
+  "actions": {
+    "update": "Update"
+  },
+  "messages": {
+  "success": "Password reset successfully!",
+  "error": "An error occurred or the link has expired."
+}
+}

@@ -1,0 +1,41 @@
+<a routerLink="/" class="go_back">{{'faq.goBack' | transloco }}</a>
+
+<!-- Page FAQ : titre + liste de questions en accordéon -->
+<section class="faq">
+  <header class="faq__header">
+    <h1>{{'faq.header.title' | transloco}}</h1>
+    <p>{{'faq.header.subtitle' | transloco}}</p>
+  </header>
+
+  <!-- Champ de recherche : à chaque lettre tapée, on appelle onSearch avec le texte saisi -->
+  <div class="faq__search">
+    <input #box type="search" class="faq__search-input" placeholder="{{'faq.search.placeholder' | transloco}}"
+      aria-label="{{'faq.search.ariaLabel' | transloco}}" [value]="search()" (input)="onSearch(box.value)" />
+  </div>
+
+  <div class="faq__list">
+    <!-- On parcourt le tableau "items" du composant. "i" = position de la question (0, 1, 2...) -->
+    @for (item of filteredItems(); track item.question; let i = $index) {
+    <!-- La classe "open" est ajoutée quand cette question est celle dépliée -->
+    <article class="faq__item" [class.open]="openIndex() === i">
+
+      <!-- Un vrai <button> : accessible au clavier (Tab + Entrée) -->
+      <button type="button" class="faq__question" [attr.aria-expanded]="openIndex() === i" (click)="toggle(i)">
+        <span>{{ item.question |transloco}}</span>
+        <!-- Petite flèche, qu'on fera pivoter en CSS quand c'est ouvert -->
+        <span class="faq__icon" aria-hidden="true">▾</span>
+      </button>
+
+      <!-- Deux div imbriquées : cela permettra une animation douce d'ouverture/fermeture en CSS -->
+      <div class="faq__answer">
+        <div class="faq__answer-inner">
+          <p>{{ item.answer |transloco}}</p>
+        </div>
+      </div>
+    </article>
+    } @empty {
+    <!-- Affiché seulement quand la liste filtrée est vide -->
+    <p class="faq__empty">{{'faq.list.empty' | transloco}}</p>
+    }
+  </div>
+</section>

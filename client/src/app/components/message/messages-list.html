@@ -1,0 +1,92 @@
+<a routerLink="/" class="go_back">{{ 'messageList.goBack' | transloco }}</a>
+
+<div class="container-main">
+  <h2>{{ 'messageList.title' | transloco }}</h2>
+
+  @if (!isModalOpen()) {
+  <!-- LISTE DES MESSAGES -->
+  <div class="messages-list">
+    @for (msg of messages(); track msg._id) {
+    <div class="message-card" (click)="openMessageThread(msg)">
+      <div class="badge">
+        <!-- Badge d'état du message (Lu / Non lu) -->
+        @if (isCurrentReceiverRead(msg)) {
+        <span class="badge-status read">{{ 'messageList.status.read' | transloco }}</span>
+        } @else {
+        <span class="badge-status unread">{{ 'messageList.status.unread' | transloco }}</span>
+        }
+      </div>
+      <div class="message-header">
+        <span class="sender">{{ msg.sender.firstname }} {{ msg.sender.lastname }}</span>
+        <span class="project-tag">{{ getProjectName(msg.project) }}</span>
+        <span class="date">{{ msg.createdAt | date: ('common.dateTimeFormat' | transloco) }}</span>
+      </div>
+      <div class="message-preview">
+        {{ msg.content }}
+      </div>
+    </div>
+    } @empty {
+    <p class="empty-state">{{ 'messageList.list.empty' | transloco }}</p>
+    }
+  </div>
+  }
+  <!-- MODALE LECTURE SEULE (FIL DE DISCUSSION) -->
+  @if (isModalOpen()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>{{ 'messageList.thread.title' | transloco }}</h3>
+        <button class="close-btn" (click)="closeModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        @if (isLoadingThread()) {
+        <p class="loading">{{ 'messageList.thread.loading' | transloco }}</p>
+        } @else if (activeThread()) {
+
+        <!-- 1. Message Racine (Parent) -->
+        <div class="thread-message parent-message">
+          <div class="meta">
+            <strong>{{ activeThread()?.parent?.sender?.firstname }} {{ activeThread()?.parent?.sender?.lastname
+              }}</strong>
+            <span class="time">{{ activeThread()?.parent?.createdAt | date: ('common.dateTimeFormat' | transloco) }}</span>
+          </div>
+          <div class="body-content">
+            {{ activeThread()?.parent?.content }}
+          </div>
+        </div>
+
+        <hr class="separator" />
+
+        <!-- 2. Liste des Réponses (Enfants) -->
+        <div class="replies-list">
+          <h4>{{ 'messageList.thread.replies' | transloco: { count: activeThread()?.replies?.length || 0 } }}</h4>
+
+          @for (reply of activeThread()?.replies; track reply._id) {
+          <div class="thread-message reply-message">
+            <div class="meta">
+              <strong>{{ reply.sender.firstname }} {{ reply.sender.lastname }}</strong>
+              <span class="time">{{ reply.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="body-content">
+              {{ reply.content }}
+            </div>
+          </div>
+          } @empty {
+          <p class="no-replies">{{ 'messageList.thread.noReplies' | transloco }}</p>
+          }
+        </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">{{ 'messageList.actions.close' | transloco }}</button>
+        <button class="btn-primary" [disabled]="!activeThread()" (click)="replyToThread(activeThread())">
+          {{ 'messageList.actions.reply' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+</div>

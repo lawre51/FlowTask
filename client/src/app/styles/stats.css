@@ -1,0 +1,147 @@
+/* ===== Statistiques de synthèse ===== */
+.summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 24px 10px;
+  padding: 18px 28px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 49, 88, 0.10);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(17, 49, 88, 0.08);
+  margin-top: -50px;
+}
+
+.summary-stats {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+}
+
+/* Un bloc de statistique. --stat-color pilote la couleur de l'icône et du chiffre */
+.stat {
+  --stat-color: var(--steal-blue);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 32px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat:first-child { padding-left: 0; }
+.stat + .stat { border-left: 1px solid rgba(17, 49, 88, 0.10); }
+
+/* Variante alerte (tâches à échéance, messages non lus) */
+.stat-alert { --stat-color: #c04141; }
+
+.stat-info { --stat-color: #ff9900; }
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  color: var(--stat-color);
+  background: color-mix(in srgb, var(--stat-color) 42%, white);
+}
+
+.stat-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--stat-color);
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* Bloc cliquable (messages) */
+.stat-link { border-radius: 12px; transition: background-color 0.2s ease; }
+.stat-link:hover { background-color: color-mix(in srgb, var(--stat-color) 6%, white); }
+
+
+.summary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  height: 40px;
+}
+
+.summary-action i {
+  color: black;
+}
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .summary-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    padding-top: 10px;
+  }
+
+  .summary-stats {
+    flex-direction: row;
+  }
+
+  .stat { padding: 12px 0; }
+
+  .summary-action {
+    margin: 0 auto;
+    font-size: 0.7rem;
+    margin-top: -10px;
+    height: 30px;
+  }
+
+  .stat + .stat { border-left: 1px solid rgba(17, 49, 88, 0.10); }
+
+
+  .stat-icon {
+    width: 20%;
+    height: 20px;
+    margin-left: 5px;
+  }
+
+  .stat-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.8;
+  margin-left: -5px;
+}
+
+  .stat-value  {
+    font-size:0.9rem;
+  }
+
+  .stat-label{
+    font-size: 0.6rem;
+  }
+}
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+
+

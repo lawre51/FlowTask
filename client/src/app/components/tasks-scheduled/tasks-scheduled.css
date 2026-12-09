@@ -1,0 +1,53 @@
+.container-main{
+  margin: 40px auto;
+  padding: 20px;
+  width: 80vw;
+}
+.bloc{
+  display: flex;
+  justify-content: center;
+}
+
+.task-title{
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* Force la largeur du conteneur global du composant enfant */
+:host ::ng-deep .photo-text-section {
+  max-width: 900px !important;
+  width: 100% !important;
+}
+
+/* Modifie la zone de l'image */
+:host ::ng-deep .photo-frame {
+  width: 40% !important;
+}
+
+/* Modifie la zone de texte */
+:host ::ng-deep .content-panel {
+  width: 60% !important;
+}
+
+.card{
+  height: auto;
+}
+
+
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) { }
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) { }
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) { }
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) { }
+
+
+
+

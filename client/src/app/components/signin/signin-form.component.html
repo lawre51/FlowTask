@@ -1,11 +1,11 @@
 <!-- user-form.component.html -->
 <div class="go_back">
-  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i>  Retour à la page d'accueil</a>
+  <a routerLink="/" class="go_home"><i class="fa fa-home" aria-hidden="true"></i> {{ 'signin.goBack' | transloco }}</a>
 </div>
 
 <div class="container-main">
 
-  <h2> Signin</h2>
+  <h2>{{ 'signin.title' | transloco }}</h2>
 
   <div class=" error">
     @if (errorMessage) {
@@ -13,43 +13,59 @@
     }
     @if (successMessage) {
     <div class="alert alert-success">{{ successMessage }}</div>
-  }
+    }
   </div>
 
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
     <div class="form-group">
-      <input type="email" formControlName="email" placeholder="Email" class="form-control">
+      <input type="email" formControlName="email" placeholder="{{ 'signin.form.emailPlaceholder' | transloco }}" class="form-control">
       @if (userForm.get('email')?.invalid && userForm.get('email')?.touched) {
       @if (userForm.get('email')?.errors?.['required']) {
-      <small class="error">Email requis</small>
+      <small class="error">{{ 'signin.errors.emailRequired' | transloco }}</small>
       }
       @if (userForm.get('email')?.errors?.['email']) {
-      <small class="error">Email invalide</small>
+      <small class="error">{{ 'signin.errors.emailInvalid' | transloco }}</small>
       }
       }
-      <!--<div class="input-wrapper">-->
-      <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Password"
-        class="form-control" />
-      <a routerLink="/users/forgot-password">Mot de passe oublié</a>
-      <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
+      <!-- Champ Mot de Passe sécurisé dans son propre conteneur -->
+      <div class="password-wrapper">
+        <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="{{ 'signin.form.passwordPlaceholder' | transloco }}"
+  class="form-control" />
+        <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="toggle()"></i>
+      </div>
+      <a routerLink="/users/forgot-password">{{ 'signin.form.forgotPassword' | transloco }}</a>
       @if (userForm.get('password')?.invalid && userForm.get('password')?.touched) {
       @if (userForm.get('password')?.errors?.['required']) {
-      <small class="error">Mot de passe requis</small>
+      <small class="error">{{ 'signin.errors.passwordRequired' | transloco }}</small>
       }
       @if (userForm.get('password')?.errors?.['minlength']) {
-      <small class="error">Minimum 6 caractères</small>
+      <small class="error">{{ 'signin.errors.passwordMinLength' | transloco }}</small>
       }
       }
-      <!--</div>-->
+      <!-- AJOUT : messages de complexité, un par élément manquant.
+     errors?.['passwordComplexity'] est l'objet renvoyé par passwordComplexityValidator -->
+      @if (userForm.get('password')?.touched && userForm.get('password')?.errors?.['passwordComplexity']) {
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingLowercase) {
+      <div><small class="error">{{ 'signin.errors.lowercase' | transloco }}</small></div>
+      }
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingUppercase) {
+      <div><small class="error">{{ 'signin.errors.uppercase' | transloco }}</small></div>
+      }
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingDigit) {
+      <div><small class="error">{{ 'signin.errors.digit' | transloco }}</small></div>
+      }
+      @if (userForm.get('password')?.errors?.['passwordComplexity'].missingSpecial) {
+      <div><small class="error">{{ 'signin.errors.special' | transloco }}</small></div>
+      }
+      }
     </div>
 
     <div class="btn-group">
-      <button type="submit" [disabled]="userForm.invalid">SIGNIN</button>
-      <!--<button routerLink="/">CANCEL</button>-->
+      <button type="submit" [disabled]="userForm.invalid">{{ 'signin.actions.signin' | transloco }}</button>
     </div>
   </form>
   <div class="after-form">
-    <p>Pas de compte ? <a routerLink="/users/signup">Inscrivez-vous</a></p>
+    <p>{{ 'signin.afterForm.noAccount' | transloco }} <a routerLink="/users/signup">{{ 'signin.afterForm.signup' | transloco }}</a></p>
   </div>
 
 </div>

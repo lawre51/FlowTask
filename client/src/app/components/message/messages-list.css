@@ -1,0 +1,167 @@
+.container-main {
+  position: relative;
+  padding: 1.5rem;
+  max-width: 900px;
+  width: 40vw;
+  margin: 80px auto;
+}
+
+.messages-list {
+  margin: 0 auto;
+  width: 90%;
+  max-height: 60vh;
+  overflow-y: scroll;
+}
+
+.message-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  width: auto;
+}
+
+.message-card:hover {
+  background: #f8fafc;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+  color: #64748b;
+}
+
+.sender {
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.project-tag {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Modale */
+.modal-overlay {
+  position:absolute ;
+  top:280px; /*468px;*/
+  left: 50%;
+  width: 100vw;
+  height: auto;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px 0;
+}
+
+.modal-content {
+  background: white;
+  width: 90%;
+  max-width: 650px;
+  max-height: 60vh;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header,
+.modal-footer {
+  padding: 1rem;
+  background: #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-body {
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-around;
+}
+
+.thread-message {
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.parent-message {
+  background: #f8fafc;
+  border-left: 4px solid #0284c7;
+}
+
+.reply-message {
+  background: #f1f5f9;
+  margin-left: 1.5rem;
+  border-left: 3px solid #94a3b8;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.badge {
+  margin-bottom: 10px;
+}
+
+.badge-status {
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.badge-status.unread {
+  background-color: #ff4d4f;
+  color: white;
+}
+
+.badge-status.read {
+  background-color: #e6f7ff;
+  color: #1890ff;
+  border: 1px solid #91d5ff;
+}
+
+/* 1. Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* 2. Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* 3. Tablette */
+@media screen and (max-width: 768px) {
+  .container-main {
+    width: 90vw;
+  }
+
+  .modal-overlay {
+    top: 200px;
+  }
+}
+
+/* 4. Mobile */
+@media screen and (max-width: 576px) {}

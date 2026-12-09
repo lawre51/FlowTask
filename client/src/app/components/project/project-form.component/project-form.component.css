@@ -46,10 +46,20 @@ h2 {
 }
 
 /************************************************************/
-@media screen and (max-width: 480px) {
+/* Grand écran */
+@media screen and (max-width: 1200px) {}
+
+/* Ordinateur portable / Petite résolution */
+@media screen and (max-width: 992px) {}
+
+/* Tablette */
+@media screen and (max-width: 768px) {
+  .container-main {
+    max-width: 65vh;
+  }
 
   h2 {
-    font-size: 1rem;
+    font-size: 1.2rem;
   }
 
   label {
@@ -64,12 +74,50 @@ h2 {
     width: 80px;
     font-size: 0.6rem;
   }
-
 }
 
-@media screen and (max-width: 600px) {}
+/* Mobile */
+@media screen and (max-width: 576px) {
+  .container-main {
+    max-width: 35vh;
+  }
 
+  h2 {
+    font-size: 1rem;
+  }
 
-@media screen and (max-width: 768px) {}
+  label {
+    font-size: 0.6rem;
+  }
 
-@media screen and (max-width: 992px) {}
+  .members .user-row span {
+    font-size: 0.6rem;
+  }
+
+  select {
+    width: 60px;
+    font-size: 0.4rem;
+  }
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  label {
+    font-size: 0.6rem;
+  }
+
+  .members .user-row span {
+    font-size: 0.8rem;
+  }
+
+  select {
+    width: 80px;
+    font-size: 0.6rem;
+  }
+
+  .user-row span{
+    font-size: 0.6rem !important;
+  }
+
+}

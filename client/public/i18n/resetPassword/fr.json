@@ -1,0 +1,22 @@
+{
+  "title": "Réinitialisation du mot de passe",
+  "labels": {
+    "password": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez le mot de passe"
+  },
+  "errors": {
+    "minLength": "Le mot de passe doit contenir au moins 8 caractères.",
+    "lowercase": "Au moins une minuscule.",
+    "uppercase": "Au moins une majuscule.",
+    "digit": "Au moins un chiffre.",
+    "special": "Au moins un caractère spécial.",
+    "mismatch": "Les mots de passe ne correspondent pas."
+  },
+  "actions": {
+    "update": "Mettre à jour"
+  },
+  "messages": {
+  "success": "Mot de passe réinitialisé avec succès !",
+  "error": "Une erreur est survenue ou le lien a expiré."
+}
+}

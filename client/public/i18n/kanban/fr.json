@@ -1,0 +1,53 @@
+{
+  "goBack": "Retour à mes projets",
+  "summary": {
+    "assignedSingular": "Tâche assignée",
+    "assignedPlural": "Tâches assignées",
+    "taskSingular": "Tâche toute catégorie  ",
+    "taskPlural": "Tâches toutes catégories"
+  },
+  "actions": {
+    "planningView": "Vue planning",
+    "scheduledViewSingular": "Tâche planifiée",
+    "scheduledViewPlural": "Tâches planifiées"
+  },
+  "hint": {
+    "touch": "Appuyez longuement sur mobile pour déplacer la tâche"
+  },
+  "columns": {
+    "todo": "A FAIRE",
+    "inProgress": "EN COURS",
+    "completed": "TERMINÉ",
+    "onHold": "EN ATTENTE"
+  },
+  "badges": {
+    "planned": "Tâche planifiée",
+    "periodic": "Tâche périodique",
+    "dueSoon": "Tâche arrive à échéance",
+    "overdue": "Date limite dépassée"
+  },
+  "labels": {
+    "createdAt": "Créée :",
+    "dueAt": "Terme :",
+    "duration": "Durée :"
+  },
+    "manager": {
+    "allView": "Toutes les tâches du projet",
+    "boardView": "Vue Kanban",
+    "filterCollaborator": "Membre de l'équipe",
+    "allCollaborators": "Tous",
+    "filterStatus": "Statut",
+    "allStatuses": "Tous",
+    "assignedTo": "Assigné à :",
+    "series": "Série",
+    "occurrence": "Occurrence",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer définitivement la tâche \"{{ name }}\" ? Cette action est irréversible.",
+    "empty": "Aucune tâche ne correspond à ces filtres.",
+    "situation": {
+      "deleted": "Compte supprimé",
+      "revoked": "Révoqué",
+      "removed": "Retiré du projet"
+    }
+  }
+}

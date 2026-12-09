@@ -1,13 +1,23 @@
-<div class="container-main">
-  <div class="row1">
-    <p>&copy; 2026 FlowTask Organizer. Tous droits réservés.</p>
-    <p>      Version 1.0.9</p>
+<div class="container">
+  <div class="col1">
+    <p>{{ 'footer.copyright' | transloco }}</p>
+    <a routerLink="/legal-notice">{{ 'footer.legal' | transloco }}</a>
+    <a>{{ 'footer.terms' | transloco }}</a>
+    <a routerLink="/about">{{ 'footer.about' | transloco }}</a>
   </div>
-  <div class="row2">
-    <p>Crée par Cyril BEAUDRON</p>
+
+  <div class="col2">
+    <h1>FLOWTASK</h1>
+    <p>{{ 'footer.version' | transloco }} 1.1.74</p>
+  </div>
+
+  <div class="col3">
+    <p>{{ 'footer.createdBy' | transloco }} Cyril BEAUDRON</p>
+    <span>{{ 'footer.contact' | transloco }} cyril.beaudron@gmail.com</span>
     <div class="logos">
       <img src="/logos/angular.png" alt="Angular">
       <img src=" /logos/nodejs.webp" alt="NodeJS">
     </div>
   </div>
+
 </div>

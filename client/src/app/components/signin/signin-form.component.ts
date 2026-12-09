@@ -6,11 +6,15 @@ import { Router, RouterLink } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/NotificationService';
+import { passwordComplexityValidator } from '../../Validators/signup.validator';
+import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+
 
 @Component({
   selector: 'app-signup-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe],
+  providers: [provideTranslocoScope('signin')],
   templateUrl: './signin-form.component.html',
   styleUrl: './signin-form.component.css'
 })
@@ -20,43 +24,42 @@ export class SigninFormComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   userForm: FormGroup;
   errorMessage: string = '';
   successMessage: string = '';
-  showPassword =false;
+  showPassword = false;
 
   constructor() {
     this.userForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required,Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(8), passwordComplexityValidator()]],
     });
   }
 
   ngOnInit(): void { }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (this.userForm.invalid) return;
     const { email, password } = this.userForm.value;
-      //console.log('🔍 Envoi de la requête signin');
-    this.userService.signin({ email, password }).subscribe({
-      next: (response) => {
-        //console.log('✅ Réponse reçue :', response);
-        this.notificationService.success('Utilisateur connecté');
-        this.authService.setUser(response);
-        this.router.navigate(['/']);
-      },
-      error: (err) => {
-        //console.log('❌ Erreur :', err);
-        if (err.error.message == "Password or username is incorrect") {
-          this.notificationService.error('Email ou mot de passe incorrect');
-        }
-      }
-    });
+
+    try {
+      const response = await this.userService.signin({ email, password });
+      this.notificationService.success(this.transloco.translate('signin.messages.connected'));
+      this.authService.setUser(response);
+      this.router.navigate(['/']);
+    } catch (err: any) {
+      // Le serveur envoie une clé (ex. 'errors.controllers.user.invalidCredentials')
+      const key = err?.error?.message;
+      this.notificationService.error(key ? this.notificationService.translateError(key)
+        : this.transloco.translate('signin.messages.genericError')
+      );
+    }
   }
 
-  toggle(){
-    this.showPassword = ! this.showPassword;
+  toggle() {
+    this.showPassword = !this.showPassword;
   }
 
 }

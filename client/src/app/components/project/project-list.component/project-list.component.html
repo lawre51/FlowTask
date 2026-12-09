@@ -1,79 +1,167 @@
-@if (projects()?.length ?? 0 > 0) {
-  <h2>Mes projets</h2>
-  <div class="table-container">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Nom</th>
-          <th>Société</th>
-          <th>Membres</th>
-          <th class="col-create">Créé le</th>
-          <th class="col-update">Modifié le</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (project of projects(); track project._id) {
-        <tr>
-          <td>{{ project.name }}</td>
-          <td>{{ project.society }}</td>
-          <td>
-            @for (member of project.assigned; track member.user._id) {
-            <span>{{ member.user.firstname }} {{ member.user.lastname }} ({{ member.role }})</span><br>
-            }
-          </td>
-          <td class="col-create">{{ project.createdAt | date:'dd/MM/yyyy' }}</td>
-          <td class="col-update">{{ project.updatedAt | date:'dd/MM/yyyy' }}</td>
-          <td>
-            <button (click)="viewProject(project._id)" class="btn btn-view">Voir</button>
-          </td>
-        </tr>
+<a routerLink="/" class="go_back">{{ 'projectList.goBack' | transloco }}</a>
+
+<app-bloc-header-main class="bloc" image="images/projet.jpg" subtitle="headersMain.projectList.subtitle"
+  title="headersMain.projectList.title" content="headersMain.projectList.content"></app-bloc-header-main>
+
+<app-bloc-header title="headersSecond.projectList.title"
+  [subtitle]="user()?.firstname + ' ' + user()?.lastname "></app-bloc-header>
+
+
+<!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
+<section class="summary-card">
+  <div class="summary-stats">
+
+    <!-- Projets -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-folder-open"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ projects()?.length ?? 0 }}</span>
+        <span class="stat-label">{{ ((projects()?.length ?? 0) > 1 ? 'projectList.summary.projectPlural' :
+          'projectList.summary.projectSingular') | transloco }}</span>
+      </div>
+    </div>
+
+    <!-- Tâches à échéance : la classe stat-alert passe le bloc en rouge s'il y en a -->
+    <div class="stat" [class.stat-alert]="tasksFinish().length > 0">
+      <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ tasksFinish().length }}</span>
+        <span class="stat-label">{{ (tasksFinish().length > 1 ? 'projectList.summary.deadlinePlural' :
+          'projectList.summary.deadlineSingular') | transloco }}</span>
+      </div>
+    </div>
+
+    <!-- Messages non lus : tout le bloc est cliquable -->
+    <a class="stat stat-link" [class.stat-info]="totalUnread() > 0" [routerLink]="['/messages']">
+      <span class="stat-icon"><i class="fa-solid fa-envelope"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ totalUnread() }}</span>
+        <span class="stat-label">{{ (totalUnread() > 1 ? 'projectList.summary.unreadPlural' :
+          'projectList.summary.unreadSingular') | transloco }}</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<div class="newProject">
+  <button class="btn summary-action" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+    <i class="fa-solid fa-plus"></i> {{ 'projectList.actions.create' | transloco }}
+  </button>
+</div>
+
+
+
+<div class="container-main">
+  @if ((projects()?.length ?? 0) > 0) {
+
+  <div class="cards">
+    @for (project of projects(); track project._id) {
+    <div class="card">
+      <div class="notification">
+        @if(tasksByProjectMap().get(project._id)?.length ){
+        <span class="badge-alert-task">
+          {{ tasksByProjectMap().get(project._id)?.length }} <i class="fa-solid fa-triangle-exclamation"></i>
+        </span>
         }
-      </tbody>
-    </table>
+        @if ((unreadCounts()[project._id] ) > 0) {
+        <span class="badge-unread-project">{{ unreadCounts()[project._id] }} <i
+            class="fa-regular fa-envelope"></i></span>
+        }
+      </div>
+
+
+      @let progress = taskService.getProjectProgressSignal(project._id)();
+      <!-- Anneau de progression : pourcentage au centre, détail à côté -->
+      <div class="progress-ring-wrap">
+        <div class="progress-ring" [class.is-complete]="(progress.percentage || 0) === 100"
+          [style.--p]="progress.percentage || 0" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+          [attr.aria-valuenow]="progress.percentage || 0">
+          <span class="progress-ring-value">{{ progress.percentage || 0 }}<small>%</small></span>
+        </div>
+        <span class="progress-ring-label">
+          @if (progress.total === 0) {
+          {{ 'projectList.progress.none' | transloco }}
+          } @else {
+          <strong>{{ progress.completed }}</strong> {{ (progress.completed > 1 ? 'projectList.progress.taskPlural' :
+          'projectList.progress.taskSingular') | transloco }}
+          {{ 'projectList.progress.on' | transloco }} <strong>{{ progress.total }}</strong> {{ (progress.completed > 1
+          ? 'projectList.progress.donePlural' : 'projectList.progress.doneSingular') | transloco }}
+          }
+        </span>
+      </div>
+
+
+
+      <p><strong>{{ project.name }}</strong></p>
+      <p class="italic">{{ 'projectList.labels.role' | transloco }} {{ ('common.projectRoles.' + project.myRole) |
+        transloco }}</p>
+      <p class="font_style">{{ 'projectList.labels.organization' | transloco }} {{ project.orgId?.name }}</p>
+      <p>{{ 'projectList.labels.createdAt' | transloco }} {{ project.createdAt | date:('common.dateFormat' | transloco)
+        }}</p>
+      <p>{{ 'projectList.labels.updatedAt' | transloco }} {{ project.updatedAt | date:('common.dateFormat' | transloco)
+        }}</p>
+      <div class="btn-group">
+        <a (click)="viewProject(project._id)">{{ 'projectList.actions.details' | transloco }}</a>
+        <a [routerLink]="['/kanban', project._id]" class="btn-load">{{ 'projectList.actions.load' | transloco }}</a>
+      </div>
+    </div>
+    }
   </div>
   } @else if (user()) {
-  <div>
-    <p>Aucun projet trouvé.</p>
+  <div class="noresult">
+    <p>{{ 'projectList.list.empty' | transloco }}</p>
   </div>
   }
 
+
+
   <!-- La modale: détail d'un projet -->
-  @if (selectedProject()) {
+  @if (selectedProject(); as project) {
   <div class="modal-overlay" (click)="closeModal()">
     <div class="modal" (click)="$event.stopPropagation()">
       <button class="modal-close" (click)="closeModal()">✕</button>
       <div class="content-modal">
-        <h2>{{ selectedProject().name }}</h2>
-        <p><strong>Société :</strong> {{ selectedProject().society }}</p>
-        <p><strong>Notes :</strong> {{ selectedProject().notes }}</p>
-        <p><strong>Créé le :</strong> {{ selectedProject().createdAt | date:'dd/MM/yyyy' }}</p>
-        <p><strong>Modifié le :</strong> {{ selectedProject().updatedAt | date:'dd/MM/yyyy' }}</p>
+        <h2>{{ project.name }}</h2>
+        <p><strong>{{ 'projectList.labels.myRole' | transloco }}</strong> {{ ('common.projectRoles.' + project.myRole)
+          | transloco }}</p>
+        <p><strong>{{ 'projectList.labels.notes' | transloco }}</strong> {{ project.notes }}</p>
+        <p><strong>{{ 'projectList.labels.organization' | transloco }}</strong> {{ project.orgId?.name }}</p>
+        <p><strong>{{ 'projectList.labels.createdAt' | transloco }}</strong> {{ project.createdAt |
+          date:('common.dateFormat' | transloco)
+          }}</p>
+        <p><strong>{{ 'projectList.labels.updatedAt' | transloco }}</strong> {{ project.updatedAt |
+          date:('common.dateFormat' | transloco)
+          }}</p>
 
         <div class="members">
-          <strong>Membres :</strong>
-          @for (member of selectedProject().assigned; track member.user._id) {
-          <p>{{ member.user.firstname }} {{ member.user.lastname }} — {{ member.role }}</p>
+          <strong>{{ 'projectList.labels.members' | transloco }}</strong>
+          @for (member of projectMembers(); track member._id) {
+          <p>{{ member.userId.firstname }} {{ member.userId.lastname }} — {{ ('common.projectRoles.' + member.role) |
+            transloco }}</p>
           }
         </div>
 
-        <!-- 👇 CORRECTION DES DROITS : On vérifie si l'utilisateur connecté est Manager dans ce projet -->
         @if (isManagerOfCurrentProject()) {
         <div class="modal-actions">
-          <button (click)="deleteProject(selectedProject()._id)" class="btn btn-danger">Supprimer</button>
-          <button (click)="editProject(selectedProject()._id)" class="btn btn-edit">Modifier</button>
+          <button (click)="deleteProject(project._id)" class="btn btn-danger">{{ 'projectList.actions.delete' |
+            transloco }}</button>
+          <button (click)="editProject(project._id)" class="btn btn-edit">{{ 'projectList.actions.edit' | transloco
+            }}
+          </button>
         </div>
         }
 
         <div class="modal-nav">
-          <button class="btn btn-nav" (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ Précédent</button>
-          <!-- 👇 AJOUT SÉCURITÉ : projects()?.length -->
+          <button class="btn btn-nav" (click)="prevProject()" [disabled]="selectedIndex() === 0">◀ {{
+            'projectList.actions.previous' | transloco }}</button>
           <button class="btn btn-nav" (click)="nextProject()"
-            [disabled]="selectedIndex() === (projects()?.length ?? 0) - 1">Suivant ▶</button>
+            [disabled]="selectedIndex() === (projects()?.length ?? 0) - 1">{{ 'projectList.actions.next' | transloco
+            }} ▶
+          </button>
         </div>
       </div>
     </div>
   </div>
-
-
-}
+  }
+</div>

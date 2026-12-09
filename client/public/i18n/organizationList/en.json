@@ -1,0 +1,48 @@
+{
+  "goBack": "Back to the home page",
+  "form": {
+    "nameLabel": "Organization name",
+    "namePlaceholder": "Organization name",
+    "nameError": "Name required (2 characters minimum)",
+    "create": "Create",
+    "renameTitle": "Rename the organization",
+    "save": "Save"
+  },
+  "summary": {
+    "organizationSingular": "organization",
+    "organizationPlural": "organizations",
+    "projectSingular": "project linked to your organizations",
+    "projectPlural": "projects linked to your organizations"
+  },
+  "actions": {
+    "new": "New organization",
+    "cancel": "Cancel",
+    "view": "View",
+    "manageMembers": "Manage members",
+    "viewMembers": "View members",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "labels": {
+    "membersCount": "Number of members",
+    "role": "My role:",
+    "createdAt": "Created on:"
+  },
+  "warning": {
+    "title": "Warning:",
+    "intro": "If you want to delete an organization, this is only possible:",
+    "condition1": "- if you delete your account under certain conditions: being alone in this organization.",
+    "condition2": "- if you are alone in this organization and you do not have any project yet.",
+    "consequence": "In that case you will not be able to create a project until you create a new organization."
+  },
+  "messages": {
+  "loadError": "Unable to retrieve your organizations.",
+  "created": "Organization created",
+  "createError": "The organization could not be created, an internal error was detected!",
+  "renamed": "Organization renamed",
+  "renameError": "The organization could not be renamed, an internal error was detected!",
+  "deleteConfirm": "Permanently delete \"{{ name }}\"? This is only possible if no project or member is associated with it.",
+  "deleted": "Organization deleted",
+  "deleteError": "The organization could not be deleted, an internal error was detected!"
+}
+}

@@ -1,0 +1,53 @@
+{
+  "goBack": "Back to my projects",
+  "summary": {
+    "assignedSingular": "Assigned task",
+    "assignedPlural": "Assigned tasks",
+    "taskSingular": "All category task",
+    "taskPlural": "All category tasks"
+  },
+  "actions": {
+    "planningView": "Planning view",
+    "scheduledViewSingular": "Scheduled task",
+    "scheduledViewPlural": "Scheduled tasks"
+  },
+  "hint": {
+    "touch": "Long-press on mobile to move the task"
+  },
+  "columns": {
+    "todo": "TO DO",
+    "inProgress": "IN PROGRESS",
+    "completed": "COMPLETED",
+    "onHold": "ON HOLD"
+  },
+  "badges": {
+    "planned": "Scheduled task",
+    "periodic": "Recurring task",
+    "dueSoon": "Task due soon",
+    "overdue": "Deadline passed"
+  },
+  "labels": {
+    "createdAt": "Created:",
+    "dueAt": "Due:",
+    "duration": "Duration:"
+  },
+    "manager": {
+    "allView": "All project tasks",
+    "boardView": "Kanban view",
+    "filterCollaborator": "Team member",
+    "allCollaborators": "All",
+    "filterStatus": "Status",
+    "allStatuses": "All",
+    "assignedTo": "Assigned to:",
+    "series": "Series",
+    "occurrence": "Occurrence",
+    "delete": "Delete",
+    "deleteConfirm": "Permanently delete the task \"{{ name }}\"? This cannot be undone.",
+    "empty": "No tasks match these filters.",
+    "situation": {
+      "deleted": "Account deleted",
+      "revoked": "Revoked",
+      "removed": "Removed from project"
+    }
+  }
+}

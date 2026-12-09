@@ -1,0 +1,373 @@
+<!--
+[cdkDropListConnectedTo] : Autorise le transfert entre deux listes
+[cdkDropListData] - Lie un tableau à la drop list afin que event.container.data puisse accéder au tableau
+(cdkDropListDropped) - Écoute l'événement de dépôt
+-->
+<div class="go_back">
+  <a routerLink="/project_list" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'kanban.goBack' |
+    transloco }}</a>
+</div>
+
+<app-bloc-header-main class="bloc" image="images/kanban.png" subtitle="headersMain.kanban.subtitle"
+  title="headersMain.kanban.title" content="headersMain.kanban.content">
+</app-bloc-header-main>
+
+
+<app-bloc-header title="headersSecond.kanban.title" [subtitle]="'headersSecond.kanban.subtitle' | transloco">
+</app-bloc-header>
+
+
+<!-- Carte de synthèse : projets, tâches à échéance, messages non lus + bouton de création -->
+<section class="summary-card">
+  <div class="summary-stats">
+
+    <!-- Toutes les tâches -->
+    <div class="stat">
+      <span class="stat-icon"><i class="fa-solid fa-address-card"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ taskService.myTasks()?.length }}</span>
+        <span class="stat-label">{{ (taskService.myTasks()?.length != 1 ? 'kanban.summary.taskPlural' :
+          'kanban.summary.taskSingular') | transloco }}</span>
+      </div>
+    </div>
+
+    <!-- Tâches assignées affichées si manager -->
+    @if (isManager()) {
+    <a class="stat" [routerLink]="['/tasks-assigned-by-manager', projectId]">
+      <span class="stat-icon"><i class="fa-solid fa-user"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ tasksAssignedByManager()!.length }}</span>
+        <span class="stat-label">{{ (tasksAssignedByManager()!.length > 1 ? 'kanban.summary.assignedPlural' :
+          'kanban.summary.assignedSingular') | transloco }}</span>
+      </div>
+    </a>
+    }
+
+    <!-- Tâches planifiées -->
+    <a class="stat" [routerLink]="['/tasks-scheduled', projectId]">
+      <span class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+      <div class="stat-text">
+        <span class="stat-value">{{ scheduledTasks().length }}</span>
+        <span class="stat-label">{{ (scheduledTasks().length != 1 ? 'kanban.actions.scheduledViewPlural' :
+          'kanban.actions.scheduledViewSingular') | transloco }}</span>
+      </div>
+    </a>
+
+
+  </div>
+</section>
+
+<div class="view-planning">
+  <button [routerLink]="['/calendar', projectId]">{{ 'kanban.actions.planningView' | transloco }}</button>
+
+  <!-- Bascule tableau / vue manager : visible uniquement pour un manager -->
+  @if (isManager()) {
+  @if (showAllView()) {
+  <button (click)="openBoardView()">{{ 'kanban.manager.boardView' | transloco }}</button>
+  } @else {
+  <button (click)="openAllView()">{{ 'kanban.manager.allView' | transloco }}</button>
+  }
+  }
+</div>
+
+<!-- ═════════ Vue manager : toutes les tâches du projet ═════════ -->
+@if (showAllView()) {
+<section class="manager-view">
+
+  <div class="manager-filters">
+    <label>
+      <span>{{ 'kanban.manager.filterCollaborator' | transloco }}</span>
+      <select (change)="selectedCollaborator.set($any($event.target).value)">
+        <option value="" [selected]="!selectedCollaborator()">{{ 'kanban.manager.allCollaborators' | transloco }}
+        </option>
+        @for (c of collaborators(); track c._id) {
+        <option [value]="c._id" [selected]="c._id === selectedCollaborator()">{{ c.firstname }} {{ c.lastname }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>{{ 'kanban.manager.filterStatus' | transloco }}</span>
+      <select (change)="selectedStatus.set($any($event.target).value)">
+        <option value="" [selected]="!selectedStatus()">{{ 'kanban.manager.allStatuses' | transloco }}</option>
+        @for (s of statuses; track s) {
+        <option [value]="s" [selected]="s === selectedStatus()">{{ ('common.taskStatuses.' + s) | transloco }}
+        </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="manager-list">
+    @for (task of filteredTasks(); track task._id) {
+    <div class="manager-card">
+
+      <!-- Badges : statut, situation de l'assigné, série ou occurrence -->
+      <div class="manager-badges">
+        <span class="badge-status">{{ ('common.taskStatuses.' + task.status) | transloco }}</span>
+        <!-- situationKey(): return task.assigneeSituation ? `kanban.manager.situation.${task.assigneeSituation}` : null;-->
+        @if (situationKey(task); as key) {
+        <span class="badge-situation">{{ key | transloco }}</span>
+        }
+        @if (task.recurrence) {
+        <span class="badge-series">{{ 'kanban.manager.series' | transloco }}</span>
+        }
+        @if (task.recurrenceParentId) {
+        <span class="badge-occurrence">{{ 'kanban.manager.occurrence' | transloco }}</span>
+        }
+      </div>
+
+      <p class="task-title">{{ task.name.toUpperCase() }}</p>
+      <div class="task-group">
+        <p class="label">{{ 'kanban.manager.assignedTo' | transloco }} </p>{{ task.assigned[0].firstname }} {{
+        task.assigned[0].lastname }}
+      </div>
+      <div class="task-group">
+        <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+        transloco) }}
+      </div>
+
+      <!-- Suppression possible uniquement si l'assigné n'est plus membre actif (tâche orpheline) -->
+      @if (task.assigneeSituation) {
+      <button class="delete-orphan" (click)="deleteOrphan(task)">{{ 'kanban.manager.delete' | transloco }}</button>
+      }
+    </div>
+    } @empty {
+    <p class="manager-empty">{{ 'kanban.manager.empty' | transloco }}</p>
+    }
+  </div>
+</section>
+}
+
+<!-- Tableau Kanban personnel : masqué quand la vue manager est affichée -->
+@if (!showAllView()) {
+<div class="container-main" cdkDropListGroup>
+
+  <div class="touch-hint">
+    <i class="fa-solid fa-hand-pointer"></i>
+    <span>{{ 'kanban.hint.touch' | transloco }}</span>
+  </div>
+
+  <div class="container-kanban">
+    <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
+
+      <div class="list-header">
+        <h3>{{ 'kanban.columns.todo' | transloco }}</h3>
+      </div>
+      @for (task of toDoTasks(); track task._id) {
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-yellow" (click)="editItem(task)">
+        @if(task.recurrence ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+        </div>
+        }
+
+        @if( task.recurrenceParentId ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+        </div>
+        }
+
+        @if( tasksFinishIds().has(task._id) ){
+        <div class="task-recurrence-badge">
+          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
+        </div>
+        }
+
+        @if (isOverdue(task)) {
+        <div class="task-recurrence-badge">
+          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.overdue' | transloco }}</span>
+        </div>
+        }
+
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+        {{ task.notes }}
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          | transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+        </div>
+      </div>
+      }
+      <button class="add-button" (click)="addItem()">+</button>
+    </div> <!-- Fin de la liste "A FAIRE" -->
+
+    <div cdkDropList id="in progress" [cdkDropListData]="inProgressTasks()" (cdkDropListDropped)="drop($event)"
+      class="drop-list">
+
+      <div class="list-header">
+        <h3>{{ 'kanban.columns.inProgress' | transloco }}</h3>
+      </div>
+      @for (task of inProgressTasks(); track task._id) {
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-orange" (click)="editItem(task)">
+        @if(task.recurrence ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+        </div>
+        }
+
+        @if( task.recurrenceParentId ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+        </div>
+        }
+
+        @if( tasksFinishIds().has(task._id) ){
+        <div class="task-recurrence-badge">
+          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
+        </div>
+        }
+
+        @if (isOverdue(task)) {
+        <div class="task-recurrence-badge">
+          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.overdue' | transloco }}</span>
+        </div>
+        }
+
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+        {{ task.notes }}
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+        </div>
+      </div>
+      }
+    </div><!-- Fin de la liste "EN COURS" -->
+
+    <div cdkDropList id="completed" [cdkDropListData]="completedTasks()" (cdkDropListDropped)="drop($event)"
+      class="drop-list">
+
+      <div class="list-header">
+        <h3>{{ 'kanban.columns.completed' | transloco }}</h3>
+      </div>
+      @for (task of completedTasks(); track task._id) {
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-green" (click)="editItem(task)">
+        @if(task.recurrence ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+        </div>
+        }
+
+        @if( task.recurrenceParentId ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+        </div>
+        }
+
+
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+        {{ task.notes }}
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+        </div>
+      </div>
+      }
+    </div> <!-- Fin de la liste "TERMINE" -->
+
+    <div cdkDropList id="on hold" [cdkDropListData]="onHoldTasks()" (cdkDropListDropped)="drop($event)"
+      class="drop-list">
+
+      <div class="list-header">
+        <h3>{{ 'kanban.columns.onHold' | transloco }}</h3>
+      </div>
+      @for (task of onHoldTasks(); track task._id) {
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-blueViolet" (click)="editItem(task)">
+        @if(task.recurrence ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+        </div>
+        }
+
+        @if( task.recurrenceParentId ){
+        <div class="task-recurrence-badge">
+          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+        </div>
+        }
+
+        @if( tasksFinishIds().has(task._id) ){
+        <div class="task-recurrence-badge">
+          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
+        </div>
+        }
+
+        @if (isOverdue(task)) {
+        <div class="task-recurrence-badge">
+          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+          <span>{{ 'kanban.badges.overdue' | transloco }}</span>
+        </div>
+        }
+
+        <p class="task-title">{{ task.name.toUpperCase() }}</p>
+        {{ task.notes }}
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+          transloco) }}
+        </div>
+        <div class="task-group">
+          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+        </div>
+        <div class="task-group-badge">
+          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+        </div>
+      </div>
+      }
+    </div><!-- Fin de la liste "EN ATTENTE" -->
+
+  </div><!-- Fin de la container-kanban -->
+</div><!-- Fin de la container-main -->
+}

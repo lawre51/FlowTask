@@ -1,34 +1,47 @@
-import { Component, ElementRef, inject,  viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { ProjectListComponent } from '../project/project-list.component/project-list.component';
+import { NotificationService } from '../../services/NotificationService';
+import { NgOptimizedImage } from '@angular/common';
+import { ProjectService } from '../../services/project.service';
+import { TranslocoPipe, provideTranslocoScope  } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, ProjectListComponent],
+  imports: [CommonModule, NgOptimizedImage, RouterLink, TranslocoPipe],
+  providers: [provideTranslocoScope('home')],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   private authService = inject(AuthService);
+  private notificationService = inject(NotificationService);
   private router = inject(Router);
 
   // L'utilisateur connecté (Signal)
   user = this.authService.currentUser;
 
-  message = viewChild<ElementRef>('message');
-  //stateMessage = signal<string>(history.state?.message ?? '');
+  projectService = inject(ProjectService);
+  projects = this.projectService.myProjects;
+  isLoading = this.projectService.myProjectsStatus;
 
-  createProject() {
+  btnName = computed(() => {
+    return this.projects() && this.projects()!.length > 0 ? 'home.hero.buttonProject.view' : 'home.hero.buttonProject.create'
+  });
+
+  ngOnInit() {
+  this.projectService.getMyProjects();
+  }
+
+
+  viewProject() {
     if (!this.user()) {
-      if (this.message()?.nativeElement) {
-        this.message()!.nativeElement.textContent = "Veuillez vous connecter pour créer un projet.";
-      }
+      this.notificationService.error("Veuillez vous connecter ou créer un compte pour accéder à vos projets.");
       return;
     }
-    this.router.navigate(['/project']);
+    this.router.navigate(['/project_list']);
   }
 
 }

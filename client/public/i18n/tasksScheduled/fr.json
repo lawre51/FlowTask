@@ -1,0 +1,14 @@
+{
+  "goBack": "Retour au kanban",
+  "badges": {
+    "scheduled": "Tâche planifiée"
+  },
+  "labels": {
+    "status": "Statut :",
+    "deadline": "Date limite :",
+    "priority": "Priorité :"
+  },
+  "list": {
+    "empty": "Aucune tâche programmée pour ce projet."
+  }
+}
