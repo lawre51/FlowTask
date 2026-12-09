@@ -33,7 +33,7 @@
   },
     "manager": {
     "allView": "All project tasks",
-    "boardView": "My board",
+    "boardView": "Kanban view",
     "filterCollaborator": "Team member",
     "allCollaborators": "All",
     "filterStatus": "Status",

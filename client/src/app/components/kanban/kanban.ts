@@ -43,7 +43,7 @@ export class KanbanComponent {
   // ─── Vue manager : toutes les tâches du projet ───
   viewMode = signal<'board' | 'all'>('board');
   // La vue n'est affichée que si l'utilisateur est (encore) manager
-  showAllView = computed(() => this.isManager() && this.viewMode() === 'all');
+  showAllView = computed(() => this.isManager() && this.viewMode() === 'all');//Bascule entre la vue manager et la vue personnelle
   selectedCollaborator = signal(''); // '' = tous les collaborateurs
   selectedStatus = signal('');       // '' = tous les statuts
   readonly statuses: TaskStatus[] = ['to do', 'in progress', 'completed', 'on hold'];

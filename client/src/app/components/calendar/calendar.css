@@ -1,60 +1,186 @@
-.container-main{
-  margin-top:40px;
+.container-main {
+  margin-top: 40px;
   width: 80vw;
 }
 
 .calendar {
-  display: block; /* Nécessaire pour appliquer correctement la largeur sur l'élément*/
+  display: block;
+  /* Nécessaire pour appliquer correctement la largeur sur l'élément */
   width: 100%;
   height: 100%;
   background-color: white;
   margin-left: auto;
   margin-top: 10px;
   padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  box-sizing: border-box;
 }
 
-.go_back{
+.go_back {
   cursor: pointer;
 }
 
-.bloc{
+.bloc {
   display: flex;
   justify-content: center;
 }
 
-.btn-group{
+.btn-group {
   margin-top: 40px;
 }
 
-.event-time {
-  margin-right: 6px;
-}
-
-
-
-/* Permet au conteneur personnalisé d'occuper tout l'espace de l'événement */
+/* Supprime le fond plein et la bordure par défaut de FullCalendar */
 ::ng-deep .fc-event {
   border: none !important;
   background: transparent !important;
+  box-shadow: none !important;
+  margin-bottom: 6px !important;
 }
 
+/* Augmente légèrement la hauteur de ligne pour accueillir les cartes plus hautes */
+::ng-deep .fc-daygrid-event-harness {
+  min-height: 54px;
+}
+
+/* Carte tâche moderne avec liseret gauche */
 .fc-custom-event-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
-  height: 100%;
-  padding: 2px 4px;
-  border-radius: 3px;
-  border-left: 4px solid; /* Donne un effet visuel propre de barre de statut sur le côté */
+  min-height: 52px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 8px;
+  background-color: var(--task-soft-bg, #f8fafc);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-left: 5px solid var(--task-accent, #10b981);
+  color: var(--task-text, #0f172a);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   box-sizing: border-box;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fc-custom-event-content:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.task-card-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-title {
+  color: var(--task-text);
+}
+
+.task-card-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.task-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.task-title {
+  font-size: clamp(10px, 1.2vw, 12px);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-status-badge-status,
+.task-status-badge-priority {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--task-badge-bg, #e2e8f0);
+  color: var(--task-badge-text, #334155);
+}
+
+.task-status-badge-priority {
+  background-color: #bbdcf2;
+  color: #3770bf;
+}
+
+.task-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: clamp(9px, 1.2vw, 11px);
+  line-height: 1.25;
+  color: #475569;
+}
+
+.event-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.task-assignee {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.task-drag-handle {
+  flex-shrink: 0;
+  font-size: 12px;
+  letter-spacing: -1px;
+  color: #94a3b8;
+  user-select: none;
 }
 
 /* 1. Grand écran */
-@media screen and (max-width: 1200px) { }
+@media screen and (max-width: 1200px) {
+  .container-main {
+    width: 90vw;
+  }
+}
 
 /* 2. Ordinateur portable / Petite résolution */
-@media screen and (max-width: 992px) { }
+@media screen and (max-width: 992px) {
+  .container-main {
+    width: 94vw;
+  }
+}
 
 /* 3. Tablette */
-@media screen and (max-width: 768px) { }
+@media screen and (max-width: 768px) {
+  .calendar {
+    padding: 12px;
+  }
+
+ .task-card-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 
 /* 4. Mobile */
 @media screen and (max-width: 576px) {
@@ -63,7 +189,19 @@
     padding: 0;
     margin: 0;
   }
- }
+
+  .calendar {
+    padding: 10px;
+    border-radius: 0;
+  }
+
+  .fc-custom-event-content {
+    min-height: 48px;
+    padding: 6px 8px;
+  }
 
 
-
+  .task-drag-handle {
+    display: none;
+  }
+}

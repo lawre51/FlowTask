@@ -106,6 +106,7 @@
       <!-- Badges : statut, situation de l'assigné, série ou occurrence -->
       <div class="manager-badges">
         <span class="badge-status">{{ ('common.taskStatuses.' + task.status) | transloco }}</span>
+        <!-- situationKey(): return task.assigneeSituation ? `kanban.manager.situation.${task.assigneeSituation}` : null;-->
         @if (situationKey(task); as key) {
         <span class="badge-situation">{{ key | transloco }}</span>
         }

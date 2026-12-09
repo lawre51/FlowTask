@@ -74,15 +74,15 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   private getTaskColor(status: string): { bg: string; border: string; text: string } {
     switch (status) {
       case 'to do':
-        return { bg: '#ffc107', border: '#d39e00', text: '#ffffff' }; // Jaune
+        return { bg: '#ffc107', border: '#d39e00', text: '#d39e00' }; // Jaune
       case 'in progress':
-        return { bg: '#ff4800', border: '#ff4800', text: '#ffffff' }; // Orange
+        return { bg: '#ff4800', border: '#ff4800', text: '#ff4800' }; // Orange
       case 'completed':
-        return { bg: '#28a745', border: '#1e7e34', text: '#ffffff' }; // Vert
+        return { bg: '#28a745', border: '#1e7e34', text: '#1e7e34' }; // Vert
       case 'on hold':
-        return { bg: '#aa35dc', border: '#aa35dc', text: '#ffffff' }; // Rouge
+        return { bg: '#aa35dc', border: '#aa35dc', text: '#aa35dc' }; // Rouge
       default:
-        return { bg: '#6c757d', border: '#545b62', text: '#ffffff' }; // Gris
+        return { bg: '#6c757d', border: '#545b62', text: '#545b62' }; // Gris
     }
   }
 
@@ -98,8 +98,9 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
         id: task._id,
         title: task.name || this.transloco.translate('common.untitled'),
         status: task.status,
-        start: task.startAt/*startDate.toISOString().split('T')[0], // Format YYYY-MM-DD*/,
-        end: task.dueAt/*endDate.toISOString().split('T')[0]*/,
+        priority: task.priority,
+        start: task.startAt,
+        end: task.dueAt,
         allDay: false,
 
         // Attributs natifs de FullCalendar pour la couleur :

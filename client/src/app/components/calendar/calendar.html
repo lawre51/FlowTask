@@ -1,26 +1,55 @@
 <div class="go_back">
-  <a routerLink="/project_list" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'calendar.goBack' | transloco }}</a>
+  <a routerLink="/project_list" class="go_home">
+    <i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'calendar.goBack' | transloco }}
+  </a>
 </div>
 
-<app-bloc-header-main class="bloc" image="images/planning.jpg"
-  subtitle="headersMain.calendar.subtitle"
-  title="headersMain.calendar.title"
-  content="headersMain.calendar.content">
+<app-bloc-header-main class="bloc" image="images/planning.jpg" subtitle="headersMain.calendar.subtitle"
+  title="headersMain.calendar.title" content="headersMain.calendar.content">
 </app-bloc-header-main>
-
 
 <div class="container-main">
   <div class="btn-group">
     <button [routerLink]="['/kanban', projectId]">{{ 'calendar.actions.kanbanView' | transloco }}</button>
   </div>
+
   <full-calendar class="calendar" [options]="calendarOptions()">
     <ng-template #eventContent let-arg>
-      <div class="fc-custom-event-content" [style.background-color]="arg.event.extendedProps.bgColor"
-        [style.border-color]="arg.event.extendedProps.borderColor" [style.color]="arg.event.extendedProps.textColor"
+      <div class="fc-custom-event-content" [style.--task-accent]="arg.event.extendedProps.borderColor || '#10b981'"
+        [style.--task-soft-bg]="arg.event.extendedProps.softBgColor || 'rgb(255,255,255,0.9)'"
+        [style.--task-text]="arg.event.extendedProps.textColor || '#0f172a'"
+        [style.--task-badge-bg]="arg.event.extendedProps.badgeBgColor || '#dcfce7'"
+        [style.--task-badge-text]="arg.event.extendedProps.badgeTextColor || '#15803d'"
         (click)="editItem(arg.event.extendedProps.task)">
-        <b class="event-time">{{ arg.timeText }}</b>
-        <b><i>{{ arg.event.title | uppercase}}</i></b>
+        <div class="task-card-main">
+          <div class="task-card-top">
+            <div class="task-card-title">
+              <span class="task-title">{{ arg.event.title | uppercase }}</span>
+            </div>
+            <div class="task-card-badge">
+              <span class="task-status-badge-status">
+                {{ arg.event.extendedProps.status }}
+              </span>
+              <span class="task-status-badge-priority">
+                {{ arg.event.extendedProps.priority }}
 
+              </span>
+            </div>
+          </div>
+
+          <div class="task-card-meta">
+            <span class="event-time">
+              @if (arg.event.extendedProps.task?.dueAt) {
+              📅 {{ 'calendar.expired' | transloco }} {{ arg.event.extendedProps.task.dueAt | date:'d MMM • HH:mm' }}
+              } @else if (arg.event.end) {
+              {{ arg.event.end | date:'d MMM • HH:mm' }}
+              } @else {
+              {{ arg.timeText }}
+              }
+            </span>
+          </div>
+        </div>
+        <div class="task-drag-handle" aria-hidden="true">⋮⋮</div>
       </div>
     </ng-template>
   </full-calendar>
