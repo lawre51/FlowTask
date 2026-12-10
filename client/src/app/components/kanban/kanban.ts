@@ -13,6 +13,7 @@ import { AuthService } from '../../services/auth.service';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { NotificationService } from '../../services/NotificationService';
 import { ProjectService } from '../../services/project.service';
+import { TaskFilterService } from "../../services/task-filter.service";
 
 @Component({
   selector: 'app-kanban',
@@ -30,6 +31,7 @@ export class KanbanComponent {
   private notificationService = inject(NotificationService); // affiche l'erreur à l'écran
   private transloco = inject(TranslocoService);              // traduit le texte de secours
   private projectService = inject(ProjectService);
+  public filterService = inject(TaskFilterService);
 
   public projectId: string | null = null;
 

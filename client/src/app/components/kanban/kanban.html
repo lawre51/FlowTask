@@ -52,23 +52,9 @@
           'kanban.actions.scheduledViewSingular') | transloco }}</span>
       </div>
     </a>
-
-
   </div>
+
 </section>
-
-<div class="view-planning">
-  <button [routerLink]="['/calendar', projectId]">{{ 'kanban.actions.planningView' | transloco }}</button>
-
-  <!-- Bascule tableau / vue manager : visible uniquement pour un manager -->
-  @if (isManager()) {
-  @if (showAllView()) {
-  <button (click)="openBoardView()">{{ 'kanban.manager.boardView' | transloco }}</button>
-  } @else {
-  <button (click)="openAllView()">{{ 'kanban.manager.allView' | transloco }}</button>
-  }
-  }
-</div>
 
 <!-- ═════════ Vue manager : toutes les tâches du projet ═════════ -->
 @if (showAllView()) {
@@ -140,9 +126,44 @@
 </section>
 }
 
+
+
+<!-- ═════════ Vue tableau Kanban : tâches de l'utilisateur connecté ═════════ -->
+
 <!-- Tableau Kanban personnel : masqué quand la vue manager est affichée -->
 @if (!showAllView()) {
-<div class="container-main" cdkDropListGroup>
+
+<section class="kanban-actions">
+  <div class="view-planning">
+    <button [routerLink]="['/calendar', projectId]">{{ 'kanban.actions.planningView' | transloco }}</button>
+
+    <!-- Bascule tableau / vue manager : visible uniquement pour un manager -->
+    @if (isManager()) {
+    @if (showAllView()) {
+    <button (click)="openBoardView()">{{ 'kanban.manager.boardView' | transloco }}</button>
+    } @else {
+    <button (click)="openAllView()">{{ 'kanban.manager.allView' | transloco }}</button>
+    }
+    }
+  </div>
+
+  <!-- ═════════ Filtrage des tâches ═════════ -->
+  <div class="filter-tasks">
+    <i class="fa-solid fa-sliders"></i>
+    <select [value]="filterService.activeFilter()" (change)="filterService.setFilter($any($event.target).value)">
+      <option value="all">{{ 'kanban.filter.all' | transloco }}</option>
+      <option value="high">{{ 'kanban.filter.high' | transloco }}</option>
+      <option value="due-soon">{{ 'kanban.filter.due-soon' | transloco }}</option>
+      <option value="completed-at">{{ 'kanban.filter.completed-at' | transloco }}</option>
+      <option value='to do'>{{ 'kanban.filter.status.to do' | transloco }}</option>
+      <option value='in progress'>{{ 'kanban.filter.status.in progress' | transloco }}</option>
+      <option value='completed'>{{ 'kanban.filter.status.completed' | transloco }}</option>
+      <option value='on hold'>{{ 'kanban.filter.status.on hold' | transloco }}</option>
+    </select>
+  </div>
+</section>
+
+<div class="container-main" cdkDropListGroup [attr.data-filter]="filterService.activeFilter()">
 
   <div class="touch-hint">
     <i class="fa-solid fa-hand-pointer"></i>
@@ -156,7 +177,11 @@
         <h3>{{ 'kanban.columns.todo' | transloco }}</h3>
       </div>
       @for (task of toDoTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-yellow" (click)="editItem(task)">
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-yellow" [attr.data-status]="task.status"
+        [attr.data-priority]="task.priority"
+        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
+        (click)="editItem(task)">
         @if(task.recurrence ){
         <div class="task-recurrence-badge">
           <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -188,7 +213,8 @@
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+          date:('common.dateFormat'
           | transloco) }}
         </div>
         <div class="task-group">
@@ -214,7 +240,11 @@
         <h3>{{ 'kanban.columns.inProgress' | transloco }}</h3>
       </div>
       @for (task of inProgressTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-orange" (click)="editItem(task)">
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-orange" [attr.data-status]="task.status"
+        [attr.data-priority]="task.priority"
+        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt) ? 'true' : 'false'"
+        (click)="editItem(task)">
         @if(task.recurrence ){
         <div class="task-recurrence-badge">
           <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -246,7 +276,8 @@
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+          date:('common.dateFormat'
           |
           transloco) }}
         </div>
@@ -272,7 +303,11 @@
         <h3>{{ 'kanban.columns.completed' | transloco }}</h3>
       </div>
       @for (task of completedTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-green" (click)="editItem(task)">
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-green" [attr.data-status]="task.status"
+        [attr.data-priority]="task.priority"
+        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
+        (click)="editItem(task)">
         @if(task.recurrence ){
         <div class="task-recurrence-badge">
           <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -291,7 +326,8 @@
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+          date:('common.dateFormat'
           |
           transloco) }}
         </div>
@@ -317,7 +353,11 @@
         <h3>{{ 'kanban.columns.onHold' | transloco }}</h3>
       </div>
       @for (task of onHoldTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-blueViolet" (click)="editItem(task)">
+      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-blueViolet" [attr.data-status]="task.status"
+        [attr.data-priority]="task.priority"
+        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
+        (click)="editItem(task)">
         @if(task.recurrence ){
         <div class="task-recurrence-badge">
           <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
@@ -349,7 +389,8 @@
         <p class="task-title">{{ task.name.toUpperCase() }}</p>
         {{ task.notes }}
         <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt | date:('common.dateFormat'
+          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+          date:('common.dateFormat'
           |
           transloco) }}
         </div>

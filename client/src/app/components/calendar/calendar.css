@@ -27,7 +27,28 @@
 }
 
 .btn-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
   margin-top: 40px;
+}
+
+.btn-group select{
+  height: 30px;
+  background-color:white;
+  border: none;
+}
+
+.btn-group .filter-tasks{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color:white;
+  padding: 0 10px;
+  border: 1px solid black;
+  border-radius: 20px;
+  padding: 3px 10px;
 }
 
 /* Supprime le fond plein et la bordure par défaut de FullCalendar */
@@ -154,6 +175,23 @@
   color: #94a3b8;
   user-select: none;
 }
+
+/*Filtres */
+/* Filtrage par display: none */
+.container-main:not([data-filter="all"]) .fc-custom-event-content {
+  display: none;
+}
+
+.container-main[data-filter="high"] .fc-custom-event-content[data-priority="high"],
+.container-main[data-filter="due-soon"] .fc-custom-event-content[data-due-soon="true"],
+.container-main[data-filter="to do"] .fc-custom-event-content[data-status="to do"],
+.container-main[data-filter="in progress"] .fc-custom-event-content[data-status="in progress"],
+.container-main[data-filter="completed"] .fc-custom-event-content[data-status="completed"],
+.container-main[data-filter="on hold"] .fc-custom-event-content[data-status="on hold"],
+.container-main[data-filter="completed-at"] .fc-custom-event-content[data-completed-at="true"] {
+  display: revert;
+}
+
 
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) {

@@ -49,5 +49,17 @@
       "revoked": "Révoqué",
       "removed": "Retiré du projet"
     }
+  },
+  "filter": {
+    "status": {
+      "to do": "A faire",
+      "in progress": "En cours",
+      "completed": "Terminé",
+      "on hold": "En attente"
+    },
+    "all": "Tous",
+    "high": "Priorité haute",
+    "due-soon": "Arrivant à échéance",
+    "completed-at": "Tâches échues"
   }
 }

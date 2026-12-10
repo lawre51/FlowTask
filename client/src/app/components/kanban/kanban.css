@@ -281,6 +281,47 @@
   }
 }
 
+/*Groupe de bouton d'action*/
+.kanban-actions{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.kanban-actions select{
+  height: 30px;
+  background-color:white;
+  border: none;
+}
+
+.kanban-actions .filter-tasks{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color:white;
+  padding: 0 10px;
+  border: 1px solid black;
+  border-radius: 20px;
+  padding: 3px 10px;
+}
+
+/* Filtrage par display: none */
+.container-main:not([data-filter="all"]) .drag-item {
+  display: none;
+}
+
+.container-main[data-filter="high"] .drag-item[data-priority="high"],
+.container-main[data-filter="due-soon"] .drag-item[data-due-soon="true"],
+.container-main[data-filter="to do"] .drag-item[data-status="to do"],
+.container-main[data-filter="in progress"] .drag-item[data-status="in progress"],
+.container-main[data-filter="completed"] .drag-item[data-status="completed"],
+.container-main[data-filter="on hold"] .drag-item[data-status="on hold"],
+.container-main[data-filter="completed-at"] .drag-item[data-completed-at="true"] {
+  display: revert;
+}
+
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) {
   .container-main {
@@ -366,6 +407,11 @@
     /* 75vw laisse plus d'espace visuel pour la colonne suivante */
     max-width: 55vw;
     min-height: 65vh;
+  }
+
+  .kanban-actions {
+    flex-direction: column;
+    gap: 0px;
   }
 }
 

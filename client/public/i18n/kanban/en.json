@@ -31,7 +31,7 @@
     "dueAt": "Due:",
     "duration": "Duration:"
   },
-    "manager": {
+  "manager": {
     "allView": "All project tasks",
     "boardView": "Kanban view",
     "filterCollaborator": "Team member",
@@ -49,5 +49,17 @@
       "revoked": "Revoked",
       "removed": "Removed from project"
     }
+  },
+  "filter": {
+    "status": {
+      "to do": "To Do",
+      "in progress": "In Progress",
+      "completed": "Completed",
+      "on hold": "On Hold"
+    },
+    "all": "All",
+    "high": "High Priority",
+    "due-soon": "Due Soon",
+    "completed-at": "Completed At"
   }
 }

@@ -3,5 +3,17 @@
   "actions": {
     "kanbanView": "Kanban view"
   },
-  "expired": "expires on: "
+  "expired": "expires on: ",
+  "filter": {
+    "status": {
+      "to do": "To Do",
+      "in progress": "In Progress",
+      "completed": "Completed",
+      "on hold": "On Hold"
+    },
+    "all": "All",
+    "high": "High Priority",
+    "due-soon": "Due Soon",
+    "completed-at": "Completed At"
+  }
 }

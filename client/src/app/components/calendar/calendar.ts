@@ -15,6 +15,7 @@ import { Task } from "../../models/task.model";
 import { Dialog } from '@angular/cdk/dialog';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TaskFilterService } from "../../services/task-filter.service";
 
 
 @Component({
@@ -28,7 +29,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   private taskService = inject(TaskService);
   private route = inject(ActivatedRoute);
-
+  public filterService = inject(TaskFilterService);
   private observer!: MutationObserver;
 
   private dialog = inject(Dialog);
@@ -36,6 +37,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   private transloco = inject(TranslocoService);
   // Langue active en signal : les calculs qui la lisent se refont quand on change de langue
   private lang = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+
 
   // Angular injecte directement le paramètre :id de l'URL ici dès l'initialisation
   @Input() projectId!: string;

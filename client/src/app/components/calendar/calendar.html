@@ -8,14 +8,35 @@
   title="headersMain.calendar.title" content="headersMain.calendar.content">
 </app-bloc-header-main>
 
-<div class="container-main">
+<div class="container-main" [attr.data-filter]="filterService.activeFilter()">
   <div class="btn-group">
     <button [routerLink]="['/kanban', projectId]">{{ 'calendar.actions.kanbanView' | transloco }}</button>
+    <!-- Filtre -->
+    <div class="filter-tasks">
+      <i class="fa-solid fa-sliders"></i>
+      <select [value]="filterService.activeFilter()" (change)="filterService.setFilter($any($event.target).value)">
+        <option value="all">{{ 'calendar.filter.all' | transloco }}</option>
+        <option value="high">{{ 'calendar.filter.high' | transloco }}</option>
+        <option value="due-soon">{{ 'calendar.filter.due-soon' | transloco }}</option>
+        <option value="completed-at">{{ 'calendar.filter.completed-at' | transloco }}</option>
+        <option value="to do">{{ 'calendar.filter.status.to do' | transloco }}</option>
+        <option value="in progress">{{ 'calendar.filter.status.in progress' | transloco }}</option>
+        <option value="completed">{{ 'calendar.filter.status.completed' | transloco }}</option>
+        <option value="on hold">{{ 'calendar.filter.status.on hold' | transloco }}</option>
+      </select>
+    </div>
   </div>
+
+
+
 
   <full-calendar class="calendar" [options]="calendarOptions()">
     <ng-template #eventContent let-arg>
-      <div class="fc-custom-event-content" [style.--task-accent]="arg.event.extendedProps.borderColor || '#10b981'"
+      <div class="fc-custom-event-content" [attr.data-status]="arg.event.extendedProps.status"
+        [attr.data-priority]="arg.event.extendedProps.priority"
+        [attr.data-due-soon]="filterService.isDueSoon(arg.event.extendedProps.task?.dueAt, arg.event.extendedProps.status) ? 'true' : 'false'"
+        [attr.data-completed-at]="filterService.isCompletedAt(arg.event.extendedProps.task?.dueAt, arg.event.extendedProps.status) ? 'true' : 'false'"
+        [style.--task-accent]="arg.event.extendedProps.borderColor || '#10b981'"
         [style.--task-soft-bg]="arg.event.extendedProps.softBgColor || 'rgb(255,255,255,0.9)'"
         [style.--task-text]="arg.event.extendedProps.textColor || '#0f172a'"
         [style.--task-badge-bg]="arg.event.extendedProps.badgeBgColor || '#dcfce7'"
