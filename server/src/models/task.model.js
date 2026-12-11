@@ -84,6 +84,8 @@ const taskSchema = new mongoose.Schema({
   },
   // Présent uniquement sur les tâches générées par le job ; relie à la tâche d'origine
   recurrenceParentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Task', default: null },
+  //Mémorise l'envoie du rappel de tâche qui arrive à échéance.
+  reminderSentAt: { type: Date, default: null },
 }, {
   timestamps: true
 });
@@ -92,5 +94,6 @@ const taskSchema = new mongoose.Schema({
 taskSchema.index({ project: 1, status: 1, order: 1 }); // Kanban
 taskSchema.index({ project: 1, assigned: 1 });          // tâches d'un projet + d'un user
 taskSchema.index({ assigned: 1 });                       // toutes les tâches d'un user
+taskSchema.index({ dueAt: 1 }); // pour la recherche des tâches à échéance dans le job de rappel
 
 module.exports = mongoose.model('Task', taskSchema);

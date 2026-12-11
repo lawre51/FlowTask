@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Task = require('../models/task.model');
 const ProjectMember = require('../models/projectMember.model');
 const User = require('../models/user.model'); // pour savoir si le compte de l'assigné est supprimé
+const DUE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /**
 Calcule le nouvel order d'une tâche selon la formule de fractional indexing
@@ -310,6 +311,7 @@ exports.updateTask = async (req, res) => {
 
             await validateAssignedUser(assigned, task.project);//Renvoie une erreur 400 si l'assigné n'est pas membre du projet
             updateData.assigned = assigned;
+            updateData.reminderSentAt = null;
         }
 
         const nextStartAt = startAt !== undefined ? startAt : task.startAt;
@@ -318,6 +320,10 @@ exports.updateTask = async (req, res) => {
             validateDates(nextStartAt, nextDueAt);
             updateData.startAt = nextStartAt;
             updateData.dueAt = nextDueAt;
+            // Le formulaire renvoie toujours les dates : on ne remet à zéro que si l'échéance change vraiment
+            if (new Date(nextDueAt).getTime() !== task.dueAt.getTime()) {
+                updateData.reminderSentAt = null;
+            }
         }
 
         if (recurrence !== undefined) updateData.recurrence = recurrence;
@@ -577,7 +583,7 @@ exports.getAllTasks = async (req, res) => {
 
         // Fenêtre glissante : de maintenant jusqu'à maintenant + 24h (instants UTC)
         const now = new Date();
-        const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        const in24h = new Date(now.getTime() + DUE_WINDOW_MS);
         // Seuls les projets où l'utilisateur est encore membre actif comptent
         // (révoqué, retiré ou compte supprimé : plus de badge d'échéance).
         const activeProjectIds = await ProjectMember.find({ userId, isRemoved: false }).distinct('projectId');
@@ -695,3 +701,4 @@ exports.getProjectTaskStats = async (req, res) => {
 exports.computeOrder = computeOrder;
 exports.getAssigneeSituations = getAssigneeSituations;
 exports.getTaskAssigneeSituation = getTaskAssigneeSituation;
+exports.DUE_WINDOW_MS = DUE_WINDOW_MS;

@@ -135,6 +135,11 @@ const createUser = async (req, res) => {
       delete userData.timezone;
     }
 
+    /*lang est déjà extrait du body en haut de la fonction, mais il était retiré de userData. 
+    Cette ligne le remet dans userData, avec fr pour toute valeur autre que en. 
+    Elle s'applique aussi à l'inscription par invitation, qui passe par la même fonction.*/
+    userData.lang = lang === 'en' ? 'en' : 'fr';
+
     const user = new User(userData);
     const registeredUser = await User.register(user, password);//register->passport-locale-monggose(hash+salt)
 

@@ -15,6 +15,7 @@ const invitation = {
   })
 };
 
+//email de réinitialisation du mot de passe
 const forgotPassword = {
   fr: {
     subject: 'Réinitialisation de votre mot de passe',
@@ -34,4 +35,28 @@ const forgotPassword = {
   }
 };
 
-module.exports = { invitation, forgotPassword };
+//email de rappel pour les tâches arrivant à échéance dans les prochaines 24h
+const dueReminder = {
+  fr: {
+    subject: (count) => count === 1 ? 'Une tâche arrive à échéance' : `${count} tâches arrivent à échéance`,
+    greeting: (firstname) => `Bonjour ${firstname},`,
+    intro: (count) => count === 1
+      ? 'La tâche suivante arrive à échéance dans les prochaines 24 heures :'
+      : 'Les tâches suivantes arrivent à échéance dans les prochaines 24 heures :',
+    project: 'Projet',
+    dueAt: 'Échéance',
+    button: 'Ouvrir FlowTask'
+  },
+  en: {
+    subject: (count) => count === 1 ? 'A task is due soon' : `${count} tasks are due soon`,
+    greeting: (firstname) => `Hello ${firstname},`,
+    intro: (count) => count === 1
+      ? 'The following task is due within the next 24 hours:'
+      : 'The following tasks are due within the next 24 hours:',
+    project: 'Project',
+    dueAt: 'Due',
+    button: 'Open FlowTask'
+  }
+};
+
+module.exports = { invitation, forgotPassword, dueReminder  };

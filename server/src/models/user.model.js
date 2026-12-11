@@ -17,15 +17,20 @@ const userSchema = new mongoose.Schema({
   password: { type: String },
   resetPasswordToken: { type: String, default: null },
   resetPasswordExpires: { type: Date, default: null },
-  avatar:{ type: String},
+  avatar: { type: String },
   timezone: {
-  type: String,
-  default: 'Europe/Paris',
-  validate: {
-    validator: (value) => IANAZone.isValidZone(value), // refuse un nom inventé, Mongoose lance une erreur de type ValidationError
-    message: 'Fuseau horaire invalide.'
-  }
-},
+    type: String,
+    default: 'Europe/Paris',
+    validate: {
+      validator: (value) => IANAZone.isValidZone(value), // refuse un nom inventé, Mongoose lance une erreur de type ValidationError
+      message: 'Fuseau horaire invalide.'
+    }
+  },
+  lang: {
+    type: String,
+    enum: ['fr', 'en'],
+    default: 'fr'
+  },
 }, { timestamps: true });
 
 

@@ -12,6 +12,7 @@ const User = require('./models/user.model');
 const path = require('path');
 const agenda = require('./agenda');
 const { scheduleRecurrenceJob } = require('./jobs/recurrence.job');
+const { scheduleDueReminderJob } = require('./jobs/dueReminder.job');
 const multer = require('multer'); // AJOUT : pour reconnaître les erreurs de multer (taille, etc.)
 const { MongoStore } = require('connect-mongo'); // Stocke les sessions dans MongoDB
 
@@ -62,6 +63,9 @@ mongoose.connect(process.env.MONGODB_URI)
   .catch((err) => console.log("Echec de connexion à MongoDB", err));
 // Démarrage du scheduler (tâches récurrentes)
 agenda.start()
+  .then(() => {
+    console.log("Job démarré"); 
+    return scheduleDueReminderJob()}) // Planifie la répétition toutes les heures
   .then(() => {
     console.log("Agenda démarré");
     return scheduleRecurrenceJob(); // Planifie la répétition toutes les minutes
