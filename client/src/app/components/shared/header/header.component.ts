@@ -31,16 +31,18 @@ export class HeaderComponent {
   targetLang = computed(() => this.activeLang() === 'fr' ? 'en' : 'fr');
 
   // Au clic : on bascule vers l'autre langue
-  // Empêche deux enregistrements en même temps (double clic rapide)
+    // Empêche deux enregistrements en même temps (double clic rapide)
   private langSaving = false;
 
   async switchLang() {
-    // Un enregistrement est déjà en cours (l51) : on ignore ce clic
+    // Un enregistrement est déjà en cours : on ignore ce clic
     if (this.langSaving) return;
 
-    // Langue demandée par le clic (l'inverse de la langue active)
+    // Langue demandée par le clic : l'inverse de la langue active ('fr' ou 'en')
     const lang = this.targetLang();
-    // Utilisateur tel qu'il est AVANT le changement (null si personne n'est connecté)
+    // Langue affichée avant le clic, pour revenir en arrière si l'enregistrement échoue
+    const previousLang = this.transloco.getActiveLang();
+    // Utilisateur connecté (null si personne n'est connecté)
     const user = this.user();
 
     // L'écran change tout de suite, sans attendre le serveur
@@ -53,13 +55,11 @@ export class HeaderComponent {
     try {
       // Enregistre la langue sur le compte en base (PUT /users/:id avec { lang })
       await this.userService.updateUser(user._id, { lang });
-      // Met à jour l'utilisateur de l'appli (signal + sessionStorage) : copie de user avec la nouvelle langue
-      this.authService.setUser({ ...user, lang });
     } catch (err: any) {
       // Session expirée : l'intercepteur gère déjà le message et la redirection
       if (err?.status === 401) return;
-      // Le serveur a refusé : on remet l'ancienne langue à l'écran
-      this.transloco.setActiveLang(user.lang);
+      // Le serveur a refusé : on remet la langue d'avant le clic
+      this.transloco.setActiveLang(previousLang);
       // Message du serveur s'il existe, sinon erreur générique
       const key = err?.error?.message ?? 'errors.server.internal';
       this.notificationService.error(this.notificationService.translateError(key));

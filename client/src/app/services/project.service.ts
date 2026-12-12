@@ -1,8 +1,8 @@
 // src/app/services/project.service.ts
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, computed, linkedSignal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { firstValueFrom, of, catchError } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { Project, ProjectMember } from '../models/project.model';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';//pour savoir s'il y a un utilisateur connecté côté client
@@ -16,7 +16,22 @@ export class ProjectService {
   private apiUrl = `${environment.apiUrl}/api/projects`;
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
-  private activeProjectId = signal<string | null>(null);
+  //private activeProjectId = signal<string | null>(null);
+    // Identifiant (texte) de l'utilisateur connecté
+  private userId = computed(() => this.authService.currentUser()?._id);
+
+  // Projet consulté : repasse automatiquement à null quand l'identifiant de l'utilisateur change.
+  /* On aurait pu injecter le ProjectService dans le AuthService pour que ce dernier réinitialise le projet actif
+  activeProjectId.set(null) quand l'utilisateur change (connexion d'un autre compte, déconnexion).
+  Mais ça aurait créé une dépendance circulaire entre les deux services (ProjectService injecte déjà AuthService).
+  On choisi de faire un linkedSignal() qui repasse automatiquement à null quand l'identifiant de l'utilisateur change.
+  Pour contourner ce cercle, il aurait fallu injecter l'Injector dans AuthService et récupérer ProjectService
+  seulement au moment de la déconnexion : this.injector.get(ProjectService).resetActiveProject().
+  On a préféré linkedSignal() : le service se remet à zéro tout seul, sans que AuthService ait à connaître ProjectService. */
+  private activeProjectId = linkedSignal<string | undefined, string | null>({
+    source: this.userId,
+    computation: () => null
+  });
 
   // ─── LES 3 RESSOURCES INTERNES PRIVÉES ───────────────────────────────
 
