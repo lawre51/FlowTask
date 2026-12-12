@@ -17,6 +17,7 @@ import { UserService } from './user.service';
 import { Router } from '@angular/router';
 import { NotificationService } from './NotificationService';
 import { TranslocoService } from '@jsverse/transloco'; //pour le basculement auto dans la langue de l'user connecté.
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -45,10 +46,15 @@ export class AuthService {
   }
 
   //Appelé par sigin et signup composants
-  setUser(user: User) {
+  async setUser(user: User) {
     this.currentUser.set(user);
-    this.transloco.setActiveLang(user.lang); //on bascule dans la langue de l'user.
     sessionStorage.setItem('user', JSON.stringify(user));
+    // On bascule dans la langue de l'user.
+    this.transloco.setActiveLang(user.lang);
+    //setUser est appelé après la connexion ou l'inscription, donc on attend le chargement de la langue de l'user connecté.
+    try {
+      await firstValueFrom(this.transloco.load(user.lang));
+    } catch { }
   }
 
   clearUser() {
@@ -73,7 +79,7 @@ export class AuthService {
       // On récupère l'utilisateur côté serveur et on le met dans le signal.
       /***********************************************************************************/
       if (!current) {
-        this.setUser(serverUser);
+        await this.setUser(serverUser);
         if (showMessages) this.router.navigate(['/']);
         return;
       }
@@ -85,7 +91,7 @@ export class AuthService {
       /***********************************************************************************/
       if (current._id !== serverUser._id) {
         this.clearUser(); // vide les données de l'ancien utilisateur dans les services
-        this.setUser(serverUser);
+        await this.setUser(serverUser);
         if (showMessages) {
           // {{ name }} dans le JSON est remplacé par le prénom
           this.notificationService.success(

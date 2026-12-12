@@ -8,7 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/NotificationService';
 import { passwordComplexityValidator } from '../../Validators/signup.validator';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-signup-form',
@@ -46,8 +46,14 @@ export class SigninFormComponent implements OnInit {
 
     try {
       const response = await this.userService.signin({ email, password });
-      this.notificationService.success(this.transloco.translate('signin.messages.connected'));
-      this.authService.setUser(response);
+      await this.authService.setUser(response);
+      // setUser est appelé après la connexion, donc on attend le chargement de la langue de l'user connecté.
+      const message = await firstValueFrom(
+        //Ici la clé s'écrit messages.connected sans le préfixe signin. :
+        // c'est le troisième paramètre ('signin') qui indique le scope, et Transloco ajoute le préfixe tout seul.
+        this.transloco.selectTranslate('messages.connected', {}, 'signin')
+      );
+      this.notificationService.success(message);
       this.router.navigate(['/']);
     } catch (err: any) {
       // Le serveur envoie une clé (ex. 'errors.controllers.user.invalidCredentials')

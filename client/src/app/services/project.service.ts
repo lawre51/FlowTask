@@ -52,6 +52,7 @@ export class ProjectService {
     },
     stream: ({ params }) => {
       const id = params.id;
+      // Aucun projet sélectionné : pas de requête. Cas après un changement d'utilisateur, car activeProjectId repasse alors à null.
       if (!id || id === 'null' || id === 'undefined') return of(null);
       return this.http.get<Project>(`${this.apiUrl}/${id}`, { withCredentials: true })
     }
