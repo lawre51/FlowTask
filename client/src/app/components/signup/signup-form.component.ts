@@ -10,7 +10,7 @@ import { NotificationService } from '../../services/NotificationService';
 import { allowedImageTypeValidator, passwordComplexityValidator } from '../../Validators/signup.validator';
 import { environment } from '../../../environments/environment';
 import { TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
-
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-signup-form',
@@ -265,8 +265,12 @@ export class SignupFormComponent implements OnInit {
 
       try {
         const result = await this.userService.createUser(formData);
-        this.authService.setUser(result.user);
-        this.notificationService.success(this.transloco.translate('signup.messages.created'));
+        await this.authService.setUser(result.user);
+        // setUser est appelé après la création, donc on attend le chargement de la langue de l'user connecté.
+        const message = await firstValueFrom(
+          this.transloco.selectTranslate('messages.created', {}, 'signup')
+        );
+        this.notificationService.success(message);
         this.router.navigate(['/']);
       } catch (err: any) {
         //Prend le première erreur possible du validator ou {}
@@ -290,8 +294,12 @@ export class SignupFormComponent implements OnInit {
 
     try {
       const user = await this.userService.signin({ email, password });
-      this.authService.setUser(user);
-      this.notificationService.success(this.transloco.translate('signup.messages.connected'));
+      await this.authService.setUser(user);
+      // setUser est appelé après la connexion, donc on attend le chargement de la langue de l'user connecté.
+      const message = await firstValueFrom(
+        this.transloco.selectTranslate('messages.connected', {}, 'signup')
+      );
+      this.notificationService.success(message);
     } catch (err: any) {
       const key = err?.error?.message;
       this.notificationService.error(
