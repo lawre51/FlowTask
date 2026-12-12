@@ -63,13 +63,9 @@ mongoose.connect(process.env.MONGODB_URI)
   .catch((err) => console.log("Echec de connexion à MongoDB", err));
 // Démarrage du scheduler (tâches récurrentes)
 agenda.start()
-  .then(() => {
-    console.log("Job démarré"); 
-    return scheduleDueReminderJob()}) // Planifie la répétition toutes les heures
-  .then(() => {
-    console.log("Agenda démarré");
-    return scheduleRecurrenceJob(); // Planifie la répétition toutes les minutes
-  })
+// Planifie la répétition toutes les heures et la répétition toutes les minutes, le return est implicite.
+  .then(() => Promise.all([scheduleRecurrenceJob(), scheduleDueReminderJob()]))
+  .then(() => console.log("Agenda démarré"))
   .catch((err) => console.log("Echec démarrage Agenda", err));
 
 // Middlewares

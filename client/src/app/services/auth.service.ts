@@ -16,6 +16,7 @@ import { TaskService } from './task.service';
 import { UserService } from './user.service';
 import { Router } from '@angular/router';
 import { NotificationService } from './NotificationService';
+import { TranslocoService } from '@jsverse/transloco'; //pour le basculement auto dans la langue de l'user connecté.
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -24,6 +25,7 @@ export class AuthService {
   private userService = inject(UserService)
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   // Instant de la dernière vérification (évite de la répéter plusieurs fois de suite)
   // Sert à la synchro client serveur pour l'user en cours.
@@ -35,12 +37,17 @@ export class AuthService {
     this.taskService.resetOnLogout();// reset AVANT le nouveau user
     //On met en sessionStorage lors du refresh de la page
     const stored = sessionStorage.getItem('user');
-    if (stored) this.currentUser.set(JSON.parse(stored));
+    if (stored) {
+      const user: User = JSON.parse(stored);
+      this.currentUser.set(user);
+      this.transloco.setActiveLang(user.lang);
+    }
   }
 
   //Appelé par sigin et signup composants
   setUser(user: User) {
     this.currentUser.set(user);
+    this.transloco.setActiveLang(user.lang); //on bascule dans la langue de l'user.
     sessionStorage.setItem('user', JSON.stringify(user));
   }
 
@@ -54,20 +61,29 @@ export class AuthService {
   // Compare l'utilisateur de l'onglet avec celui que le serveur voit (cookie de session).
   // showMessages = false au démarrage : pas de message ni de redirection, les guards des routes s'en chargent.
   async syncWithServer(showMessages = true): Promise<void> {
+
+    //On note l'heure, pour ne pas revérifier plusieurs fois en moins de 3 s.
     this.lastSync = Date.now();
     try {
       const serverUser = await this.userService.getSessionUser();
       const current = this.currentUser();
 
+      /****************************Control 1**********************************************/
+      // Nouvel onglet sans utilisateur, mais le serveur a une session valide (connexion faite dans un autre onglet)
+      // On récupère l'utilisateur côté serveur et on le met dans le signal.
+      /***********************************************************************************/
       if (!current) {
-        // Onglet sans utilisateur, mais le serveur a une session valide (connexion faite dans un autre onglet)
         this.setUser(serverUser);
         if (showMessages) this.router.navigate(['/']);
         return;
       }
 
+      /****************************Control 2**********************************************/
+      /* Le compte a changé dans un autre onglet : on repart de zéro avec le bon utilisateur
+      Scénario : onglet A connecté en user1. Dans l'onglet B, connexion en user 2. En revenant sur A, le serveur dit « user2 ».
+      On vide les données d'user1 (clearUser), on installe user2, on affiche « session changée » et on va à l'accueil.
+      /***********************************************************************************/
       if (current._id !== serverUser._id) {
-        // Le compte a changé dans un autre onglet : on repart de zéro avec le bon utilisateur
         this.clearUser(); // vide les données de l'ancien utilisateur dans les services
         this.setUser(serverUser);
         if (showMessages) {
@@ -78,7 +94,12 @@ export class AuthService {
           this.router.navigate(['/']);
         }
       }
-      // Même utilisateur : rien à faire
+
+      /****************************Control 3**********************************************/
+      /* L'user est le même, mais la langue a changé dans un autre onglet ou F5 : on bascule dans la langue du serveur.
+      /***********************************************************************************/
+      this.transloco.setActiveLang(serverUser.lang);
+
     } catch (err: any) {
       // 401 : plus de session valide (expirée, supprimée, déconnexion dans un autre onglet, compte supprimé)
       if (err?.status === 401 && this.currentUser()) {
