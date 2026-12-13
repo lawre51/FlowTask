@@ -3,7 +3,6 @@ const Membership = require('../models/membership.model');
 const ProjectMember = require('../models/projectMember.model');
 const Project = require('../models/project.model');
 const User = require('../models/user.model');
-//const Task = require('../models/task.model');
 const mongoose = require('mongoose'); // nécessaire pour ouvrir la transaction
 
 // Liste des membres d'une organisation (accessible à tout membre actif)
@@ -83,17 +82,6 @@ const revokeMember = async (req, res) => {
         });
       }
     }
-
-    /********************Suppression en cascade des tâches assignées ou tâches propre************************ */
-    //Recherche des projectmembers via l'userId à révoquer et enfin les projets
-    /*const memberProjects = await ProjectMember.find({ userId: target.userId }, 'projectId');
-    const memberProjects_projetId = memberProjects.map(mp => mp.projectId.toString());
-    const projectResult = await Project.find({ _id: { $in: memberProjects_projetId } });
-    const taskToDelete = await Task.deleteMany({ project: { $in: projectResult }, assigned: target.userId });
-    const orgProjectIds = await Project.find({ orgId: req.params.orgId }).distinct('_id');
-    await Task.deleteMany({ project: { $in: orgProjectIds }, assigned: target.userId });
-    await Membership.findByIdAndDelete(target._id);
-    await deleteRelationProjectMember(target.userId, req.params.orgId);*/
 
     // Les tâches ne sont plus supprimées : celles du membre révoqué deviennent orphelines et le manager les gère dans sa vue dédiée.
     // Membership et ProjectMember sont supprimés dans une transaction : tout ou rien.

@@ -9,7 +9,7 @@
     </p>
     <div class="hero-buttons">
       @if (!user()) {
-      <a href="#inscription" class="btn btn-primary">
+      <a routerLink="users/signup" class="btn btn-primary">
         {{'home.hero.button' | transloco }}
       </a>
       } @else {
@@ -48,30 +48,31 @@
 <section class="section-content">
   <!-- Fonctionnalités -->
   <h3>{{ 'home.features.title' | transloco }}</h3>
+  <hr>
   <div class="about-grid">
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
-      <img id="kanban" ngSrc="images/kanban.jpg" alt="{{'home.features.kanban.imageAlt' | transloco}}" width="200"
+      <img id="kanban" ngSrc="images/kanban.jpg" style="filter: grayscale(50%); width:45px; height:45px " alt="{{'home.features.kanban.imageAlt' | transloco}}" width="200"
         height="200" priority>
       <h3>{{ 'home.features.kanban.title' | transloco }}</h3>
       <p>{{ 'home.features.kanban.text' | transloco }}</p>
     </article>
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-calendar-days"></i></span>-->
-      <img id="planning" ngSrc="images/planning.png" alt="{{'home.features.planning.imageAlt' | transloco}}" width="200"
+      <img id="planning" ngSrc="images/planning.png" style="filter: grayscale(50%);; width:35px; height:35px" alt="{{'home.features.planning.imageAlt' | transloco}}" width="200"
         height="200" priority>
       <h3>{{ 'home.features.planning.title' | transloco }}</h3>
       <p>{{ 'home.features.planning.text' | transloco }}</p>
     </article>
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-people-group"></i></span>-->
-      <img id="collaborate" ngSrc="images/collaborate.webp" alt="{{'home.features.collaboration.imageAlt' | transloco}}"
+      <img id="collaborate" ngSrc="images/collaborateurs.jpg" style="filter: grayscale(50%);; width:40px; height:40px" alt="{{'home.features.collaboration.imageAlt' | transloco}}"
         width="200" height="200" priority>
       <h3>{{ 'home.features.collaboration.title' | transloco }}</h3>
       <p>{{ 'home.features.collaboration.text' | transloco }}</p>
     </article>
     <article class="about-card">
-      <span class="about-icon"><i class="fa-solid fa-building"></i></span>
+      <span ><img src="images/organisation management.webp" style="filter: grayscale(70%); width:35px; height:35px;"></span>
       <h3>{{ 'home.features.organizations.title' | transloco }}</h3>
       <p>{{ 'home.features.organizations.text' | transloco }}</p>
     </article>
@@ -84,37 +85,38 @@
 
   <!-- Intérêt -->
   <h3>{{ 'home.why.title' | transloco }}</h3>
+  <hr>
   <div class="about-grid">
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
-      <span class="why-badge">{{ 'home.why.security.badge' | transloco }}</span>
+      <span class="why-badge"><img src="/icones/Sécurité.png" style="width:40px; height:40px; filter: grayscale(50%);">{{ 'home.why.security.badge' | transloco }}</span>
       <h3>{{ 'home.why.security.title' | transloco }}</h3>
       <p>{{ 'home.why.security.text' | transloco }}</p>
     </article>
 
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
-      <span class="why-badge">{{ 'home.why.realtime.badge' | transloco }}</span>
+      <span class="why-badge"><img src="/icones/Synchronisation.png" style="width:40px; height:40px; filter: grayscale(50%)">{{ 'home.why.realtime.badge' | transloco }}</span>
       <h3>{{ 'home.why.realtime.title' | transloco }}</h3>
       <p>{{ 'home.why.realtime.text' | transloco }}</p>
     </article>
 
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
-      <span class="why-badge">{{ 'home.why.traceability.badge' | transloco }}</span>
+      <span class="why-badge"><img src="/icones/Traçabilité.png" style="width:40px; height:40px; filter: grayscale(50%)">{{ 'home.why.traceability.badge' | transloco }}</span>
       <h3>{{ 'home.why.traceability.title' | transloco }}</h3>
       <p>{{ 'home.why.traceability.text' | transloco }}</p>
     </article>
 
     <article class="about-card">
       <!--<span class="about-icon"><i class="fa-solid fa-table-columns"></i></span>-->
-      <span class="why-badge">{{ 'home.why.flexibility.badge' | transloco }}</span>
+      <span class="why-badge"><img src="/icones/Flexibilité.png" style="width:40px; height:40px; filter: grayscale(50%)">{{ 'home.why.flexibility.badge' | transloco }}</span>
       <h3>{{ 'home.why.flexibility.title' | transloco }}</h3>
       <p>{{ 'home.why.flexibility.text' | transloco }}</p>
     </article>
   </div>
 
-  <hr>
+
   <section class="faq-banner-section ">
     <div class="faq-container">
       <div class="faq-content">
@@ -139,7 +141,7 @@
       </div>
     </div>
   </section>
-  <hr>
+
 
     <div class="contact">
       <div class="header">
@@ -151,7 +153,7 @@
           <span class="contact-label section-badge">
             {{ 'home.contact.label' | transloco }}
           </span>
-          <img src="/avatar/Cyril.jpg" alt="Admin">
+          <img src="/avatar/Cyril.jpg" class="img-contact" alt="Admin">
           <span class="name">Cyril BEAUDRON</span>
           <span class="function">Développeur Web</span>
         </div>

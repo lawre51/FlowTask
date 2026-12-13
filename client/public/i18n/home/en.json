@@ -20,7 +20,7 @@
     "text": "To offer a flexible tool that adapts to the way you work, rather than the other way around. Whether you manage a personal project, a team or several organizations at once, FlowTask gives you a clear view of what is moving forward and what is left to do."
   },
   "features": {
-    "title": "What you can do",
+    "title": "WHAT YOU CAN DO",
     "kanban": {
       "title": "Track your tasks with the Kanban",
       "text": "Plan, assign and move your tasks from one column to another.",
@@ -42,7 +42,7 @@
     },
     "traceability": {
       "title": "Keep track of your work",
-      "text": "When a collaborator leaves an organization, their projects remain accessible and can be taken over."
+      "text": "You cannot be dismissed, provided that you have created your own projects within the organization."
     }
   },
   "tech": {
@@ -53,11 +53,11 @@
     "text": "FlowTask is designed and developed by"
   },
   "why": {
-    "title": "Why choose FLOWTASK?",
+    "title": "WHY CHOOSE FLOWTASK?",
     "security": {
       "badge": "Security",
       "title": "Absolute security for your business data and improved performance",
-      "text": "Atomic transactions: you can be sure your actions are saved even if the network fails."
+      "text": "Atomic transactions: you can be sure that your actions are fully accounted for, even in the event of a network failure."
     },
     "realtime": {
       "badge": "Synchronization in real time",
@@ -67,12 +67,12 @@
     "traceability": {
       "badge": "Traceability",
       "title": "Traceability of your projects",
-      "text": "Even if your collaborators leave your organization, their work stays intact. With the transfer of rights, you can take over their activity."
+      "text": "If your collaborators are removed, their work on shared projects remains intact. By reassigning the rights to their assigned tasks, you can take over their activity."
     },
     "flexibility": {
       "badge": "Flexibility",
       "title": "FLOWTASK, a modern tool for teamwork or solo work",
-      "text": "Designed to be flexible and adapt to your choices."
+      "text": "Designed to be flexible and adapt to your choices, whatever your needs or activity."
     }
   },
   "faq": {

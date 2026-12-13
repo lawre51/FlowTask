@@ -20,7 +20,7 @@
     "text": "FlowTask réunit au même endroit vos organisations, vos projets, vos tâches et vos échanges avec vos collaborateurs. Un outil souple, qui s'adapte à vos besoins. Que vous gériez un projet personnel, une équipe ou plusieurs organisations en parallèle, FlowTask vous donne une vue claire de ce qui avance et de ce qui reste à faire."
   },
   "features": {
-    "title": "Ce que vous pouvez faire",
+    "title": "CE QUE VOUS POUVEZ FAIRE",
     "kanban": {
       "title": "Suivre vos tâches avec le Kanban",
       "text": "Programmez, assignez et déplacez vos tâches d'une colonne à l'autre facilement.",
@@ -42,7 +42,7 @@
     },
     "traceability": {
       "title": "Garder la trace de votre travail",
-      "text": "Lorsqu'un collaborateur quitte une organisation, ses projets restent accessibles et peuvent être repris."
+      "text": "Vous ne pouvez être révoqué, tant que vous avez crée vos projets propres au sein de l'organisation"
     }
   },
   "tech": {
@@ -53,11 +53,11 @@
     "text": "FlowTask est conçu et développé par"
   },
   "why": {
-    "title": "Pourquoi choisir FLOWTASK ?",
+    "title": "POURQUOI CHOISIR FLOWTASK ?",
     "security": {
       "badge": "Sécurité",
       "title": "Une sécurité absolue pour vos données métiers et une performance accrue",
-      "text": "Transactions atomiques, vous êtes sûr que vos actions soient prises en compte même en cas de défaillance réseau."
+      "text": "Transactions atomiques, vous êtes sûr que vos actions soient prises en compte intégralement même en cas de défaillance réseau."
     },
     "realtime": {
       "badge": "Synchronisation en temps réel",
@@ -67,12 +67,12 @@
     "traceability": {
       "badge": "Traçabilité",
       "title": "Traçabilité de vos projets",
-      "text": "Même si vos collaborateurs quittent votre organisation, son travail reste intact. Avec la rétrocession des droits, vous pouvez reprendre son activité."
+      "text": "Si vos collaborateurs sont révoqués, leur travail dans les projets partagés reste intact. Avec la rétrocession des droits des tâches assignées, vous pouvez reprendre son activité."
     },
     "flexibility": {
       "badge": "Flexibilité",
       "title": "FLOWTASK, un outil moderne pour le travail en équipe ou en solo",
-      "text": "Pensé pour être flexible et s'adapter à vos choix."
+      "text": "Pensé pour être flexible et s'adapter à vos choix quelque soit vos besoins ou votre activité."
     }
   },
   "faq": {

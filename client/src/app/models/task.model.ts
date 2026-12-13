@@ -27,7 +27,6 @@ export type TaskType =
 // Reflète le populate('assigned', 'firstName lastName email') du back :
 // jamais un id brut une fois la tâche renvoyée par l'API.
 export interface TaskUserRef {
-  //userId: string;
   _id: string;
   firstname: string;
   lastname: string;

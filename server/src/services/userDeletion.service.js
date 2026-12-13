@@ -131,7 +131,6 @@ async function deleteUserAccount(userId) {
         await User.updateOne({ _id: userId }, { $set: { isDeleted: true, avatar: 'avatar/default-avatar.jpg' } }).session(session);
         // Les tâches du compte supprimé ne sont plus effacées : elles deviennent orphelines
         // (assigné supprimé) et le manager les gère dans sa vue dédiée.
-        //await Task.deleteMany({ assigned: userId }).session(session);
         await Membership.deleteMany({ userId }).session(session);
         await ProjectMember.deleteMany({ userId }).session(session);
 

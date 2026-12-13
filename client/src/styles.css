@@ -9,13 +9,15 @@
 @import './app/styles/badge.css';
 
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden; /* ← CRUCIAL : empêche le scroll horizontal */
+  overflow-x: hidden;
+  /* ← CRUCIAL : empêche le scroll horizontal */
 }
 
-body{
+body {
   position: relative;
   min-height: 100vh;
   margin: 0;
@@ -26,17 +28,18 @@ body::before {
   content: '';
   position: fixed;
   inset: 0;
-  background-image: url('/Fond/body.jpg');
+  background-image: url('/Fond/fond-vagues-clair.png');
   background-size: cover;
   background-position: center;
-  opacity: 0.1;
+  opacity: 0.2;
   z-index: -1;
-  pointer-events: none; /* Évite les interactions fantômes avec le fond */
+  pointer-events: none;
+  /* Évite les interactions fantômes avec le fond */
   max-width: 1600px;
   margin: 0 auto;
 }
 
-/*Snackbar*/
+/*Snackbar - NotificationService*/
 .snackbar-success {
   background-color: #2e7d32 !important;
   color: white !important;
@@ -47,30 +50,51 @@ body::before {
   color: white !important;
 }
 
-.go_back{
+.go_back {
   display: flex;
   justify-content: center;
   margin-top: 10px;
 }
 
-.go_home{
+.go_home {
   text-decoration: none;
   color: darkorchid;
+}
+
+hr{
+  width: 20%;
+  color: #999;
+  opacity: 0.2;
 }
 
 /* Permet d'animer la progression de l'anneau (variable --p, en pourcentage de 0 à 100) */
 @property --p {
   syntax: '<number>';
-  inherits: true;      /* true : le pseudo-élément de l'anneau doit hériter de la valeur animée */
+  inherits: true;
+  /* true : le pseudo-élément de l'anneau doit hériter de la valeur animée */
   initial-value: 0;
 }
 
 /*******************************************************/
-@media screen and (max-width: 768px){
-    .fa-plus{
+@media screen and (max-width: 768px) {
+  body::before {
+    background-image: url('/Fond/fond-vagues-clair.png');
+    background-size: cover;
+    background-position: center; ;
+    opacity: 0.6;
+  }
+
+  .fa-plus {
     display: none;
   }
 }
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

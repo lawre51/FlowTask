@@ -13,7 +13,7 @@
   box-sizing: border-box;
   margin: 0 auto;
   min-height: 40vh;
-  padding: 70px 7%;
+  padding: 40px 7%;
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
   align-items: center;
@@ -46,7 +46,7 @@
   background: linear-gradient(100deg, #a78bfa, #7048ff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-   font-size: clamp(42px, 5vw, 76px);
+  font-size: clamp(42px, 5vw, 76px);
   line-height: 1.08;
   letter-spacing: -3px;
   font-weight: 800;
@@ -81,7 +81,6 @@
 
 .btn-secondary {
   border: 1px solid #454258;
-  background: rgba(255, 255, 255, .02);
 }
 
 .btn:hover {
@@ -201,18 +200,21 @@
   align-items: center;
   justify-content: top;
   max-width: 1200px;
-   width: 100%;
+  width: 100%;
   margin: 0 auto;
   flex: 1;
-  padding: 24px;
+  padding: 24px 0;
+  box-sizing: border-box;
 }
 
 .section-content h3 {
-  font-size: clamp(18px, 3.5vw, 30px);
+  font-size: clamp(18px, 3.5vw, 20px);
+  font-family: 'Geist', sans-serif;
+  font-weight: 900;
   color: #555;
   margin: 4vh 0;
+  margin-bottom: 0;
   letter-spacing: 2px;
-
 }
 
 /* Cartes de fonctionnalités */
@@ -232,24 +234,23 @@
   display: flex;
   flex-direction: column;
   align-items: left;
-  justify-content: center;
+  justify-content: top;
   background: #fff;
   border: 1px solid #e0e0e0;
   border-radius: 12px;
-  padding: 20px;
+  padding: 20px 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   border: 1px solid rgba(145, 110, 255, 0.25);
   border-radius: 16px;
-
   box-shadow:
     0 0 20px rgba(96, 56, 237, 0.12),
     0 8px 30px rgba(0, 0, 0, 0.2);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .about-card:hover {
   border-color: rgba(145, 110, 255, 0.6);
-
+  transform: scale(1.05);
   box-shadow:
     0 0 12px rgba(96, 56, 237, 0.2),
     0 0 30px rgba(96, 56, 237, 0.15),
@@ -273,7 +274,6 @@
   font-size: 1.05rem;
   line-height: 1.4;
   margin: 0 0 6px;
-  color: #2b2f36;
   color: rgb(63, 95, 120);
 }
 
@@ -460,9 +460,14 @@ button:hover {
   max-width: 520px;
 }
 
+.faq-banner-section .faq-content p {
+  color: #666;
+}
+
+
 /*****************Contact********************************/
 
-.contact{
+.contact {
   display: flex;
   flex-direction: row;
   justify-content: center;
@@ -471,26 +476,74 @@ button:hover {
   gap: 0;
   background-color: white;
   height: 340px;
+
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(145, 110, 255, 0.25), 0 8px 30px rgba(96, 56, 237, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.contact .header{
+.contact:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px rgba(145, 110, 255, 0.45), 0 14px 40px rgba(96, 56, 237, 0.25);
+}
+
+.contact .header {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 20px;
   padding: 0;
-  font-size: clamp(0.8rem, 5vw, 2rem);
-  color: white;
-  background-color: rgb(43,72,95);
-  height:340px;
+  background: url('/Fond/fond-contact.png') center / cover no-repeat;
+  height: 340px;
   width: 400px;
   clip-path: polygon(0 0, 100% 0, 75% 100%, 0% 100%)
 }
 
+.contact .header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(196, 181, 255, 0.95), rgba(196, 181, 255, 0.25));
+  clip-path: polygon(99.2% 0, 100% 0, 75% 100%, 74.2% 100%);
+}
 
+.contact .header span {
+  font-family: 'Geist', sans-serif;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  font-size: clamp(1.2rem, 4vw, 2.4rem);
+  color: white
+}
 
-.content{
+.contact .header button {
+  padding: 14px 32px;
+  border: none;
+  border-radius: 50px;
+  background: #ffffff;
+  color: #4b2fd0;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.25);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.contact .header button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px rgba(255, 255, 255, 0.4);
+}
+
+.contact .header button:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 3px;
+}
+
+.content {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -501,57 +554,94 @@ button:hover {
   height: 300px;
 }
 
-.content, .itemOne{
+.content,
+.itemOne {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.item-One{
+.item-One {
   position: relative;
 }
 
-.section-badge{
+.section-badge {
   position: relative;
   top: -20px;
   font-size: clamp(0.4rem, 1vw, 0.8rem);
 }
 
-
-.content img{
-  width: 120px;
-  height: 120px;
-  border-radius: 50% ;
+.content img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
   object-fit: cover;
   object-position: center;
-  margin-bottom: 5px;
+  margin-bottom: 12px;
+  margin-top: -20px;
+  box-sizing: border-box;
+  border: 3px solid #8057ff;
+  box-shadow: 0 8px 20px rgba(96, 56, 237, 0.25);
 }
 
 .content .name {
   font-size: clamp(0.9rem, 4vw, 1.4rem);
   font-weight: bold;
-  color:rgb(63, 95, 120);
+  color: rgb(63, 95, 120);
+  font-family: 'Geist', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
-.content .function{
+.content .function {
   color: grey;
   font-size: clamp(0.8rem, 4vw, 1rem);
 }
 
-.info-item-icon{
-  margin-right: 5px;
+.info-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
 }
 
-.info-item, .info-item a , .locality span {
+.info-item,
+.info-item a,
+.locality span {
   text-decoration: none;
   color: grey;
-  font-size: clamp(0.6rem, 2vw, 1rem);
+  font-size: clamp(0.7rem, 2vw, 1rem);
+}
+
+.itemTwo {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+}
+
+.info-item,
+.locality {
+  display: flex;
+  align-items: center;
+}
+
+.info-item a {
+  color: rgb(63, 95, 120);
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.info-item a:hover {
+  color: #6038ed;
 }
 
 /*************************************************************/
 .why-badge {
-  display: inline-block;
+  display: flex;
+  gap: 8px;
+  align-items: top;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -559,9 +649,7 @@ button:hover {
   color: #555;
   opacity: 0.5;
   padding: 0.25rem 0.75rem;
-  margin-bottom: 1rem;
-  border: 1px solid rgba(124,124,124, 0.45);
-  border-radius: 16px;
+  margin-bottom: 0;
 
 
 }
@@ -589,19 +677,21 @@ button:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  background-color: #0f172a;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #0f172a;
   font-weight: 500;
   font-size: 0.95rem;
   padding: 0.875rem 1.5rem;
-  border-radius: 0.5rem;
+  border-radius: 50px;
   text-decoration: none;
   transition: background-color 0.2s ease, transform 0.1s ease;
-  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.1);
+  border: 1px solid black;
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.3);
 }
 
 .faq-banner-section .faq-btn:hover {
   background-color: #1e293b;
+  color: #ffffff;
 }
 
 .faq-banner-section .faq-btn:active {
@@ -625,7 +715,7 @@ button:hover {
 @media screen and (max-width: 992px) {
   .hero {
     grid-template-columns: 1fr;
-    padding: 75px 7%;
+    padding: 40px 7%;
     gap: 40px;
   }
 
@@ -759,7 +849,7 @@ button:hover {
 @media screen and (max-width: 576px) {
 
   .hero {
-    padding: 65px 6%;
+    padding: 30px 6%;
   }
 
   .hero h1 {
@@ -773,6 +863,7 @@ button:hover {
     font-weight: 800 !important;
     display: inline-block;
     line-height: 1.15;
+    margin-top: 0;
   }
 
 
@@ -839,9 +930,16 @@ button:hover {
     font-size: 0.6rem !important;
   }
 
-  .contact{
+  .contact {
     width: 100%;
+    height: 80vw;
+  }
+
+  .contact .header {
+    width: 240px;
+  }
+
+  .content{
+    width: 120px;
   }
 }
-
-

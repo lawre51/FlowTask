@@ -115,7 +115,6 @@ export class TaskCreateModalComponent implements OnInit {
         dueAt: this.toLocalInput(task.dueAt),
         duration: task.duration ?? null,
         notes: task.notes ?? '',
-        //assigned: task.assigned[0]?.userId ?? '',
         assigned: task.assigned[0]?._id ?? '',
         isRecurring: !!task.recurrence,
         recurrenceFrequency: task.recurrence?.frequency ?? 'monthly',
