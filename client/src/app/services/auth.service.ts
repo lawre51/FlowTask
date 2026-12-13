@@ -47,6 +47,13 @@ export class AuthService {
 
   //Appelé par sigin et signup composants
   async setUser(user: User) {
+
+    //Si un autre user est déjà connecté dans l'onglet, on le déconnecte avant de mettre le nouveau user.Cas du retour en arrière.
+    const previous = this.currentUser();
+    if (previous && previous._id !== user._id) {
+      this.clearUser();
+    }
+
     this.currentUser.set(user);
     sessionStorage.setItem('user', JSON.stringify(user));
     // On bascule dans la langue de l'user.

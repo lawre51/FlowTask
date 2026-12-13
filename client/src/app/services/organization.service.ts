@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, computed, linkedSignal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, of, catchError } from 'rxjs';
@@ -16,7 +16,13 @@ export class OrganizationService {
 
   // ─── FILTRES DE RECHERCHE PRIVÉS (SIGNALS) ───────────────────────────
   private triggerMine = signal<number>(0);
-  private activeOrgId = signal<string | null>(null);
+
+  private userId = computed(() => this.authService.currentUser()?._id);//Surveille le changement d'user.
+  //Si l'user a été déconnecté, on ne peut plus récupérer ses organisations. Donc on met activeOrgId à null.
+  private activeOrgId = linkedSignal<string | undefined, string | null>({
+    source: this.userId,
+    computation: () => null
+  });
 
   // ─── LES 2 RESSOURCES INTERNES PRIVÉES ───────────────────────────────
 
@@ -26,10 +32,11 @@ export class OrganizationService {
       trigger: this.triggerMine(),
       user: this.authService.currentUser() // Écoute la présence d'un user (cas d'une déconnexion)
     }),
-    stream: ({params}) => {
+    stream: ({ params }) => {
       // Si pas d'utilisateur connecté (déconnexion), on vide la liste immédiatement
       if (!params.user) return of([] as Organization[]);
-      return this.http.get<Organization[]>(`${this.apiUrl}/mine`, { withCredentials: true })}
+      return this.http.get<Organization[]>(`${this.apiUrl}/mine`, { withCredentials: true })
+    }
   });
 
   // [2] Les membres de l'organisation actuellement sélectionnée
