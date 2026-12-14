@@ -22,12 +22,20 @@
   min-width: 135px;
   box-sizing: border-box;
   background-color: white;
+  box-shadow:
+    0 0 20px rgba(96, 56, 237, 0.12),
+    0 8px 30px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 18px;
 }
 
-.card:hover{
-    transform: scale(1.05);
-    box-shadow: 4px 4px 8px rgb(1, 87, 38);
-    transition: 0.2s ease-in;
+.card:hover {
+  border-color: rgba(145, 110, 255, 0.6);
+  transform: scale(1.05);
+  box-shadow:
+    0 0 12px rgba(96, 56, 237, 0.2),
+    0 0 30px rgba(96, 56, 237, 0.15),
+    0 8px 30px rgba(0, 0, 0, 0.25);
 }
 
 .card p {

@@ -58,7 +58,7 @@
     "kanban": {
       "subtitle": "KANBAN",
       "title": "Follow the status of my tasks",
-      "content": "You can assign tasks to your collaborators, track their progress and manage your tasks with ease."
+      "content": "You can assign tasks to your collaborators, track their progress and manage your tasks with ease. You can also schedule tasks according to your needs. An email will be sent to you when the deadline is within 24 hours."
     },
     "messageForm": {
       "subtitle": "Message",

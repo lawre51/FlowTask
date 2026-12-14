@@ -1,22 +1,5 @@
 /******************Les formulaires*****************/
 
-.container-main {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-  justify-content: top;
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 8px;
-  box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.1);
-  height: auto;
-  padding: 0 20px;
-  padding-bottom: 20px;
-  margin-bottom: 40px;
-  /*backdrop-filter: blur(4px);
-  /*background-color: #426E86;*/
-}
-
 form {
   display: flex;
   flex-direction: column;
@@ -25,7 +8,6 @@ form {
   justify-content: center;
   padding: 10px;
   width: 100%;
-  /*background-color: #594D46;*/
 }
 
 /*Label & input*/

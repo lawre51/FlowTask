@@ -18,11 +18,7 @@
 .newOrg{
   display: flex;
   justify-content: center;
-  margin-bottom: 10px;
-}
-
-.card{
-  padding: 0px;
+  margin: 20px 0;
 }
 
 .cards{

@@ -13,6 +13,13 @@
   padding: 20px;
 }
 
+.newProject{
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+/******************************Cards**************************/
 .btn-group{
   display: flex;
   justify-content: center;
@@ -29,31 +36,20 @@
   cursor: pointer;
 }
 
-.btn-group a:hover{
+.btn-group a:hover {
   background-color: var(--steal-blue);
   color: white;
 }
 
-.btn-load{
+.btn-group .btn-load{
   color: var(--steal-blue) !important;
 }
 
-.btn-load:hover{
+.btn-group .btn-load:hover{
   color: white !important;
   background-color: var(--steal-blue) !important;
 }
 
-.italic{
-  font-style: italic;
-}
-
-.newProject{
-  display: flex;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-/*Sur la card */
 .notification{
   display: flex;
   gap: 5px;
@@ -78,6 +74,19 @@
   background-color: #ff9900;
 }
 
+.btn-group{
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.font_style{
+  font-size: 0.6rem;
+}
+
+.italic{
+  font-style: italic;
+}
 /* Barre de progression circulaire */
 /* ===== Anneau de progression ===== */
 .progress-ring-wrap {
@@ -132,16 +141,6 @@
 .progress-ring-label strong { color: var(--blue-hard); }
 
 /************************************************************/
-.btn-group{
-  display: flex;
-  gap: 10px;
-  margin-top: 5px;
-}
-
-.font_style{
-  font-size: 0.6rem;
-}
-
 
 
 
@@ -161,7 +160,6 @@
   .card{
     height: auto;
   }
-
 
  }
 

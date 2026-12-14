@@ -44,6 +44,7 @@
   </div>
 </section>
 
+
 <div class="newProject">
   <button class="btn summary-action" (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
     <i class="fa-solid fa-plus"></i> {{ 'projectList.actions.create' | transloco }}
@@ -90,7 +91,6 @@
           }
         </span>
       </div>
-
 
 
       <p><strong>{{ project.name }}</strong></p>

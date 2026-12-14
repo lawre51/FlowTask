@@ -58,7 +58,7 @@
     "kanban": {
       "subtitle": "KANBAN",
       "title": "Suivi du statut de mes tâches",
-      "content": "Vous pouvez assigner des tâches à vos collaborateurs, suivre leur avancement et gérer vos tâches en toute simplicité."
+      "content": "Vous pouvez assigner des tâches à vos collaborateurs, suivre leur avancement et gérer vos tâches en toute simplicité. Vous pouvez également plannifier des tâches selon vos besoins. Un mail vous sera adressé lorsque l'échéance arrive dans les 24 Heures"
     },
     "messageForm": {
       "subtitle": "Message",

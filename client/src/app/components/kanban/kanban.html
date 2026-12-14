@@ -170,66 +170,69 @@
     <span>{{ 'kanban.hint.touch' | transloco }}</span>
   </div>
 
+
   <div class="container-kanban">
     <div cdkDropList id="to do" [cdkDropListData]="toDoTasks()" (cdkDropListDropped)="drop($event)" class="drop-list">
 
       <div class="list-header">
         <h3>{{ 'kanban.columns.todo' | transloco }}</h3>
       </div>
-      @for (task of toDoTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-yellow" [attr.data-status]="task.status"
-        [attr.data-priority]="task.priority"
-        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
-        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
-        (click)="editItem(task)">
-        @if(task.recurrence ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+      <div class="card-list">
+        @for (task of toDoTasks(); track task._id) {
+        <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-yellow" [attr.data-status]="task.status"
+          [attr.data-priority]="task.priority"
+          [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+          [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
+          (click)="editItem(task)">
+          @if(task.recurrence ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.planned' | transloco }}</span>
+          </div>
+          }
+
+          @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+          </div>
+          }
+
+          @if( tasksFinishIds().has(task._id) ){
+          <div class="task-recurrence-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
+          </div>
+          }
+
+          @if (isOverdue(task)) {
+          <div class="task-recurrence-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.overdue' | transloco }}</span>
+          </div>
+          }
+
+          <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+            date:('common.dateFormat'
+            | transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+          </div>
+          <div class="task-group-badge">
+            <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+            <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+          </div>
         </div>
         }
-
-        @if( task.recurrenceParentId ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
-        </div>
-        }
-
-        @if( tasksFinishIds().has(task._id) ){
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
-        </div>
-        }
-
-        @if (isOverdue(task)) {
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.overdue' | transloco }}</span>
-        </div>
-        }
-
-        <p class="task-title">{{ task.name.toUpperCase() }}</p>
-        {{ task.notes }}
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
-          date:('common.dateFormat'
-          | transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
-        </div>
-        <div class="task-group-badge">
-          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
-          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
-        </div>
       </div>
-      }
       <button class="add-button" (click)="addItem()">+</button>
     </div> <!-- Fin de la liste "A FAIRE" -->
 
@@ -239,61 +242,63 @@
       <div class="list-header">
         <h3>{{ 'kanban.columns.inProgress' | transloco }}</h3>
       </div>
-      @for (task of inProgressTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-orange" [attr.data-status]="task.status"
-        [attr.data-priority]="task.priority"
-        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
-        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt) ? 'true' : 'false'"
-        (click)="editItem(task)">
-        @if(task.recurrence ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+      <div class="card-list">
+        @for (task of inProgressTasks(); track task._id) {
+        <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-orange" [attr.data-status]="task.status"
+          [attr.data-priority]="task.priority"
+          [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+          [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt) ? 'true' : 'false'"
+          (click)="editItem(task)">
+          @if(task.recurrence ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.planned' | transloco }}</span>
+          </div>
+          }
+
+          @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+          </div>
+          }
+
+          @if( tasksFinishIds().has(task._id) ){
+          <div class="task-recurrence-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
+          </div>
+          }
+
+          @if (isOverdue(task)) {
+          <div class="task-recurrence-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.overdue' | transloco }}</span>
+          </div>
+          }
+
+          <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+            date:('common.dateFormat'
+            |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+          </div>
+          <div class="task-group-badge">
+            <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+            <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+          </div>
         </div>
         }
-
-        @if( task.recurrenceParentId ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
-        </div>
-        }
-
-        @if( tasksFinishIds().has(task._id) ){
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
-        </div>
-        }
-
-        @if (isOverdue(task)) {
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.overdue' | transloco }}</span>
-        </div>
-        }
-
-        <p class="task-title">{{ task.name.toUpperCase() }}</p>
-        {{ task.notes }}
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
-          date:('common.dateFormat'
-          |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
-        </div>
-        <div class="task-group-badge">
-          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
-          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
-        </div>
       </div>
-      }
     </div><!-- Fin de la liste "EN COURS" -->
 
     <div cdkDropList id="completed" [cdkDropListData]="completedTasks()" (cdkDropListDropped)="drop($event)"
@@ -302,48 +307,50 @@
       <div class="list-header">
         <h3>{{ 'kanban.columns.completed' | transloco }}</h3>
       </div>
-      @for (task of completedTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-green" [attr.data-status]="task.status"
-        [attr.data-priority]="task.priority"
-        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
-        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
-        (click)="editItem(task)">
-        @if(task.recurrence ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+      <div class="card-list">
+        @for (task of completedTasks(); track task._id) {
+        <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-green" [attr.data-status]="task.status"
+          [attr.data-priority]="task.priority"
+          [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+          [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
+          (click)="editItem(task)">
+          @if(task.recurrence ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.planned' | transloco }}</span>
+          </div>
+          }
+
+          @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+          </div>
+          }
+
+
+          <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+            date:('common.dateFormat'
+            |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+          </div>
+          <div class="task-group-badge">
+            <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+            <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+          </div>
         </div>
         }
-
-        @if( task.recurrenceParentId ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
-        </div>
-        }
-
-
-        <p class="task-title">{{ task.name.toUpperCase() }}</p>
-        {{ task.notes }}
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
-          date:('common.dateFormat'
-          |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
-        </div>
-        <div class="task-group-badge">
-          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
-          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
-        </div>
       </div>
-      }
     </div> <!-- Fin de la liste "TERMINE" -->
 
     <div cdkDropList id="on hold" [cdkDropListData]="onHoldTasks()" (cdkDropListDropped)="drop($event)"
@@ -352,61 +359,63 @@
       <div class="list-header">
         <h3>{{ 'kanban.columns.onHold' | transloco }}</h3>
       </div>
-      @for (task of onHoldTasks(); track task._id) {
-      <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-blueViolet" [attr.data-status]="task.status"
-        [attr.data-priority]="task.priority"
-        [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
-        [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
-        (click)="editItem(task)">
-        @if(task.recurrence ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.planned' | transloco }}</span>
+      <div class="card-list">
+        @for (task of onHoldTasks(); track task._id) {
+        <div cdkDrag [cdkDragStartDelay]="dragDelay" class="drag-item border-blueViolet"
+          [attr.data-status]="task.status" [attr.data-priority]="task.priority"
+          [attr.data-due-soon]="filterService.isDueSoon(task.dueAt, task.status) ? 'true' : 'false'"
+          [attr.data-completed-at]="filterService.isCompletedAt(task.dueAt, task.status) ? 'true' : 'false'"
+          (click)="editItem(task)">
+          @if(task.recurrence ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(255, 153, 0); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.planned' | transloco }}</span>
+          </div>
+          }
+
+          @if( task.recurrenceParentId ){
+          <div class="task-recurrence-badge">
+            <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.periodic' | transloco }}</span>
+          </div>
+          }
+
+          @if( tasksFinishIds().has(task._id) ){
+          <div class="task-recurrence-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
+          </div>
+          }
+
+          @if (isOverdue(task)) {
+          <div class="task-recurrence-badge">
+            <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
+            <span>{{ 'kanban.badges.overdue' | transloco }}</span>
+          </div>
+          }
+
+          <p class="task-title">{{ task.name.toUpperCase() }}</p>
+          {{ task.notes }}
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
+            date:('common.dateFormat'
+            |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
+            transloco) }}
+          </div>
+          <div class="task-group">
+            <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
+          </div>
+          <div class="task-group-badge">
+            <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
+            <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
+          </div>
         </div>
         }
-
-        @if( task.recurrenceParentId ){
-        <div class="task-recurrence-badge">
-          <i class="fa-regular fa-clock" style="color: rgb(51, 190, 76); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.periodic' | transloco }}</span>
-        </div>
-        }
-
-        @if( tasksFinishIds().has(task._id) ){
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(190, 51, 51); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.dueSoon' | transloco }}</span>
-        </div>
-        }
-
-        @if (isOverdue(task)) {
-        <div class="task-recurrence-badge">
-          <i class="fa-solid fa-triangle-exclamation" style="color: rgb(229, 170, 75); font-size: 20px;"></i>
-          <span>{{ 'kanban.badges.overdue' | transloco }}</span>
-        </div>
-        }
-
-        <p class="task-title">{{ task.name.toUpperCase() }}</p>
-        {{ task.notes }}
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.createdAt' | transloco }} </p>{{ task.createdAt |
-          date:('common.dateFormat'
-          |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.dueAt' | transloco }} </p>{{ task.dueAt | date:('common.dateFormat' |
-          transloco) }}
-        </div>
-        <div class="task-group">
-          <p class="label">{{ 'kanban.labels.duration' | transloco }} </p> {{task.duration}} H
-        </div>
-        <div class="task-group-badge">
-          <div class="task-badge-one">{{ ('common.taskTypes.' + task.type) | transloco }}</div>
-          <div class="task-badge-two">{{ ('common.taskPriorities.' + task.priority) | transloco }}</div>
-        </div>
       </div>
-      }
     </div><!-- Fin de la liste "EN ATTENTE" -->
 
   </div><!-- Fin de la container-kanban -->

@@ -1,5 +1,5 @@
 @import './app/styles/form.css';
-@import './app/styles/frutiger-button.css';
+/*@import './app/styles/frutiger-button.css';*/
 @import './app/styles/color.css';
 @import './app/styles/modale.css';
 @import './app/styles/cards.css';
@@ -31,12 +31,27 @@ body::before {
   background-image: url('/Fond/fond-vagues-clair.png');
   background-size: cover;
   background-position: center;
-  opacity: 0.2;
+  opacity: 0.1;
   z-index: -1;
   pointer-events: none;
   /* Évite les interactions fantômes avec le fond */
   max-width: 1600px;
   margin: 0 auto;
+}
+
+.container-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+  justify-content: top;
+  /*background-color: rgba(255, 255, 255, 0.2);*/
+  border-radius: 18px;
+  /*box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.1);*/
+  height: auto;
+  padding: 0 20px;
+  padding-bottom: 20px;
+  margin-bottom: 40px;
 }
 
 /*Snackbar - NotificationService*/

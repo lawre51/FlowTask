@@ -10,6 +10,7 @@
   height: auto;
   margin: 10% auto;
   padding: 10px 0 20px 0;
+  background: rgba(255, 255, 255, 1);
 }
 
 h2 {
@@ -67,11 +68,11 @@ select {
   margin-top: 12px;
 }
 
-input[type="file"]{
+input[type="file"] {
   height: 40px;
 }
 
-.avatar img{
+.avatar img {
   border-radius: 50px;
   height: 90px;
   width: 90px;
@@ -131,7 +132,3 @@ input[type="file"]{
     max-width: 350px;
   }
 }
-
-
-
-

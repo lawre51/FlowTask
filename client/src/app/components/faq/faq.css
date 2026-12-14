@@ -68,14 +68,20 @@
 .faq__question:hover {
   transform: none;
   scale: none;
-  background-color: #6366f1;
+  background-color: #9193ee;
   color: white;
 }
 
 /* Contour visible quand on navigue au clavier (accessibilité) */
 .faq__question:focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid  #9193ee;
   outline-offset: 2px;
+}
+
+.faq__question[aria-expanded="true"] {
+  background-color: #9193ee;
+  color: white;
+  border-radius: 12px 12px 0 0;
 }
 
 /* La flèche pivote quand la question est ouverte */

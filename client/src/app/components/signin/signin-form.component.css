@@ -10,6 +10,7 @@
   max-width: 300px;
   height: auto;
   margin: 120px auto;
+  background: rgba(255, 255, 255, 1);
 }
 
 
@@ -33,17 +34,17 @@
   padding-right: 40px;
 }
 
-.btn-group{
+.btn-group {
   display: flex;
   flex-direction: column;
   width: 100%;
 }
 
-.btn-group button{
+.btn-group button {
   width: 95%;
 }
 
-.after-form{
+.after-form {
   font-size: 14px;
   color: rgb(69, 69, 167);
   margin-bottom: 10px;
@@ -55,7 +56,7 @@
   color: #888;
 }
 
-.after-form a{
+.after-form a {
   text-decoration: none;
   color: dodgerblue;
   font-weight: 300;
@@ -69,25 +70,16 @@
   align-self: flex-end;
 }
 
-h2{
+h2 {
   color: #888;
 }
 
 @media screen and (max-width:768px) {
-  h2{
+  h2 {
     font-size: 1.2rem;
   }
 
-  button{
+  button {
     font-size: 0.6rem;
   }
 }
-
-
-
-
-
-
-
-
-

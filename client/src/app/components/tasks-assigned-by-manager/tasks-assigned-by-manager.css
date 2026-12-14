@@ -1,34 +1,31 @@
-.container-main{
+.container-main {
   margin: 40px auto;
   width: 80vw;
 }
-.bloc{
+
+.bloc {
   display: flex;
   justify-content: center;
 }
 
-.task-title{
+.task-title {
   font-size: 1rem;
   font-weight: bold;
   margin-bottom: 10px;
 }
 
-.completed{
-  border : 4px solid #28a745;
+.completed {
+  border: 4px solid #28a745;
 }
 
 /* 1. Grand écran */
-@media screen and (max-width: 1200px) { }
+@media screen and (max-width: 1200px) {}
 
 /* 2. Ordinateur portable / Petite résolution */
-@media screen and (max-width: 992px) { }
+@media screen and (max-width: 992px) {}
 
 /* 3. Tablette */
-@media screen and (max-width: 768px) { }
+@media screen and (max-width: 768px) {}
 
 /* 4. Mobile */
-@media screen and (max-width: 576px) { }
-
-
-
-
+@media screen and (max-width: 576px) {}
