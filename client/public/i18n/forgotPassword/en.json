@@ -1,5 +1,6 @@
 {
   "title": "Forgot your password",
+  "subtitle":"Enter your email address and we will send you a link to reset your password.",
   "form": {
     "emailPlaceholder": "Enter your email address",
     "emailRequired": "Email required",

@@ -25,12 +25,30 @@ form {
   margin-bottom: 10px;
   padding: 10px;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid #dedbe8;
   /*border: none;*/
   border-bottom:1px solid #ccc; ;
   width: 100%;
   height: 30px;
-  /*background-color: #F9BA32;*/
+  background: #faf9fd;
+  color: #292438;
+  box-sizing: border-box;
+  outline: none; /*supprime le contour natif lors du focus*/
+  transition: all 0.25s ease;
+}
+
+.form-control::placeholder {
+  color: #aaa6b5;
+}
+
+.form-control:hover {
+  border-color: #b9a5ef;
+}
+
+.form-control:focus {
+  background: #ffffff;
+  border-color: #8052ee;
+  box-shadow: 0 0 0 4px rgba(128, 82, 238, 0.10);
 }
 
 textarea {
@@ -44,20 +62,6 @@ textarea {
   flex-direction: row;
   gap: 10px;
   width: 100%;
-}
-
-button {
-  padding: 10px 20px;
-  background-color: white;
-  color: black;
-  border: 1px solid black;
-  border-radius: 50px;
-  box-shadow: 0px 4px 8px rgb(91, 91, 91);
-  cursor: pointer;
-}
-
-button:hover{
-  transform: scale(1.03);
 }
 
 .form-group label {
@@ -78,6 +82,26 @@ button:hover{
 
 .error:not(:empty) {
   display: block;
+}
+
+.alert-success {
+  color: #167747;
+  background: #eaf8f0;
+  border: 1px solid #c9eed9;
+}
+
+.alert-danger {
+  color: #b42335;
+  background: #fff0f1;
+  border: 1px solid #f8d1d5;
+}
+
+/* Erreurs de validation */
+small.error {
+  display: block;
+  color: #d04450;
+  font-size: 12px;
+  text-align: left;
 }
 
 .btn-group {

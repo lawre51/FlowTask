@@ -133,7 +133,7 @@
 <!-- Tableau Kanban personnel : masqué quand la vue manager est affichée -->
 @if (!showAllView()) {
 
-<section class="kanban-actions">
+<section class="kanban-actions btn-group">
   <div class="view-planning">
     <button [routerLink]="['/calendar', projectId]">{{ 'kanban.actions.planningView' | transloco }}</button>
 

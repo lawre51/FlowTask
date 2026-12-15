@@ -1,5 +1,5 @@
 @import './app/styles/form.css';
-/*@import './app/styles/frutiger-button.css';*/
+@import './app/styles/button.css';
 @import './app/styles/color.css';
 @import './app/styles/modale.css';
 @import './app/styles/cards.css';
@@ -7,6 +7,7 @@
 @import './app/styles/information.css';
 @import './app/styles/stats.css';
 @import './app/styles/badge.css';
+
 
 
 html,
