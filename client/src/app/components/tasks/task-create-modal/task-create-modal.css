@@ -1,27 +1,11 @@
 .container-main{
   width: 80vw;
   max-width: 800px;
-  max-height: 90vh;
+  max-height: 80vh;
   overflow-y: auto;
   background: rgba(255,255,255, 0.9);
+  margin-top: 120px;
 }
-
-
-input, select{
-  height: 30px;
-  border-radius: 8px;
-  padding: 0 5px;
-}
-
-.dependencies{
-  height: auto;
-}
-
-select{
-  background-color: white;
-  border: 1px solid #aaa;
-}
-
 
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) { }
@@ -33,11 +17,19 @@ select{
 @media screen and (max-width: 768px) {
   .container-main{
     width: 100%;
+    margin-top: 2px;
   }
  }
 
 /* 4. Mobile */
-@media screen and (max-width: 576px) { }
+@media screen and (max-width: 576px) {
+
+  .btn-group{
+    /*display: flex;
+    flex-direction: column;*/
+  }
+
+ }
 
 
 

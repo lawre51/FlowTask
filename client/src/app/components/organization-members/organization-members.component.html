@@ -1,11 +1,11 @@
 <div class="go_back">
-  <a routerLink="/organizations/mine" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ 'organizationMembers.goBack' | transloco}}</a>
+  <a routerLink="/organizations/mine" class="go_home"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{
+    'organizationMembers.goBack' | transloco}}</a>
 </div>
 
 <!--On envoie des chaînes simples au composant enfant qui traduit-->
 <app-bloc-header-main image="images/membres.png" subtitle="headersMain.organizationMembers.subtitle"
-title="headersMain.organizationMembers.title"
-content="headersMain.organizationMembers.content">
+  title="headersMain.organizationMembers.title" content="headersMain.organizationMembers.content">
 </app-bloc-header-main>
 
 
@@ -17,7 +17,10 @@ content="headersMain.organizationMembers.content">
     <label>{{ 'organizationMembers.invite.label' | transloco}}</label>
     <div class="row1">
       <input type="email" formControlName="email" class="form-control" placeholder="email@exemple.com">
-      <button type="submit" class="btn btn-send" [disabled]="inviteForm.invalid">{{ 'organizationMembers.invite.send' | transloco}}</button>
+      <div class="btn-group">
+        <button type="submit" class="btn" [disabled]="inviteForm.invalid">{{ 'organizationMembers.invite.send' |
+          transloco}}</button>
+      </div>
     </div>
     @if (inviteForm.get('email')?.invalid && inviteForm.get('email')?.touched) {
     <small class="error">{{ 'organizationMembers.invite.emailError' | transloco}}</small>
@@ -78,8 +81,10 @@ content="headersMain.organizationMembers.content">
           </select>
         </div>
         <div class="modal-actions">
-          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-edit">{{ 'organizationMembers.actions.confirm' | transloco}}</button>
-          <button (click)="revoke(selMember._id)" class="btn btn-danger">{{ 'organizationMembers.actions.revoke' | transloco}}</button>
+          <button (click)="changeRole(selMember._id, roleSelect.value)" class="btn btn-edit">{{
+            'organizationMembers.actions.confirm' | transloco}}</button>
+          <button (click)="revoke(selMember._id)" class="btn btn-danger">{{ 'organizationMembers.actions.revoke' |
+            transloco}}</button>
         </div>
       </div>
       }

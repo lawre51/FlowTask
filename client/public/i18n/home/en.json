@@ -27,18 +27,18 @@
       "imageAlt": "Kanban board with the To do, In progress, Completed and On hold columns"
     },
     "planning": {
-      "title": "View your planning",
+      "title": "Easily plan your projects",
       "text": "An interactive calendar to see and edit your tasks at a glance.",
       "imageAlt": "Calendar view of planned tasks"
     },
     "collaboration": {
-      "title": "Collaborate",
+      "title": "Collaborate and communicate effectively with your teams",
       "text": "Invite collaborators, give them roles (manager or contributor) and exchange messages attached to a project.",
       "imageAlt": "Team members collaborating on a project"
     },
     "organizations": {
       "title": "Manage your organizations",
-      "text": "A freelancer can work with several organizations. The administrator invites, revokes or transfers their rights to another member."
+      "text": "Invite or remove collaborators, and reassign your rights. As a freelancer, you can collaborate across multiple organizations on your projects."
     },
     "traceability": {
       "title": "Keep track of your work",

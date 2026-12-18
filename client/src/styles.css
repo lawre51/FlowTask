@@ -29,10 +29,12 @@ body::before {
   content: '';
   position: fixed;
   inset: 0;
-  background-image: url('/Fond/fond-vagues-clair.png');
+  /*background-image: url('/Fond/fond-vagues-clair.png');*/
+  background-image: url('/Fond/fond.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.1;
+  opacity: 0.2;
+  /*background:#F1F4F5;*/
   z-index: -1;
   pointer-events: none;
   /* Évite les interactions fantômes avec le fond */
@@ -94,7 +96,7 @@ hr{
 /*******************************************************/
 @media screen and (max-width: 768px) {
   body::before {
-    background-image: url('/Fond/fond-vagues-clair.png');
+    background-image: url('/Fond/fond.jpg');
     background-size: cover;
     background-position: center; ;
     opacity: 0.6;

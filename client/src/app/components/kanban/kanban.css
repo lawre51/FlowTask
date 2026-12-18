@@ -2,7 +2,7 @@
 /*:host {
   display: block;
   flex: 1;        /* prend tout l'espace à côté de la sidebar */
-/* min-width: 0;   /* autorise le rétrécissement dans un conteneur flex */
+ /*min-width: 0;   /* autorise le rétrécissement dans un conteneur flex */
 /*}*/
 
 .go_back {
@@ -287,16 +287,9 @@
 }
 
 /*Groupe de bouton d'action*/
-.kanban-actions{
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-}
 
 .kanban-actions select{
-  height: 30px;
+  height: 26px;
   background-color:white;
   border: none;
 }
@@ -309,7 +302,6 @@
   padding: 0 10px;
   border: 1px solid black;
   border-radius: 20px;
-  padding: 3px 10px;
 }
 
 /* Filtrage par display: none */
@@ -423,7 +415,7 @@
 
 /* ═════════ Vue manager : toutes les tâches du projet ═════════ */
 .manager-view {
-  width: 80%;
+  width: 100%;
   margin: 0 auto;
   padding: 20px;
   box-sizing: border-box;
@@ -452,6 +444,8 @@
   flex-wrap: wrap;
   gap: 15px;
   justify-content: center;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .manager-card {
@@ -522,7 +516,7 @@
 
 @media screen and (max-width: 576px) {
   .manager-view {
-    width: 100%;
+    width: 90%;
     padding: 10px;
   }
 

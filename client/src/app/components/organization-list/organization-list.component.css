@@ -7,30 +7,19 @@
   margin-bottom: 50px;
 }
 
-.btn-primary{
-  width: 100%;
-}
-
 .alerte-message{
   color:#333;
   margin-top:20px
 }
-.newOrg{
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-}
 
 .cards{
+  margin-top: 20px;
   margin-bottom: 40px;
 }
 
 .btn-group{
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 10px 0;
   color: var(--steal-blue);
+  gap: 0;
 }
 
 .btn-group a{
@@ -62,4 +51,8 @@
 }
 
 @media screen and (max-width:768px) {
+  /*Create org*/
+  button {
+    width: 200px;
+  }
 }

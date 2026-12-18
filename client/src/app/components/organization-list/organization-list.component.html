@@ -53,10 +53,10 @@
   </div>
 </section>
 
-<div class="newOrg btn-group">
+<div class="btn-group">
   <button (click)="toggleCreateForm()" class="btn summary-action">
-    {{ (isCreating() ? 'organizationList.actions.cancel' : 'organizationList.actions.new') | transloco }} <i
-      class="fa-solid fa-plus"></i>
+    {{ (isCreating() ? 'organizationList.actions.cancel' : 'organizationList.actions.new') | transloco }}
+    <span  style="color:white">+</span>
   </button>
 </div>
 

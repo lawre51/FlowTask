@@ -19,25 +19,6 @@ h2 {
   text-align: center;
 }
 
-td,
-th {
-  padding: 0 10px;
-}
-
-
-/*Modale*/
-.btn-danger, .btn-edit {
-  padding: 10px;
-  width: 100%;
-}
-
-
-.modal-actions {
-  margin-top: 30px;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .card{
   height: 220px;
 }
@@ -71,29 +52,6 @@ th {
   .container-main {
     margin: 0 auto;
     font-size: 0.7rem;
-  }
-
-  .btn-edit,
-  .btn-danger {
-    width: 60%;
-    margin: 0 auto;
-  }
-
-  .modal-actions {
-    flex-direction: row;
-  }
-
-  td,
-  th {
-    padding: 0 2px;
-  }
-
-  .btn-view {
-    padding: 6px;
-  }
-
-  .btn-edit {
-    padding: 8px;
   }
 
   }

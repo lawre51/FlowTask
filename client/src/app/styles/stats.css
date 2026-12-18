@@ -17,7 +17,9 @@
   display: flex;
   align-items: stretch;
   flex: 1;
+  gap: 10px;
 }
+
 
 /* Un bloc de statistique. --stat-color pilote la couleur de l'icône et du chiffre */
 .stat {
@@ -48,6 +50,8 @@
   font-size: 1.1rem;
   color: var(--stat-color);
   background: color-mix(in srgb, var(--stat-color) 42%, white);
+  padding: 5px;
+  opacity: 0.3;
 }
 
 .stat-text {
@@ -101,9 +105,6 @@
     padding-top: 10px;
   }
 
-  .summary-stats {
-    flex-direction: row;
-  }
 
   .stat { padding: 12px 0; }
 
@@ -118,9 +119,11 @@
 
 
   .stat-icon {
-    width: 20%;
+    min-width: 20px;
+    max-width: 20px;
     height: 20px;
     margin-left: 5px;
+    padding: 10px;
   }
 
   .stat-text {

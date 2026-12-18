@@ -128,8 +128,8 @@ agenda.define(JOB_NAME, async () => {
 });
 
 async function scheduleDueReminderJob() {
-  //return agenda.every('0 * * * *', JOB_NAME); // toutes les heures, à l'heure pile
-  return agenda.every('30 seconds', JOB_NAME);
+  return agenda.every('0 * * * *', JOB_NAME); // toutes les heures, à l'heure pile
+  //return agenda.every('30 seconds', JOB_NAME);
 }
 
 module.exports = { scheduleDueReminderJob };

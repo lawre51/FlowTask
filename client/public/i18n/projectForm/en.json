@@ -1,4 +1,7 @@
 {
+  "intro": {
+    "content": "Your project is the starting point: it houses all your tasks and those of your collaborators. Create one to organize the entire team's work and track everyone's progress."
+  },
   "title": {
     "create": "Create a project",
     "edit": "Edit the project"

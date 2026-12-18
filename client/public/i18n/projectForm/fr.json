@@ -1,4 +1,7 @@
 {
+  "intro": {
+    "content": "Votre projet est le point de départ : il reçoit toutes vos tâches et celles de vos collaborateurs. Créez-le pour organiser le travail de toute l'équipe et suivre l'avancement de chacun"
+  },
   "title": {
     "create": "Créer un projet",
     "edit": "Modifier le projet"

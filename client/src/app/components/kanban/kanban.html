@@ -139,11 +139,11 @@
 
     <!-- Bascule tableau / vue manager : visible uniquement pour un manager -->
     @if (isManager()) {
-    @if (showAllView()) {
+    <!--@if (showAllView()) {
     <button (click)="openBoardView()">{{ 'kanban.manager.boardView' | transloco }}</button>
-    } @else {
+    } @else {-->
     <button (click)="openAllView()">{{ 'kanban.manager.allView' | transloco }}</button>
-    }
+    <!--}-->
     }
   </div>
 

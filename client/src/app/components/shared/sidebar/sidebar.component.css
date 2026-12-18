@@ -1,22 +1,23 @@
 .sidebar {
-  position:fixed;
-  top: var(--header-height, 85px); /*--header-height =  variable calculée dans app.ts  */
+  position: fixed;
+  top: var(--header-height, 85px);
+  /*--header-height =  variable calculée dans app.ts  */
   left: max(0px, calc((100vw - 1600px) / 2));
   height: calc(100vh - var(--header-height));
   width: 320px;
   z-index: 100;
-  background-color: rgb(255, 255, 255, 0.7);
-  background: linear-gradient(
-    0deg,
-    rgba(100, 65, 220, 0.7) 0%,
-    rgba(100, 65, 220, 0.7) 15%,
-    rgba(9, 10, 19, 1)
-  );
-  backdrop-filter: blur(6px);
+  /*background: linear-gradient(0deg,
+      rgba(100, 65, 220, 0.3) 0%,
+      rgba(100, 65, 220, 0.7) 0%,
+      rgba(9, 10, 19, 0.9));
+  backdrop-filter: blur(6px);*/
+  background-color: #f1f4f5;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
   transition: width 0.3s ease;
   overflow: hidden hidden;
 }
+
+
 
 .sidebar.closed {
   width: 0px;
@@ -46,28 +47,28 @@
   display: none;
 }
 
-.sidebar ul{
-  margin: 0; /*A conserver*/
+.sidebar ul {
+  margin: 0;
+  /*A conserver*/
 }
 
 .sidebar ul li {
   list-style: none;
-  color:white;
 }
 
 .sidebar ul li a {
   display: inline-block;
   cursor: pointer;
   text-decoration: none;
-  color: white;
+  color:#333;
   padding: 8px 10px;
   transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
 .sidebar ul li a:hover {
-  transform: scale(1.1) ;
-  color: white ;
-  background-color: #F9BA32 ;
+  transform: scale(1.1);
+  color: white;
+  background-color: rgba(134, 82, 245, 0.7);
   border-radius: 8px;
 }
 
@@ -78,7 +79,7 @@
 }
 
 .sidebar p {
-  color: white;
+  color:#333;
   font-size: 0.8rem;
   font-weight: 500;
   border: 1px solid #989898;

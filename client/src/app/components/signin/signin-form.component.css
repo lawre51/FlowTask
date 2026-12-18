@@ -34,19 +34,12 @@
   padding-right: 40px;
 }
 
-.btn-group {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
 .btn-group button {
   width: 95%;
 }
 
 .after-form {
   font-size: 14px;
-  color: rgb(69, 69, 167);
   margin-bottom: 10px;
   text-align: right;
   line-height: 0.6;
@@ -62,6 +55,7 @@
   font-weight: 300;
 }
 
+/*Mot de passe oublié*/
 .form-group a {
   display: inline-block;
   font-size: 0.8rem;
@@ -79,9 +73,6 @@ h2 {
     font-size: 1.2rem;
   }
 
-  button {
-    font-size: 0.6rem;
-  }
 }
 
 @media screen and (max-width:576px) {

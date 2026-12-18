@@ -123,6 +123,7 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  text-align: center;
   border: 1px solid rgba(139, 92, 246, 0.4);
   border-radius: 9px;
   transition: all 0.25s ease;
@@ -212,11 +213,13 @@
   .menu .btn-group .btn {
     padding: 9px 12px;
     font-size: 12px;
+    min-width: 80px;
   }
 
   .menu .btn-group a {
     padding: 9px 10px;
     font-size: 12px;
+    min-width: 64px;
   }
 
   .menu .avatar {
