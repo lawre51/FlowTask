@@ -72,13 +72,13 @@
       <i class="fa-solid fa-users"></i> {{ org.membersCount ?? 0 }}
     </span>
     <h3>{{ org.name }}</h3>
-    <p><strong>{{ 'organizationList.labels.role' | transloco }}</strong> {{ org.myRole }}</p>
-    <p><strong>{{ 'organizationList.labels.createdAt' | transloco }}</strong> {{ org.createdAt |
+    <p><strong><i class="fa fa-user"></i>{{ 'organizationList.labels.role' | transloco }}</strong> {{ org.myRole }}</p>
+    <p><strong><i class="fa-regular fa-calendar-days"></i>{{ 'organizationList.labels.createdAt' | transloco }}</strong> {{ org.createdAt |
       date:('common.dateFormat' | transloco) }}
     </p>
     <div class="btn-group">
-      <a (click)="viewOrganization(org)">{{ 'organizationList.actions.view' | transloco }}</a>
-      <a (click)="goToMembers(org._id)">{{ (org.myRole === 'admin' ? 'organizationList.actions.manageMembers'
+      <a (click)="viewOrganization(org)"><i class="fa-solid fa-eye"></i>{{ 'organizationList.actions.view' | transloco }}</a>
+      <a (click)="goToMembers(org._id)"><i class="fa-solid fa-users"></i>{{ (org.myRole === 'admin' ? 'organizationList.actions.manageMembers'
         : 'organizationList.actions.viewMembers') | transloco }}</a>
     </div>
   </div>

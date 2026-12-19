@@ -20,29 +20,6 @@
 
 /******************************Cards**************************/
 
-.btn-group a {
-  color: var(--steal-blue);
-  text-decoration: none;
-  border-radius: 12px;
-  padding: 4px 6px;
-  transition: background-color 0.3s ease;
-  cursor: pointer;
-}
-
-.btn-group a:hover {
-  background-color: var(--steal-blue);
-  color: white;
-}
-
-.btn-group .btn-load {
-  color: var(--steal-blue) !important;
-}
-
-.btn-group .btn-load:hover {
-  color: white !important;
-  background-color: var(--steal-blue) !important;
-}
-
 .notification {
   display: flex;
   gap: 5px;
@@ -68,10 +45,6 @@
   background-color: #ff9900;
 }
 
-.btn-group {
-  margin-top: 5px;
-  gap: 0;
-}
 
 .font_style {
   font-size: 0.6rem;
@@ -171,9 +144,6 @@
     margin: 0;
   }
 
-  .card {
-    height: auto;
-  }
 
 }
 

@@ -12,36 +12,17 @@
   margin-top:20px
 }
 
-.cards{
-  margin-top: 20px;
-  margin-bottom: 40px;
-}
-
-.btn-group{
-  color: var(--steal-blue);
-  gap: 0;
-}
-
-.btn-group a{
-  text-decoration: none;
-  border-radius: 12px;
-  padding: 4px 6px;
-  transition: background-color 0.3s ease;
-  cursor: pointer;
-}
-
-.btn-group a:hover{
-  background-color: var(--steal-blue);
-  color: white;
+.card{
+  width: 280px; /* plus large que valeur par défaut*/
 }
 
 /* Badge : nombre de membres de l'organisation */
-.badge-members {
+.card .badge-members {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-left: 10px;
-  padding: 2px 10px;
+  padding: 3px 10px;
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.4;

@@ -23,18 +23,26 @@ h2 {
   height: 220px;
 }
 
-.avatar{
+.card .user{
   display: flex;
   flex-direction: column;
+  gap: 0px;
+}
+
+.avatar{
+  display: flex;
+  flex-direction: row;
   justify-content: center;
   align-items: center;
-  padding: 2px;
-  border: 1px solid rgb(180,180,180 );
-  border-radius: 50px;
+  gap:8px;
+  padding: 8px;
   margin-bottom: 10px;
+  border: 1px solid var(--steal-blue);
+  border-radius: 20px;
 }
 
 .avatar img{
+  border: 1px solid #8b5cf6;
   border-radius: 50px;
   height: 40px;
   width: 40px;

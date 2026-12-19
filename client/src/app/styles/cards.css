@@ -7,6 +7,8 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  margin-top: 20px;
+  margin-bottom: 40px;
 }
 
 .card {
@@ -17,7 +19,7 @@
   padding: 10px;
   border: 1px solid rgb(154, 154, 154);
   box-shadow: 4px 4px 8px rgb(157, 157, 157);
-  width: 200px;
+  width: 230px;
   height: 280px;
   min-width: 135px;
   box-sizing: border-box;
@@ -30,12 +32,40 @@
 }
 
 .card:hover {
-  border-color: rgba(145, 110, 255, 0.6);
+  border-color: var(--border-card);
   transform: scale(1.05);
   box-shadow:
-    0 0 12px rgba(96, 56, 237, 0.2),
-    0 0 30px rgba(96, 56, 237, 0.15),
-    0 8px 30px rgba(0, 0, 0, 0.25);
+    0 0 12px var(--shadow1-card),
+    0 0 30px var(--shadow2-card),
+    0 8px 30px var(--shadow3-card);
+}
+
+.card .title{
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+
+.card .btn-group{
+  display: flex;
+  flex-direction: row;
+  margin-top: 8px;
+  gap: 10px;
+}
+
+.card .btn-group a{
+  text-decoration: none;
+  border: 1px solid var(--steal-blue);
+  border-radius: 12px;
+  padding: 4px 10px;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+  color: var(--steal-blue);
+}
+
+.card .btn-group a:hover{
+  background-color: var(--steal-blue);
+  color: white;
 }
 
 .card p {
@@ -52,6 +82,11 @@
   cursor: pointer;
 }
 
+.card i{
+  opacity: 0.4;
+  margin-right: 8px;
+}
+
 /* 1. Grand écran */
 @media screen and (max-width: 1200px) { }
 
@@ -59,7 +94,11 @@
 @media screen and (max-width: 992px) { }
 
 /* 3. Tablette */
-@media screen and (max-width: 768px) { }
+@media screen and (max-width: 768px) {
+  .card {
+    height: auto;
+  }
+ }
 
 /* 4. Mobile */
 @media screen and (max-width: 576px) {

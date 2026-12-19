@@ -46,8 +46,8 @@
 
 
 <div class="newProject btn-group">
-  <button  (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
-    {{ 'projectList.actions.create' | transloco }} <span  style="color:white">+</span>
+  <button (click)="createProject()" [style.opacity]="user() ? 1 : 0.4">
+    {{ 'projectList.actions.create' | transloco }} <span style="color:white">+</span>
   </button>
 </div>
 
@@ -93,17 +93,26 @@
       </div>
 
 
-      <p><strong>{{ project.name }}</strong></p>
-      <p class="italic">{{ 'projectList.labels.role' | transloco }} {{ ('common.projectRoles.' + project.myRole) |
+      <p class="title"><strong>{{ project.name }}</strong></p>
+
+      <p class="italic"><i class="fa fa-user"></i>{{ 'projectList.labels.role' | transloco }} {{ ('common.projectRoles.'
+        + project.myRole) |
         transloco }}</p>
+
       <p class="font_style">{{ 'projectList.labels.organization' | transloco }} {{ project.orgId?.name }}</p>
-      <p>{{ 'projectList.labels.createdAt' | transloco }} {{ project.createdAt | date:('common.dateFormat' | transloco)
+
+
+      <p><i class="fa-regular fa-calendar-days"></i>{{ 'projectList.labels.createdAt' | transloco }} {{ project.createdAt | date:('common.dateFormat' | transloco)
         }}</p>
-      <p>{{ 'projectList.labels.updatedAt' | transloco }} {{ project.updatedAt | date:('common.dateFormat' | transloco)
-        }}</p>
+
+        <p><i class="fa-solid fa-clock-rotate-left"></i>{{ 'projectList.labels.updatedAt' | transloco }} {{ project.updatedAt | date:('common.dateFormat' |
+          transloco)
+          }} </p>
+
       <div class="btn-group">
-        <a (click)="viewProject(project._id)">{{ 'projectList.actions.details' | transloco }}</a>
-        <a [routerLink]="['/kanban', project._id]" class="btn-load">{{ 'projectList.actions.load' | transloco }}</a>
+        <a (click)="viewProject(project._id)"><i class="fa-solid fa-info"></i>{{ 'projectList.actions.details' |
+          transloco }}</a>
+        <a [routerLink]="['/kanban', project._id]"><i class="fa-solid fa-circle-arrow-down"></i>{{ 'projectList.actions.load' | transloco }}</a>
       </div>
     </div>
     }

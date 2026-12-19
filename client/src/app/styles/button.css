@@ -15,20 +15,20 @@
   padding: 0 25px;
   border: none;
   border-radius: 50px;
-  background: linear-gradient(110deg,rgba(134, 82, 245, 0.7), rgba(104, 65, 219, 0.7));
+  background: linear-gradient(110deg,var(--light-btn), var(--middle-btn));
   color: #ffffff;
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(111, 69, 220, 0.22);
+  box-shadow: 0 6px 16px var(--middle-btn);
   transition: all 0.25s ease;
   min-width: 120px;
 }
 
 .btn-group button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0px 6px  22px rgba(111, 69, 220, 1);
-  background: linear-gradient(110deg,rgba(134, 82, 245, 1), rgba(104, 65, 219, 1));
+  box-shadow: 0px 6px  22px var(--btn-shadow-hover);
+  background: linear-gradient(110deg,var(--light-btn-hover),var(--middle-btn-hover));
 }
 
 .btn-group button:active:not(:disabled) {

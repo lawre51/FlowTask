@@ -1,0 +1,53 @@
+/*thème foncé*/
+:root{
+
+  --steal-blue: #426E86; /*btn card*/
+  --pearl-gray: #f1f4f5; /*fond body*/
+  --off-white: #a4a4bb; /*text fond foncé*/
+  --middle-gray: #666; /*text fond clair*/
+  --gray-h3: #555;
+  --hero-btn: white;
+
+  /*fond de section*/
+  --dark-background-section : rgba(100,65,220,0.2);
+  --middle-background-section : #090a13;
+
+  /*about mission*/
+  --dark-background-mission:rgba(100,65,220,0.2);
+  --light-background-mission:  #090a13;
+
+  /*Titre h1*/
+  --blue-title: rgb(63, 95, 120);
+  --light-title :#a78bfa;
+  --middle-title: #7048ff;
+
+  /*button hero*/
+  --light-btn :#8057ff; /*rgba(128, 87, 255, 1) - cercle avatar*/
+  --middle-btn: #6038ed; /*rgba(96, 56, 237, 1)*/
+  --secondary-btn: #000;
+
+  /*button*/
+  --light-btn:rgba(134, 82, 245, 0.7);
+  --middle-btn:rgba(104, 65, 219, 0.7);
+  --btn-shadow: rgba(111, 69, 220, 0.22);
+  --light-btn-hover:rgba(134, 82, 245, 1);
+  --middle-btn-hover:rgba(104, 65, 219, 1);
+  --btn-shadow-hover:rgba(111, 69, 220, 1);
+
+  /*cards*/
+  --border-card: rgba(128, 87, 255, 0.6);
+  --shadow1-card: rgba(96, 56, 237, 0.2);
+  --shadow2-card: rgba(96, 56, 237, 0.15);
+  --shadow3-card: rgba(0, 0, 0, 0.25);
+
+  /*badge card toutes les tâches*/
+  --blue-soft: #3f5f78;
+
+  /*form*/
+  --back-control:#faf9fd;
+  --border-control: #dedbe8;
+  --border-control-hover: #b9a5ef;
+  --border-control-focus:#8052ee;
+  --back-control-focus:#ffffff;
+  --shadow-control-focus:rgba(128, 82, 238, 0.10);
+}

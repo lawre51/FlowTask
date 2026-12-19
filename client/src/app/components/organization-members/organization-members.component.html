@@ -42,15 +42,21 @@
   <div class="cards">
     @for (member of members(); track member._id) {
     <div class="card">
+
       <div class="avatar">
         <img [src]="path + '/' + member.userId.avatar" alt="Avatar">
+        <div class="user">
+          <p><strong>{{ member.userId.firstname }} {{ member.userId.lastname }}</strong></p>
+          <p><em><i class="fa-solid fa-user-shield"></i>{{ 'organizationMembers.labels.role' | transloco}}</em> {{
+            member.role }}</p>
+        </div>
       </div>
-      <p><strong>{{ member.userId.firstname }} {{ member.userId.lastname }}</strong></p>
-      <p>{{ member.userId.email }}</p>
-      <p> {{member.userId.function}}</p>
-      <p><em>{{ 'organizationMembers.labels.role' | transloco}}</em> {{ member.role }}</p>
+      <p><i class="fa-solid fa-envelope"></i>{{ member.userId.email }}</p>
+      <p><i class="fa-solid fa-briefcase"></i> {{member.userId.function}}</p>
+
       <div class="btn-group">
-        <a (click)="viewMember(member)" class="view">{{ 'organizationMembers.actions.detail' | transloco}}</a>
+        <a (click)="viewMember(member)" class="view"><i class="fa-solid fa-circle-info"></i>{{
+          'organizationMembers.actions.detail' | transloco}}</a>
       </div>
     </div>
     }
